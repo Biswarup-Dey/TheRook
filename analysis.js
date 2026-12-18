@@ -170,12 +170,13 @@ await micropip.install("python-chess==1.999")`);
     }
     return pythonPromise;
   }
-  async function runPythonReview(gameMoves, evaluations, bestMoves){
+  async function runPythonReview(gameMoves, evaluations, bestMoves, mateScores){
     const py=await getPythonReviewer();
     py.globals.set("moves_json",JSON.stringify(gameMoves));
     py.globals.set("evals_json",JSON.stringify(evaluations));
     py.globals.set("bestmoves_json",JSON.stringify(bestMoves));
-    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json)");
+    py.globals.set("mates_json",JSON.stringify(mateScores));
+    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json, mates_json)");
     try{return JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
   }
   function renderReviews(reviews){
@@ -210,7 +211,7 @@ await micropip.install("python-chess==1.999")`);
     analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
-    const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null), bestMoves=Array(positions.length).fill(null);let ply=0, ready=false;
+    const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null), bestMoves=Array(positions.length).fill(null), mateResults=Array(positions.length).fill(false);let ply=0, ready=false;
     $("progressFill").style.width="0%";analysedEvals=[];renderPosition();
     const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
@@ -219,7 +220,7 @@ await micropip.install("python-chess==1.999")`);
       if(line==="readyok"&&!ready){ready=true;runNext();return;}
       if(line.startsWith("info ")&&line.includes(" score ")){
         const match=line.match(/score (cp|mate) (-?\d+)/);
-        if(match){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply]=((ply%2===0)?raw:-raw);}
+        if(match){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply]=((ply%2===0)?raw:-raw);if(match[1]==="mate")mateResults[ply]=true;}
       }
       if(line.startsWith("bestmove ")){
         const bestMatch=line.match(/^bestmove\s+(\S+)/);if(bestMatch)bestMoves[ply]=bestMatch[1];
@@ -247,7 +248,7 @@ await micropip.install("python-chess==1.999")`);
       $("verdict").className="verdict "+(swings===0?"good":swings<3?"neutral":"bad");
       $("engineDetail").textContent="Stockfish checked "+positions.length+" positions at depth "+depth+". "+swings+" large evaluation swings detected. Average absolute evaluation: "+(avg/100).toFixed(2)+" pawns. Python is preparing the court commentary.";
       try{
-        const reviews=await runPythonReview(moves,results,bestMoves);
+        const reviews=await runPythonReview(moves,results,bestMoves,mateResults);
         renderReviews(reviews);
         $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python classified all "+reviews.length+" moves.";
       }catch(error){
