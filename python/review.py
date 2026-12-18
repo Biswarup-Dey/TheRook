@@ -187,11 +187,19 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         own = not enemy
         is_book = i < 12 and _is_book(played_prefix)
 
-        material_sacrifice = moving_piece_value >= 3 and moving_piece_value > captured_value
+        # Brilliant is reserved for a genuine non-capturing piece sacrifice.
+        # Equal exchanges, recaptures, and trades of equal material must never
+        # qualify merely because the destination square is attacked.
         sacrifice_square = chess.parse_square(move["to"])
+        is_non_capture_sacrifice = (
+            moving_piece_value >= 3
+            and captured_value == 0
+            and captured_piece is None
+        )
         sacrifice_is_offered = board.is_attacked_by(enemy, sacrifice_square)
         is_brilliant = (
-            material_sacrifice and sacrifice_is_offered
+            is_non_capture_sacrifice
+            and sacrifice_is_offered
             and best == move.get("uci")
             and ep_loss <= 0.02
             and after_ep >= 0.35
