@@ -1,0 +1,3 @@
+Stockfish.js 19.0.1 Lite single-threaded browser build.
+Upstream: https://github.com/nmrugg/stockfish.js
+License: GNU GPL v3. The engine files are distributed unmodified.
