@@ -24,7 +24,7 @@
     <section class="game-layout">
       <div class="board-panel panel">
         <div class="opponent-line">
-          <div class="engine-avatar">♟</div>
+          <div class="engine-avatar"><img id="engineAvatar" src="Assets/CoughingBaby.jpg" alt="Coughing Baby"></div>
           <div><strong>STOCKFISH 19</strong><small id="engineMood">Currently pretending to be nice.</small></div>
           <span class="engine-badge" id="engineBadge">READY?</span>
         </div>
@@ -45,12 +45,13 @@
           <div class="panel-heading"><span>02 / PICK YOUR OPPONENT</span><span class="tiny-stamp">NO MERCY</span></div>
           <label class="field-label" for="difficulty">ENGINE DIFFICULTY</label>
           <select id="difficulty" class="difficulty-select">
-            <option value="beginner">BABY ENGINE · Skill 0</option>
-            <option value="easy" selected>CASUAL MENACE · Skill 5</option>
-            <option value="club">CLUB PLAYER · Skill 10</option>
-            <option value="strong">TOURNAMENT PROBLEM · Skill 15</option>
-            <option value="master">ENGINE DEMON · Skill 20</option>
+            <option value="beginner">DYING ANT · Skill 0</option>
+            <option value="easy" selected>COUGHING BABY · Skill 5</option>
+            <option value="club">NUKE · Skill 10</option>
+            <option value="strong">TON-618 · Skill 15</option>
+            <option value="master">FINAL BOSS · Skill 20</option>
           </select>
+          <div class="opponent-preview"><img id="difficultyImage" src="Assets/CoughingBaby.jpg" alt="Coughing Baby"><div><strong id="difficultyName">COUGHING BABY</strong><span id="difficultyTag">THE DEFAULT MENACE</span></div></div>
           <p class="difficulty-note" id="difficultyNote">A little chaos. You might survive.</p>
           <button id="newGameBtn" class="primary full" type="button">NEW GAME →</button>
           <div class="engine-status" id="engineStatus">Engine has not started yet.</div>
