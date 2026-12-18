@@ -70,6 +70,7 @@ function initEngine(){
   if(line==="uciok"){const level=levels[$("difficulty").value];engine.postMessage("setoption name Skill Level value "+level.skill);engine.postMessage("isready");}
   else if(line==="readyok"){engineReady=true;$("engineStatus").textContent="Stockfish is ready. Pick a difficulty and start causing problems.";}
   else if(line.startsWith("bestmove ")){
+   if(!thinking)return;
    const uci=line.split(/\s+/)[1];
    if(uci&&uci!=="(none)"&&thinking){
     const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:"q"});
@@ -109,7 +110,8 @@ function finishGame(){
  updateMood("Game finished. The roasting may continue.","GAME OVER");
 }
 function newGame(){
- if(thinking){thinking=false;}
+ if(thinking&&engine)engine.postMessage("stop");
+ thinking=false;
  game.reset();selected=null;legal=[];lastMove=null;gameOver=false;render();
  status("New game. You have the white pieces. Please behave.");updateMood("Currently pretending to be nice.","READY");
  $("undoBtn").disabled=false;
@@ -125,7 +127,7 @@ $("undoBtn").addEventListener("click",()=>{
 });
 $("resignBtn").addEventListener("click",()=>{
  if(gameOver||!game.history().length)return;
- gameOver=true;thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
+ gameOver=true;if(thinking&&engine)engine.postMessage("stop");thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
 });
 newGame();
 })();
