@@ -153,7 +153,16 @@ button, a { font: inherit; }
 .tile:hover { transform: translateY(-7px) rotate(0); box-shadow: 10px 13px 0 var(--ink); }
 .tile b { display: block; margin: 6px 0 8px; font: clamp(1.3rem,3vw,2rem) 'Luckiest Guy', Impact, sans-serif; }
 .tile small { display: block; max-width: 85%; font-size: 1rem; font-weight: 700; line-height: 1.25; }
-.tile .emoji { font-size: 1.8rem; }
+.tile-image {
+  display: block;
+  width: clamp(64px, 8vw, 88px);
+  height: clamp(64px, 8vw, 88px);
+  margin: 0 0 10px;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 8px;
+}
+
 .tile-stamp {
   position: absolute; right: 10px; bottom: 10px; padding: 5px 8px;
   background: var(--paper); border: 2px solid var(--ink); border-radius: 5px;
