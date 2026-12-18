@@ -89,3 +89,9 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .commentary-topline span:last-child{font:900 .58rem 'Comic Neue',sans-serif;background:var(--green);border:1.5px solid var(--ink);border-radius:4px;padding:3px 6px}
 .commentary-copy p{margin:7px 0 0;font-size:1rem;font-weight:800;line-height:1.3}
 @media(max-width:560px){.live-commentary{min-height:94px;padding:9px;gap:9px}.live-commentary img{width:64px;height:68px;flex-basis:64px}.commentary-copy p{font-size:.88rem}.commentary-topline{font-size:.72rem}}
+
+/* Classification logos in the Commentary Court */
+.review-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px}
+.review-card-head .review-meta{min-width:0;line-height:1.35}
+.review-card-logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain;display:block;filter:drop-shadow(1px 2px 0 #17132333)}
+@media(max-width:560px){.review-card-logo{width:36px;height:36px;flex-basis:36px}}
