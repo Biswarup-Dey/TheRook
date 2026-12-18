@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261218-3">
+  <link rel="stylesheet" href="./analysis.css?v=20261218-4">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
-  <script src="./analysis.js?v=20261218-3" defer></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
+  <script src="./analysis.js?v=20261218-4" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -67,6 +68,10 @@
           <button id="analyseBtn" class="primary full" type="button">ANALYSE THIS GAME</button>
           <div class="depth-row"><label for="depthSelect">Engine depth</label><select id="depthSelect"><option value="10">10 · quick</option><option value="14" selected>14 · balanced</option><option value="18">18 · patient</option></select></div>
           <div id="analysisProgress" class="progress" hidden><span id="progressFill"></span></div>
+        </section>
+        <section class="panel review-panel" id="reviewPanel" hidden>
+          <div class="panel-heading"><span>04 / THE COMMENTARY COURT</span><span class="tiny-stamp">PYTHON ROASTS</span></div>
+          <div id="reviewList" class="review-list"></div>
         </section>
       </aside>
     </section>
