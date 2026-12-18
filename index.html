@@ -1,69 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090a0d">
-<title>TheRook — Think. Calculate. Improve.</title>
-<style>
-:root{--bg:#090a0d;--panel:#121419;--cream:#f4ead8;--teal:#28c4b8;--muted:#92949d;--gold:#f1bd4b}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream);font-family:Inter,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}body{overflow:hidden}
-.intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#20232a 0,#101116 43%,#08090c 78%);transition:opacity .7s ease,visibility .7s ease}
-.intro:before{content:"";position:absolute;width:min(88vw,760px);aspect-ratio:1;border:1px solid #ffffff12;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffffff08 0 25%,transparent 0 50%) 50%/22% 22%;opacity:.65;mask-image:radial-gradient(circle,black 48%,transparent 72%)}
-.stage{position:relative;width:min(92vw,650px);height:min(88vh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rook-wrap{position:absolute;top:8%;width:min(43vw,240px);height:min(48vh,350px);opacity:0;transform:translateY(115vh) rotate(-5deg);animation:rook-in 1.25s cubic-bezier(.18,.86,.25,1) .25s forwards;filter:drop-shadow(0 18px 20px #000b)}
-.rook{width:100%;height:100%;overflow:visible}
-.brilliant{position:absolute;top:5%;left:50%;width:78px;height:78px;display:grid;place-items:center;color:#17191e;background:var(--gold);border:5px solid #090a0d;border-radius:24px;font-size:43px;font-weight:1000;transform:translate(-50%,20px) rotate(-16deg) scale(.2);opacity:0;box-shadow:0 0 0 3px var(--gold),0 12px 30px #0009;animation:brilliant .55s cubic-bezier(.2,1.5,.5,1) 1.65s forwards}
-.magnus{position:absolute;bottom:18%;width:min(56vw,300px);max-height:34vh;object-fit:cover;object-position:center 43%;border:6px solid var(--cream);border-radius:22px;box-shadow:0 15px 35px #000b;opacity:0;transform:translateY(22px) rotate(3deg) scale(.94);animation:magnus-in .7s ease-out 2.35s forwards}
-.intro-title{position:absolute;bottom:6%;margin:0;font-size:clamp(2.8rem,10vw,5.6rem);font-weight:1000;letter-spacing:-.08em;line-height:.9;text-shadow:0 5px 0 #000;opacity:0;animation:title-in .6s ease 2.85s forwards}
-.intro-title span{color:var(--teal)}
-.continue{position:absolute;bottom:0;left:50%;transform:translate(-50%,18px);border:0;border-radius:999px;padding:15px 25px;background:var(--teal);color:#071211;font-weight:950;font-size:1rem;letter-spacing:.02em;cursor:pointer;box-shadow:0 7px 0 #137f79;opacity:0;pointer-events:none;animation:button-in .5s ease 3.5s forwards;white-space:nowrap}
-.continue:hover{filter:brightness(1.12);transform:translate(-50%,14px)}.continue:active{transform:translate(-50%,22px);box-shadow:0 2px 0 #137f79}
-@keyframes rook-in{to{opacity:1;transform:translateY(0) rotate(0)}}@keyframes brilliant{to{opacity:1;transform:translate(-50%,0) rotate(8deg) scale(1)}}@keyframes magnus-in{to{opacity:1;transform:translateY(0) rotate(3deg) scale(1)}}@keyframes title-in{to{opacity:1;transform:translateY(0)}}@keyframes button-in{to{opacity:1;pointer-events:auto;transform:translate(-50%,0)}}
-.intro.done{opacity:0;visibility:hidden;pointer-events:none}
-.menu{min-height:100vh;padding:clamp(24px,5vw,64px);display:none;max-width:1100px;margin:auto}.menu.visible{display:block;animation:menu-in .55s ease both}@keyframes menu-in{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:1.5rem;font-weight:1000;letter-spacing:-.06em}.brand span{color:var(--teal)}.tag{color:var(--muted);font-size:.8rem;font-weight:700}
-.hero{padding:clamp(55px,10vh,100px) 0 45px}.eyebrow{color:var(--teal);font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:.76rem}.hero h1{font-size:clamp(3rem,8vw,6rem);line-height:.9;letter-spacing:-.08em;margin:16px 0}.hero h1 em{font-style:normal;color:var(--teal)}.hero p{color:var(--muted);font-size:1.05rem;max-width:520px;line-height:1.6}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{min-height:150px;padding:24px;border:1px solid #ffffff16;border-radius:22px;background:linear-gradient(145deg,#171a21,#101116);text-decoration:none;color:var(--cream);transition:.2s}.tile:hover{transform:translateY(-4px) rotate(-.5deg);border-color:var(--teal)}.tile b{display:block;font-size:1.3rem;margin-bottom:8px}.tile small{color:var(--muted)}.tile .emoji{font-size:1.6rem;display:block;margin-bottom:15px}
-@media(max-width:520px){.stage{height:82vh}.rook-wrap{top:9%;width:48vw;height:38vh}.magnus{bottom:20%;width:64vw}.intro-title{bottom:9%}.continue{bottom:0}.tiles{grid-template-columns:1fr}.tile{min-height:120px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0d">
+  <title>TheRook — Think. Calculate. Improve.</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-<section class="intro" id="intro" aria-label="TheRook intro">
- <div class="stage">
-  <div class="rook-wrap" aria-hidden="true">
-   <svg class="rook" viewBox="0 0 220 330" role="img" aria-label="White chess rook">
-    <path d="M42 24h28V8h27v16h28V8h27v16h26v45l-16 22v30l13 18-12 18-13 104 24 24v20H16v-20l24-24-13-104-13-18 13-18V75L11 69V24h31z" fill="#f3e8d4" stroke="#17191e" stroke-width="9" stroke-linejoin="round"/>
-    <path d="M31 70h158M44 123h132M30 250h160M18 285h184" fill="none" stroke="#c7b99f" stroke-width="9" stroke-linecap="round"/>
-    <path d="M47 95h126l-8 27H55zM41 245h138l-8 23H49z" fill="#fff9ed" opacity=".65"/>
-    <path d="M58 152q52 20 104 0l-12 85H70z" fill="#e2d4bd"/>
-   </svg>
-  </div>
-  <div class="brilliant" aria-label="Brilliant move">✦</div>
-  <img class="magnus" src="assets/magnus.svg" alt="Magnus meme reaction">
-  <h1 class="intro-title">THE<span>ROOK</span></h1>
-  <button class="continue" id="continueBtn" type="button">PRESS TO CONTINUE →</button>
- </div>
-</section>
-<main class="menu" id="menu">
- <header class="top"><div class="brand">THE<span>ROOK</span> ♜</div><div class="tag">THINK. CALCULATE. IMPROVE.</div></header>
- <section class="hero"><div class="eyebrow">Welcome to the chess chaos</div><h1>Make a move.<br><em>Maybe it's brilliant.</em></h1><p>Your chess improvement corner. Analyse your games, train your openings, or challenge the engine. No grandmaster behaviour required.</p></section>
- <section class="tiles" aria-label="Main menu">
-  <a class="tile" href="play.html"><span class="emoji">♟</span><b>Play</b><small>Challenge Stockfish. Try not to blunder.</small></a>
-  <a class="tile" href="analysis.html"><span class="emoji">🔎</span><b>Game analysis</b><small>Find the brilliant moves and the disasters.</small></a>
-  <a class="tile" href="openings.html"><span class="emoji">📚</span><b>Opening trainer</b><small>Learn lines without falling asleep.</small></a>
-  <a class="tile" href="dashboard.html"><span class="emoji">📈</span><b>My progress</b><small>Receipts for your chess journey.</small></a>
- </section>
-</main>
-<script>
-const intro=document.getElementById('intro');
-const menu=document.getElementById('menu');
-document.getElementById('continueBtn').addEventListener('click',()=>{
- intro.classList.add('done');
- menu.classList.add('visible');
- document.body.style.overflow='auto';
-});
-</script>
+  <section class="intro" id="intro" aria-label="TheRook intro">
+    <div class="stage">
+      <img class="rook" src="Assets/WhiteRook.jpg" alt="White chess rook">
+      <img class="brilliant" src="Assets/Brilliant.png" alt="Brilliant move">
+      <img class="magnus" src="Assets/BrilliantMagnus.jpg" alt="Magnus meme reaction">
+      <h1 class="intro-title">THE<span>ROOK</span></h1>
+      <button class="continue" id="continueBtn" type="button">PRESS TO CONTINUE →</button>
+    </div>
+  </section>
+
+  <main class="menu" id="menu">
+    <header class="top">
+      <div class="brand">THE<span>ROOK</span> ♜</div>
+      <div class="tag">THINK. CALCULATE. IMPROVE.</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Welcome to the chess chaos</div>
+      <h1>Make a move.<br><em>Maybe it's brilliant.</em></h1>
+      <p>Your chess improvement corner. Analyse your games, train your openings, or challenge the engine. No grandmaster behaviour required.</p>
+    </section>
+    <section class="tiles" aria-label="Main menu">
+      <a class="tile" href="play.html"><span class="emoji">♟</span><b>Play</b><small>Challenge Stockfish. Try not to blunder.</small></a>
+      <a class="tile" href="analysis.html"><span class="emoji">🔎</span><b>Game analysis</b><small>Find the brilliant moves and the disasters.</small></a>
+      <a class="tile" href="openings.html"><span class="emoji">📚</span><b>Opening trainer</b><small>Learn lines without falling asleep.</small></a>
+      <a class="tile" href="dashboard.html"><span class="emoji">📈</span><b>My progress</b><small>Receipts for your chess journey.</small></a>
+    </section>
+  </main>
 </body>
 </html>
