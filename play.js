@@ -124,15 +124,6 @@ function newGame(){
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[$("difficulty").value].skill);engine.postMessage("isready");}
  else initEngine();
 }
-render();});
-$("undoBtn").addEventListener("click",()=>{
- if(thinking)return;
- if(game.history().length){game.undo();if(game.turn()==="b"&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];gameOver=false;render();status("Took it back. We saw nothing.");updateMood("A suspicious rewind detected.","YOUR TURN");}
-});
-$("resignBtn").addEventListener("click",()=>{
- if(gameOver||!game.history().length)return;
- gameOver=true;if(thinking&&engine)engine.postMessage("stop");thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
-});
 render();
 $("engineMood").textContent="Choose an opponent. They are all deeply unpleasant.";
 $("engineBadge").textContent="AWAITING VICTIM";
