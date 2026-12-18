@@ -1,13 +1,14 @@
 {
-  "version": 1,
-  "description": "TheRook live commentary. One line is selected for the current move and refreshed when the user navigates the game.",
+  "version": 2,
+  "description": "TheRook live commentary lines keyed by Stockfish/Python move classification. The active line changes as the user navigates reviewed moves.",
   "classifications": {
     "book": {
       "title": "THE OPENING BOOK",
       "lines": [
         "Theory says this is normal. Enjoy it before the chaos begins.",
         "A known line. Congratulations on temporarily using someone else's homework.",
-        "Textbook stuff. The book is carrying this opening, not you."
+        "Textbook stuff. The book is carrying this opening, not you.",
+        "Opening theory! Your preparation has successfully borrowed someone else's brain."
       ]
     },
     "best": {
@@ -15,7 +16,8 @@
       "lines": [
         "That is the engine's favourite. Screenshot it before you forget how.",
         "Best move. Stockfish has stopped filing complaints. For now.",
-        "Clinical. Suspiciously clinical. Who are you and what have you done with the player?"
+        "Clinical. Suspiciously clinical. Who are you and what have you done with the player?",
+        "Stockfish agrees. Somebody check the weather; pigs may be airborne."
       ]
     },
     "excellent": {
@@ -23,7 +25,8 @@
       "lines": [
         "Very clean. The engine is almost proud. Almost.",
         "Excellent. You cooked, and the kitchen is still standing.",
-        "A strong move. Please remain this calm for the next five seconds."
+        "A strong move. Please remain this calm for the next five seconds.",
+        "That was cleaner than this website's questionable code."
       ]
     },
     "good": {
@@ -31,7 +34,8 @@
       "lines": [
         "Good move. We take those. The chess gods nod slightly.",
         "Solid stuff. No crimes detected in this particular square.",
-        "A sensible move. Don't let the confidence become a blunder."
+        "A sensible move. Don't let the confidence become a blunder.",
+        "A perfectly respectable move. I was prepared to roast you, actually."
       ]
     },
     "inaccuracy": {
@@ -39,7 +43,8 @@
       "lines": [
         "Not quite it. The engine saw a better route and is being dramatic about it.",
         "A tiny slip. The position has filed a strongly worded email.",
-        "You left a little something on the table. It was probably important."
+        "You left a little something on the table. It was probably important.",
+        "A small inaccuracy. The chess equivalent of putting your shirt on backwards."
       ]
     },
     "mistake": {
@@ -47,7 +52,8 @@
       "lines": [
         "That move had options. Unfortunately, you chose this one.",
         "The evaluation bar just made a noise that cannot be translated.",
-        "A mistake. We can recover. Probably. Maybe. Let's keep moving."
+        "A mistake. We can recover. Probably. Maybe. Let's keep moving.",
+        "The position was fine five seconds ago. What happened?"
       ]
     },
     "blunder": {
@@ -56,7 +62,9 @@
         "The board has requested a word with you. It is not a friendly word.",
         "That move just donated the advantage to charity. No receipt.",
         "Stockfish saw that and briefly considered a career in comedy.",
-        "A blunder. Somewhere, a chess coach just sighed without knowing why."
+        "A blunder. Somewhere, a chess coach just sighed without knowing why.",
+        "HELLO?? The opponent did not even ask for that free material.",
+        "You have just sponsored the opponent's comeback."
       ]
     },
     "miss": {
@@ -64,7 +72,8 @@
       "lines": [
         "There was a chance to punish that. You sent it a thank-you card instead.",
         "The opponent handed you a gift and you said 'no thanks'.",
-        "Opportunity missed. It has boarded the next train."
+        "Opportunity missed. It has boarded the next train.",
+        "The winning idea walked past you wearing a neon sign."
       ]
     },
     "great": {
@@ -72,7 +81,8 @@
       "lines": [
         "Great find. The engine has raised one digital eyebrow.",
         "A big move. The plot has officially thickened.",
-        "You found the only road through the nonsense. Respect."
+        "You found the only road through the nonsense. Respect.",
+        "WAIT. That was actually clever. I need to sit down."
       ]
     },
     "brilliant": {
@@ -80,7 +90,8 @@
       "lines": [
         "Calculated chaos. The board is impressed and slightly concerned.",
         "A sacrifice with a point. This is not a donation drive.",
-        "You saw something. The rest of us need a minute."
+        "You saw something. The rest of us need a minute.",
+        "THE CALCULATION. THE VISION. THE SLIGHTLY CONCERNING CONFIDENCE."
       ]
     },
     "tricky": {
@@ -88,17 +99,20 @@
       "lines": [
         "A little tactical headache for the opponent. Lovely.",
         "You have placed a question on the board. No multiple-choice answers.",
-        "Sneaky. The opponent now has to actually think. Rude."
+        "Sneaky. The opponent now has to actually think. Rude.",
+        "A tactical pop quiz. The opponent did not study."
       ]
     }
   },
   "special": {
-    "rook_sacrifice": "THE ROOOOKKKK!!! HE SACRIFICED THE ROOOOOOKKKK!!!",
-    "rook_blunder": "BRO THINKS HE IS LEVY 💀 THAT ROOK IS NOT A CONTENT CREATION STRATEGY."
+    "rook_sacrifice": "THE ROOOOOKKKKK!!! HE SACRIFICED THE ROOOOOOOKKKKK!!!",
+    "rook_blunder": "BRO THINKS HE IS LEVY 💀 BLUNDERING THE ROOK FOR THE CONTENT."
   },
   "idle": [
     "The commentator is warming up. Make a move. Give me something to work with.",
     "Welcome to the analysis booth. I have zero qualifications and unlimited opinions.",
-    "Waiting for the next move. Please do something legally questionable."
+    "Waiting for the next move. Please do something legally questionable.",
+    "The board is quiet. The commentator is making up increasingly dramatic headlines.",
+    "Waiting for Stockfish to finish judging your life choices."
   ]
 }
