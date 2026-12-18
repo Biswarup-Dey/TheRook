@@ -1,6 +1,5 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const chess = new Chess();
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
   let pythonPromise = null;
@@ -19,7 +18,7 @@
     const headers=parsed.headers;
     lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice()}];
     activeLineId=0;nextLineId=1;
-    chess.reset();current=0;selected=null;legalTargets=[];
+    current=0;selected=null;legalTargets=[];
     $("whiteName").textContent=headers.White||"White";
     $("blackName").textContent=headers.Black||"Black";
     $("workspace").hidden=false;
@@ -67,7 +66,7 @@
       });
     });
     const side=fen.split(" ")[1]==="w"?"White":"Black";
-    $("turnText").textContent=chess.game_over()?"Game over":side+" to move";
+    $("turnText").textContent=new Chess(fen).game_over()?"Game over":side+" to move";
     $("fenText").textContent=fen;
     $("firstBtn").disabled=current===0;$("prevBtn").disabled=current===0;
     $("nextBtn").disabled=current===moves.length;$("lastBtn").disabled=current===moves.length;
