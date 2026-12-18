@@ -123,8 +123,9 @@
   }
   function startEngine(){
     if(engine)return engine;
-    // The worker bootstrap is a real file on this same GitHub Pages origin.
-    engine=new Worker("./stockfish-worker-v3.js?v=3");
+    // Stockfish's published browser build is itself the Worker.
+    // Keep its matching WASM beside it in the same directory.
+    engine=new Worker("./vendor/stockfish/stockfish-19-lite-single.js?v=1");
     return engine;
   }
   async function getPythonReviewer(){
@@ -169,8 +170,8 @@ await micropip.install("python-chess==1.999")`);
     const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null);let ply=0, ready=false;
     const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
-      const line=String(e.data||"");
-      if(line==="uciok"&&!ready){worker.postMessage("isready");return;}
+      const line=String(e.data||"").trim();
+      if(line==="uciok"&&!ready){clearTimeout(uciHandshake);worker.postMessage("isready");return;}
       if(line==="readyok"&&!ready){ready=true;runNext();return;}
       if(line.startsWith("info ")&&line.includes(" score ")){
         const match=line.match(/score (cp|mate) (-?\d+)/);
@@ -183,6 +184,7 @@ await micropip.install("python-chess==1.999")`);
       }
     };
     worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="Stockfish worker file failed to load or crashed: "+(e.message||"Check the Network tab for stockfish-worker.js, the Stockfish CDN file and its WASM file.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Board and PGN features remain available.";};
+    const uciHandshake=setTimeout(()=>{if(analysisRunning&&!ready){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Stockfish did not answer UCI."; $("engineDetail").textContent="The engine file loaded, but did not send uciok within 20 seconds. Check that the JavaScript and matching WASM files are both deployed."; }},20000);
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
