@@ -27,3 +27,21 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .review-item.good{background:#e5f1d5}
 .review-item.great{background:#d8f1dc}
 .review-item.brilliant{background:#c8f2e8}
+
+/* Move verdict overlays on the chessboard */
+.square.review-from,.square.review-to{box-shadow:inset 0 0 0 5px var(--review-color)!important}
+.square.review-to{filter:saturate(1.12)}
+.square.review-from{background-image:linear-gradient(135deg,var(--review-wash),transparent 72%)}
+.square.review-to{background-image:linear-gradient(135deg,var(--review-wash),transparent 78%)}
+.square.book{--review-color:#2674c7;--review-wash:#2674c755}
+.square.blunder{--review-color:#d52243;--review-wash:#d5224355}
+.square.miss{--review-color:#e56b2f;--review-wash:#e56b2f55}
+.square.mistake{--review-color:#d39a18;--review-wash:#d39a1855}
+.square.neutral{--review-color:#777777;--review-wash:#77777744}
+.square.good{--review-color:#398b52;--review-wash:#398b5255}
+.square.great{--review-color:#168a72;--review-wash:#168a7255}
+.square.brilliant{--review-color:#7046c8;--review-wash:#7046c855}
+.move-type-mark{position:absolute;right:3px;top:3px;z-index:3;width:clamp(17px,2.5vw,25px);height:clamp(17px,2.5vw,25px);display:grid;place-items:center;border:1.5px solid #171323;border-radius:50%;background:var(--review-color);font:700 clamp(10px,1.6vw,15px)/1 Arial,sans-serif;box-shadow:1px 1px 0 #171323}
+.review-item[role=button]{cursor:pointer;transition:transform .12s,filter .12s}
+.review-item[role=button]:hover{transform:translateY(-2px);filter:brightness(1.02)}
+.review-item[role=button]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
