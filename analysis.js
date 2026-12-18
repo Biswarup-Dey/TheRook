@@ -8,27 +8,27 @@
   const files = "abcdefgh";
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
   function message(text, bad=false){ $("importMessage").textContent=text; $("importMessage").style.color=bad?"#b02d57":""; }
-  function parsePGN(text){
-    chess.reset();
-    const ok = chess.load_pgn(text, {sloppy:true});
-    if(!ok || chess.history().length===0) throw new Error("That PGN could not be read. Check that it contains a complete move list.");
-    const headers = chess.header();
-    moves = chess.history({verbose:true});
-    const replay = new Chess(); positions=[replay.fen()];
-    moves.forEach(m=>{replay.move(m);positions.push(replay.fen());});
+  async function parsePGN(text){
+    const py=await getPythonReviewer();
+    py.globals.set("pgn_text",text);
+    const result=await py.runPythonAsync("parse_game(pgn_text)");
+    let parsed;
+    try{parsed=JSON.parse(result.toJs());}finally{result.destroy();}
+    moves=parsed.moves;
+    positions=parsed.positions;
+    const headers=parsed.headers;
     lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice()}];
-    activeLineId=0; nextLineId=1;
-    chess.reset(); current=0; selected=null; legalTargets=[];
-    $("whiteName").textContent = headers.White || "White";
-    $("blackName").textContent = headers.Black || "Black";
+    activeLineId=0;nextLineId=1;
+    chess.reset();current=0;selected=null;legalTargets=[];
+    $("whiteName").textContent=headers.White||"White";
+    $("blackName").textContent=headers.Black||"Black";
     $("workspace").hidden=false;
-    renderBranches(); renderMoves(); renderPosition();
+    renderBranches();renderMoves();renderPosition();
     $("reviewPanel").hidden=true;$("reviewList").innerHTML="";
-    $("verdict").textContent="READY FOR JUDGEMENT"; $("verdict").className="verdict neutral";
+    $("verdict").textContent="READY FOR JUDGEMENT";$("verdict").className="verdict neutral";
     $("engineStatus").textContent="Game loaded. Engine has not started.";
     $("engineDetail").textContent=moves.length+" half-moves found. Run the engine when you're ready.";
-    $("analysisProgress").hidden=true;
-    $("analyseBtn").disabled=false;
+    $("analysisProgress").hidden=true;$("analyseBtn").disabled=false;
     message("Evidence accepted. The court is concerned.");
     $("workspace").scrollIntoView({behavior:"smooth",block:"start"});
   }
@@ -109,7 +109,7 @@
     }
     renderPosition();
   }
-  function loadText(text){try{parsePGN(text);}catch(err){message(err.message,true);}}
+  async function loadText(text){try{message("Python is preparing the evidence…");await parsePGN(text);}catch(err){message(err.message,true);}}
   $("loadBtn").addEventListener("click",()=>loadText($("pgnInput").value.trim()));
   $("sampleBtn").addEventListener("click",()=>{$("pgnInput").value=sample;loadText(sample);});
   $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
@@ -131,6 +131,9 @@
       pythonPromise=(async()=>{
         if(typeof loadPyodide!=="function") throw new Error("Pyodide did not load.");
         const py=await loadPyodide();
+        await py.loadPackage("micropip");
+        await py.runPythonAsync(`import micropip
+await micropip.install("python-chess==1.999")`);
         const source=await fetch("./python/review.py").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
         await py.runPythonAsync(source);
         return py;
