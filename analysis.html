@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261218-7">
+  <link rel="stylesheet" href="./analysis.css?v=20261218-8">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
   <script src="./analysis.js?v=20261218-25" defer></script>
@@ -42,6 +42,13 @@
     <section id="workspace" class="workspace" hidden>
       <div class="board-column panel">
         <div class="game-meta"><div><span class="muted">WHITE</span><strong id="whiteName">White</strong></div><div class="vs">VS</div><div><span class="muted">BLACK</span><strong id="blackName">Black</strong></div></div>
+        <section class="live-commentary" aria-live="polite" aria-atomic="true">
+          <img id="commentatorAvatar" src="Assets/character.png" alt="TheRook commentator" onerror="this.style.display='none'">
+          <div class="commentary-copy">
+            <div class="commentary-topline"><span id="commentaryName">THE ROOK COMMENTATOR</span><span id="commentaryTag">LIVE</span></div>
+            <p id="commentaryLine">The commentator is warming up. Make a move. Give me something to work with.</p>
+          </div>
+        </section>
         <div class="board-shell">
           <div class="eval" aria-label="Evaluation bar"><div id="evalFill"></div><span id="evalText">—</span></div>
           <div id="board" class="board" aria-label="Chess board"></div>
