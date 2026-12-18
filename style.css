@@ -27,9 +27,9 @@ button, a { font: inherit; }
 }
 .intro::before {
   content: "!! BRILLIANT ?? BLUNDER !!";
-  position: absolute; top: 5%; left: -8%; width: 116%;
-  color: var(--pink); font: clamp(2rem,7vw,5rem) 'Luckiest Guy', Impact, sans-serif;
-  white-space: nowrap; transform: rotate(-7deg); opacity: .8;
+  position: absolute; top: 6%; left: 0; width: 100%; text-align: center;
+  color: var(--pink); font: clamp(1.55rem,5.2vw,3.8rem) 'Luckiest Guy', Impact, sans-serif;
+  white-space: nowrap; transform: rotate(-5deg); opacity: .8;
   text-shadow: 3px 3px var(--ink);
 }
 .intro::after {
@@ -68,7 +68,7 @@ button, a { font: inherit; }
   object-fit: cover; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); opacity: 0; transform: scale(.7) rotate(-5deg);
 }
 .intro-roast {
-  position: absolute; bottom: 0%; font: clamp(.65rem,2vw,.9rem) 'Luckiest Guy', Impact, sans-serif;
+  position: absolute; bottom: -1cm; font: clamp(.65rem,2vw,.9rem) 'Luckiest Guy', Impact, sans-serif;
   letter-spacing: .06em; opacity: 0; transform: rotate(2deg);
 }
 .continue {
@@ -164,7 +164,7 @@ button, a { font: inherit; }
   .brilliant { top: 20%; left: calc(50% + 10vw); width: 55px; height: 55px; }
   .magnus { bottom: 22%; width: 62vw; }
   .intro-logo { bottom: 11%; width: 68px; height: 68px; }
-  .intro-roast { bottom: 0%; max-width: 90%; text-align: center; }
+  .intro-roast { bottom: -1cm; max-width: 90%; text-align: center; }
   .continue { bottom: 2%; }
   .tiles { grid-template-columns: 1fr; gap: 15px; }
   .tile { min-height: 145px; }
