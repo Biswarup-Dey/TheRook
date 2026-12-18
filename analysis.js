@@ -1,0 +1,144 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const chess = new Chess();
+  let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, analysisRunning = false;
+  const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+  const files = "abcdefgh";
+  const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
+  function message(text, bad=false){ $("importMessage").textContent=text; $("importMessage").style.color=bad?"#b02d57":""; }
+  function parsePGN(text){
+    chess.reset();
+    const ok = chess.load_pgn(text, {sloppy:true});
+    if(!ok || chess.history().length===0) throw new Error("That PGN could not be read. Check that it contains a complete move list.");
+    moves = chess.history({verbose:true});
+    const replay = new Chess(); positions=[replay.fen()];
+    moves.forEach(m=>{replay.move(m);positions.push(replay.fen());});
+    chess.reset(); current=0; selected=null; legalTargets=[];
+    const headers = chess.header();
+    $("whiteName").textContent = headers.White || "White";
+    $("blackName").textContent = headers.Black || "Black";
+    $("workspace").hidden=false;
+    renderMoves(); renderPosition();
+    $("verdict").textContent="READY FOR JUDGEMENT"; $("verdict").className="verdict neutral";
+    $("engineStatus").textContent="Game loaded. Engine has not started.";
+    $("engineDetail").textContent=moves.length+" half-moves found. Run the engine when you're ready.";
+    $("analysisProgress").hidden=true;
+    $("analyseBtn").disabled=false;
+    message("Evidence accepted. The court is concerned.");
+    $("workspace").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function fenAt(index){return positions[index];}
+  function renderPosition(){
+    const fen=fenAt(current), boardFen=fen.split(" ")[0].split("/");
+    const board=$("board"); board.innerHTML="";
+    const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+    const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+    const lastMove=current?moves[current-1]:null;
+    rows.forEach((rankIndex,row)=>{
+      let expanded=[];
+      for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
+      cols.forEach(fileIndex=>{
+        const piece=expanded[fileIndex], square=files[fileIndex]+(8-rankIndex), btn=document.createElement("button");
+        btn.type="button"; btn.className="square "+((rankIndex+fileIndex)%2===0?"light":"dark");
+        if(lastMove&&(lastMove.from===square||lastMove.to===square))btn.classList.add("last");
+        if(selected===square)btn.classList.add("selected");
+        if(legalTargets.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
+        btn.textContent=piece?pieceGlyph[(piece===piece.toUpperCase()?"w":"b")+piece.toLowerCase()]:"";
+        btn.setAttribute("aria-label",square+(piece?" "+piece:" empty"));
+        btn.addEventListener("click",()=>onSquare(square));
+        board.appendChild(btn);
+      });
+    });
+    const side=fen.split(" ")[1]==="w"?"White":"Black";
+    $("turnText").textContent=chess.game_over()?"Game over":side+" to move";
+    $("fenText").textContent=fen;
+    $("firstBtn").disabled=current===0;$("prevBtn").disabled=current===0;
+    $("nextBtn").disabled=current===moves.length;$("lastBtn").disabled=current===moves.length;
+    document.querySelectorAll(".move-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.ply)===current));
+  }
+  function onSquare(square){
+    const position=new Chess(fenAt(current));
+    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){const move={from:selected,to:square,promotion:"q"};const made=position.move(move);if(made){const prefix=positions.slice(0,current+1);moves=moves.slice(0,current);moves.push(made);const next=new Chess(fenAt(current));next.move(made);positions=prefix.concat(next.fen());current++;selected=null;legalTargets=[];renderMoves();renderPosition();$("moveHint").textContent="You played "+made.san+". This variation is local to this page; reload the PGN to restore the original game.";return;}}}
+    const piece=position.get(square);
+    if(piece && piece.color===position.turn()){selected=square;legalTargets=position.moves({square,verbose:true});}
+    else{selected=null;legalTargets=[];}
+    renderPosition();
+  }
+  function renderMoves(){
+    const list=$("moveList");list.innerHTML="";
+    if(!moves.length){list.innerHTML='<p class="empty">No moves. Suspicious.</p>';return;}
+    for(let i=0;i<moves.length;i+=2){
+      const pair=document.createElement("div");pair.className="move-pair";
+      const num=document.createElement("span");num.className="move-number";num.textContent=(Math.floor(i/2)+1)+".";
+      pair.appendChild(num);
+      [moves[i],moves[i+1]].forEach((move,j)=>{
+        const btn=document.createElement("button");btn.type="button";btn.className="move-btn";btn.textContent=move?move.san:"";
+        if(move){btn.dataset.ply=String(i+j+1);btn.addEventListener("click",()=>{current=i+j+1;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="Viewing move "+btn.textContent+". Use the arrows to inspect the game.";});}
+        pair.appendChild(btn);
+      });
+      list.appendChild(pair);
+    }
+    renderPosition();
+  }
+  function loadText(text){try{parsePGN(text);}catch(err){message(err.message,true);}}
+  $("loadBtn").addEventListener("click",()=>loadText($("pgnInput").value.trim()));
+  $("sampleBtn").addEventListener("click",()=>{$("pgnInput").value=sample;loadText(sample);});
+  $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
+  $("firstBtn").addEventListener("click",()=>{current=0;selected=null;legalTargets=[];renderPosition();});
+  $("prevBtn").addEventListener("click",()=>{current=Math.max(0,current-1);selected=null;legalTargets=[];renderPosition();});
+  $("nextBtn").addEventListener("click",()=>{current=Math.min(moves.length,current+1);selected=null;legalTargets=[];renderPosition();});
+  $("lastBtn").addEventListener("click",()=>{current=moves.length;selected=null;legalTargets=[];renderPosition();});
+  $("flipBtn").addEventListener("click",()=>{flipped=!flipped;renderPosition();});
+  function startEngine(){
+    if(engine)return engine;
+    const base="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/src/";
+    const workerCode='self.Module={locateFile:(path)=>new URL(path,"'+base+'").href};importScripts("'+base+'stockfish-19-lite-single.js");';
+    const blob=new Blob([workerCode],{type:"text/javascript"});
+    engine=new Worker(URL.createObjectURL(blob));
+    return engine;
+  }
+  function analyse(){
+    if(!moves.length||analysisRunning)return;
+    let worker;
+    try{worker=startEngine();}catch(err){$("engineStatus").textContent="Could not start engine."; $("engineDetail").textContent="Your browser blocked the engine worker. PGN loading and board navigation still work.";return;}
+    analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;
+    $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
+    $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
+    const depth=Number($("depthSelect").value), results=[];let ply=0, ready=false;
+    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},90000);
+    worker.onmessage=e=>{
+      const line=String(e.data||"");
+      if(line==="uciok"&&!ready){worker.postMessage("isready");return;}
+      if(line==="readyok"&&!ready){ready=true;runNext();return;}
+      if(line.startsWith("info ")&&line.includes(" score ")){
+        const match=line.match(/score (cp|mate) (-?\d+)/);
+        if(match&&ply>0){const cp=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply-1]=cp;}
+      }
+      if(line.startsWith("bestmove ")){
+        ply++;$("progressFill").style.width=(ply/moves.length*100)+"%";
+        if(ply>=moves.length){clearTimeout(timeout);finish();return;}
+        runNext();
+      }
+    };
+    worker.onerror=()=>{clearTimeout(timeout);analysisRunning=false;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="The engine could not load. Board and PGN features remain available.";};
+    worker.postMessage("uci");
+    function runNext(){
+      const fen=positions[ply];
+      worker.postMessage("position fen "+fen);
+      worker.postMessage("go depth "+depth);
+      $("engineStatus").textContent="Analysing position "+(ply+1)+" of "+moves.length+"…";
+    }
+    function finish(){
+      analysisRunning=false;$("analyseBtn").disabled=false;
+      const swings=results.filter((v,i)=>i>0&&v!==undefined&&results[i-1]!==undefined&&Math.abs(v-results[i-1])>180).length;
+      const avg=results.filter(v=>v!==undefined).reduce((a,b)=>a+Math.abs(b),0)/Math.max(1,results.filter(v=>v!==undefined).length);
+      $("engineStatus").textContent="Analysis complete · depth "+depth;
+      $("verdict").textContent=swings===0?"SURVIVED THE COURT":swings<3?"A FEW QUESTIONABLE CHOICES":"THE BLUNDER CINEMA";
+      $("verdict").className="verdict "+(swings===0?"good":swings<3?"neutral":"bad");
+      $("engineDetail").textContent="The engine checked "+moves.length+" positions. "+swings+" large evaluation swings detected. Average absolute evaluation: "+(avg/100).toFixed(2)+" pawns. This is a first-pass engine summary, not a full move-classification report yet.";
+      $("evalText").textContent="DONE";$("evalFill").style.height="50%";
+      worker.postMessage("quit");
+    }
+  }
+  $("analyseBtn").addEventListener("click",analyse);
+})();
