@@ -9,7 +9,7 @@ const levels={
  strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan.",lines:["Your pieces are now in my gravitational field.","Escape velocity: unavailable.","I have seen stars collapse with better coordination.","That move is being stretched by spacetime."]},
  master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified.",lines:["You have reached the final exam. There is no partial credit.","I calculated every line. You chose that one.","The tutorial ends here. Good luck.","Your move has been reviewed by the entire universe."]}
 };
-let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy";
+let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy",replyTimer=null;
 function status(message){$("gameStatus").textContent=message;}
 function render(){
  const board=$("board");board.innerHTML="";
@@ -56,9 +56,21 @@ function onSquare(square){
  render();
 }
 function updateMood(text,badge="READY?"){$("engineMood").textContent=text;$("engineBadge").textContent=badge;}
-function characterLine(){const lines=levels[currentDifficulty].lines;return lines[Math.floor(Math.random()*lines.length)];}
+const reactions={
+ beginner:{capture:["WAIT. YOU TOOK MY {piece}? I DIDN'T KNOW WE COULD DO THAT.","MY {piece} WAS HOLDING THE TEAM TOGETHER. RUDE."],check:["CHECK?! I THOUGHT WE WERE JUST PLAYING.","MY KING HAS REQUESTED A SMALL BREAK."],castle:["YOU MOVED TWO PIECES AT ONCE. THAT FEELS ILLEGAL.","THE KING GOT A LITTLE HOUSE. NICE."],promotion:["A PAWN EVOLVED? THIS GAME HAS UPDATES?","THAT PAWN GOT PROMOTED BEFORE I DID."],quiet:["YOU MOVED A {piece}. I WILL NEED A MOMENT TO PROCESS THIS.","A QUIET MOVE. SUSPICIOUSLY RESPONSIBLE."]},
+ easy:{capture:["COUGH—YOU TOOK MY {piece}?! THAT WAS IMPORTANT. PROBABLY.","OKAY, THAT {piece} IS GONE. I AM NOT PANICKING. COUGH.","YOU CAPTURED SOMETHING. MY RESPIRATORY SYSTEM IS FILING A COMPLAINT."],check:["CHECK? COUGH. I WAS USING THAT KING.","MY KING IS IN DANGER. THIS IS BAD FOR MY HEALTH."],castle:["CASTLING? VERY FANCY. I WAS JUST TRYING TO BREATHE.","THE KING HAS RELOCATED. COUGH. STRATEGIC."],promotion:["YOUR PAWN GOT PROMOTED?! COUGHING INTENSIFIES.","THAT PAWN HAS A BETTER CAREER THAN ME."],quiet:["YOU DEVELOPED A {piece}. COUGH. I SEE YOU.","A QUIET MOVE. I DON'T TRUST QUIET THINGS."]},
+ club:{capture:["MATERIAL TAKEN. YOUR POSITION JUST LOST A STAFF MEMBER.","THAT {piece} WAS PART OF THE PLAN. THE PLAN IS UNDER INVESTIGATION.","CLEAN CAPTURE. I RESPECT IT. BRIEFLY."],check:["CHECK. THE KING IS NOW THE MAIN CHARACTER.","THAT CHECK ACTUALLY NEEDS AN ANSWER. HOW INCONVENIENT."],castle:["KING SAFETY? BORINGLY RESPONSIBLE. I HATE IT.","YOU CASTLED. THE KING HAS ENTERED THE BUNKER."],promotion:["PROMOTION?! THAT PAWN JUST GOT A MASSIVE UPGRADE.","A NEW QUEEN. THIS ESCALATED QUICKLY."],quiet:["A {piece} MOVE. I AM LOOKING FOR THE TACTICAL CATCH.","QUIET DEVELOPMENT. THE CALM BEFORE SOMETHING EXPENSIVE."]},
+ strong:{capture:["A {piece} HAS LEFT THE BOARD. THE GRAVITATIONAL FIELD GROWS.","MATERIAL DISAPPEARING. EVEN LIGHT CANNOT ESCAPE THAT TRADE."],check:["CHECK. YOUR KING'S ORBIT JUST COLLAPSED.","THE KING IS UNDER PRESSURE. ESCAPE VELOCITY IS LOW."],castle:["THE KING HAS CHANGED ORBIT. TEMPORARY SAFETY.","CASTLING DETECTED. THE EVENT HORIZON HAS MOVED."],promotion:["PROMOTION. A PAWN HAS BECOME A STELLAR OBJECT.","THAT PAWN JUST COLLAPSED INTO A QUEEN."],quiet:["A {piece} MOVES THROUGH THE GRAVITATIONAL FIELD.","QUIET MOVE. SPACETIME IS STILL KEEPING SCORE."]},
+ master:{capture:["WHAT ARE WE DOING?! YOU JUST TOOK MY {piece}! LET'S LOOK AT THAT.","A CAPTURE. NOW SHOW ME THE FOLLOW-UP. DON'T CELEBRATE YET.","THAT {piece} IS OFF THE BOARD. CHAT, WE NEED TO REVIEW THIS."],check:["CHECK! THE KING IS IN TROUBLE. FIND THE RESPONSE.","YOU FOUND CHECK. NOW THE QUESTION IS: WHAT'S THE FOLLOW-UP?","THAT'S CHECK. THE POSITION JUST GOT VERY SERIOUS."],castle:["CASTLING. KING SAFETY. FINALLY, SOME FUNDAMENTALS.","THE KING TUCKS AWAY. GOOD, NOW LET'S SEE THE PLAN."],promotion:["PROMOTION! THAT PAWN JUST BECAME A QUEEN. THIS IS HUGE.","A NEW QUEEN ON THE BOARD. THE GAME JUST CHANGED."],quiet:["A {piece} MOVE. OKAY. WHAT IS THE IDEA?","QUIET MOVE. I NEED TO SEE THE PLAN BEFORE I APPROVE.","THAT'S A DEVELOPING MOVE. NOW BACK IT UP WITH A PLAN."]}};
+function pickLine(lines){return lines[Math.floor(Math.random()*lines.length)];}
+function moveReaction(move){
+ const flags=move.flags||"",kind=flags.includes("p")?"promotion":game.in_check()?"check":flags.includes("k")||flags.includes("q")?"castle":flags.includes("c")||flags.includes("e")?"capture":"quiet";
+ const names={p:"PAWN",n:"KNIGHT",b:"BISHOP",r:"ROOK",q:"QUEEN",k:"KING"};
+ return pickLine(reactions[currentDifficulty][kind]).replaceAll("{piece}",names[move.captured||move.piece]||"PIECE");
+}
+function replyDelay(){return ({beginner:450,easy:1100,club:2100,strong:3400,master:4800})[currentDifficulty]||1100;}
 function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
-function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");thinking=false;$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
+function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
 function setDifficulty(key=currentDifficulty){
  if(!levels[key])return;currentDifficulty=key;
  const level=levels[currentDifficulty];$("difficultyNote").textContent=level.note;
@@ -80,8 +92,14 @@ function initEngine(){
    if(!thinking)return;
    const uci=line.split(/\s+/)[1];
    if(uci&&uci!=="(none)"&&thinking){
-    const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:"q"});
-    if(move)lastMove={from:move.from,to:move.to};
+    updateMood("I have a move. Let me make a dramatic entrance…","THINKING");
+    replyTimer=setTimeout(()=>{
+     if(!thinking||gameOver)return;
+     const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:"q"});
+     if(move){lastMove={from:move.from,to:move.to};window.__rookLastReaction=moveReaction(move);}
+     thinking=false;replyTimer=null;render();finishTurn();
+    },replyDelay());
+    return;
    }
    thinking=false;render();finishTurn();
   }
@@ -91,7 +109,9 @@ function initEngine(){
 }
 function afterHumanMove(){
  if(game.game_over()){finishGame();return;}
- thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");updateMood("Calculating your downfall…","THINKING");
+ const history=game.history({verbose:true}),last=history[history.length-1];
+ if(last)updateMood(moveReaction(last),"YOUR MOVE");
+ thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");
  $("undoBtn").disabled=true;
  if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";const wait=setInterval(()=>{if(engineReady){clearInterval(wait);askEngine();}},150);}
  else askEngine();
@@ -106,7 +126,7 @@ function finishTurn(){
  $("undoBtn").disabled=false;
  if(game.game_over()){finishGame();return;}
  status(game.turn()==="w"?"Your turn. The engine has made its move.":"Engine is thinking…");
- updateMood(characterLine(),"YOUR TURN");
+ updateMood(window.__rookLastReaction||"Your move. The board is waiting.","YOUR TURN");window.__rookLastReaction=null;
 }
 function finishGame(){
  gameOver=true;thinking=false;$("undoBtn").disabled=false;
@@ -117,7 +137,7 @@ function finishGame(){
  updateMood("Game finished. The roasting may continue.","GAME OVER");
 }
 function newGame(){
- if(thinking&&engine)engine.postMessage("stop");
+ if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
  thinking=false;
  game.reset();selected=null;legal=[];lastMove=null;gameOver=false;render();
  status("New game. You have the white pieces. Please behave.");updateMood(characterLine(),"READY");
@@ -138,6 +158,6 @@ $("undoBtn").addEventListener("click",()=>{
 });
 $("resignBtn").addEventListener("click",()=>{
  if(gameOver||!game.history().length)return;
- gameOver=true;if(thinking&&engine)engine.postMessage("stop");thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
+ gameOver=true;if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
 });
 })();
