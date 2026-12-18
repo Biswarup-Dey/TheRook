@@ -119,10 +119,10 @@
   $("flipBtn").addEventListener("click",()=>{flipped=!flipped;renderPosition();});
   function startEngine(){
     if(engine)return engine;
-    const base="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/src/";
-    const workerCode='self.Module={locateFile:(path)=>new URL(path,"'+base+'").href};importScripts("'+base+'stockfish-19-lite-single.js");';
-    const blob=new Blob([workerCode],{type:"text/javascript"});
-    engine=new Worker(URL.createObjectURL(blob));
+    // Use the published npm browser worker directly. Its matching WASM file
+    // is resolved relative to this URL by Stockfish itself.
+    const workerUrl="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js";
+    engine=new Worker(workerUrl);
     return engine;
   }
   async function getPythonReviewer(){
@@ -180,7 +180,7 @@ await micropip.install("python-chess==1.999")`);
         runNext();
       }
     };
-    worker.onerror=()=>{clearTimeout(timeout);analysisRunning=false;worker.terminate();engine=null;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="The engine could not load. Board and PGN features remain available.";};
+    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;worker.terminate();engine=null;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="The engine worker crashed while loading or starting. "+(e.message||"No browser error details were provided.")+" Board and PGN features remain available.";};
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
