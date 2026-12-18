@@ -1,13 +1,11 @@
-"""Move-by-move commentary for TheRook, executed in-browser by Pyodide."""
+"""Move-by-move classifications for TheRook, executed in-browser by Pyodide."""
 import json
 import random
 import io
 import chess
 import chess.pgn
 
-
 def parse_game(pgn_text):
-    """Parse PGN and return a JSON-safe move list plus every position FEN."""
     if not isinstance(pgn_text, str) or not pgn_text.strip():
         raise ValueError("Paste or upload a PGN first.")
     if len(pgn_text) > 100_000:
@@ -18,8 +16,7 @@ def parse_game(pgn_text):
     if game.errors:
         raise ValueError("PGN could not be parsed: " + str(game.errors[0]))
     board = game.board()
-    moves = []
-    positions = [board.fen()]
+    moves, positions = [], [board.fen()]
     for move in game.mainline_moves():
         if len(moves) >= 500:
             raise ValueError("Games are limited to 500 half-moves.")
@@ -28,8 +25,7 @@ def parse_game(pgn_text):
         if board.is_en_passant(move):
             captured = chess.Piece(chess.PAWN, not board.turn)
         moves.append({
-            "san": board.san(move),
-            "uci": move.uci(),
+            "san": board.san(move), "uci": move.uci(),
             "from": chess.square_name(move.from_square),
             "to": chess.square_name(move.to_square),
             "piece": chess.piece_symbol(piece.piece_type),
@@ -43,60 +39,134 @@ def parse_game(pgn_text):
         raise ValueError("The PGN has no moves to analyse.")
     return json.dumps({"headers": dict(game.headers), "moves": moves, "positions": positions})
 
-GENERAL_BLUNDERS = [
-    "No shit, Sherlock. You suck.",
-    "Move so brilliant our engine thinks it is a blunder.",
-    "Wow, what an idiot.",
-    "That move was so brilliant Stockfish checked whether you were trolling.",
-    "Wow. That move needs adult supervision.",
-    "The evaluation bar just filed a complaint.",
-    "A bold move. Unfortunately, bold is not the same as good.",
+# Common opening lines in UCI. A move is BOOK only while the played game
+# continues to match one of these known starter lines.
+BOOK_LINES = [
+    "e2e4 e7e5 g1f3 b8c6 f1b5",
+    "e2e4 e7e5 g1f3 b8c6 f1c4",
+    "e2e4 e7e5 f2f4",
+    "e2e4 c7c5 g1f3 d7d6",
+    "e2e4 c7c5 g1f3 b8c6",
+    "e2e4 e7e6 d2d4 d7d5",
+    "e2e4 c7c6 d2d4 d7d5",
+    "d2d4 d7d5 c2c4",
+    "d2d4 g8f6 c2c4 e7e6",
+    "d2d4 g8f6 c1f4",
+    "g1f3 d7d5 d2d4",
+    "c2c4 e7e5",
+    "e2e4 e7e5 d2d4",
+    "e2e4 e7e5 g1f3 g8f6",
 ]
+BOOK_LINES = [line.split() for line in BOOK_LINES]
 
-def review_game(moves_json, evals_json):
+COMMENTS = {
+    "book": [
+        "Book move. You have successfully followed instructions written by people smarter than us.",
+        "Opening theory! Look at you, pretending you studied.",
+        "Still in the book. The chess gods haven't started testing you yet.",
+    ],
+    "blunder": [
+        "No shit, Sherlock. That move donated the position.",
+        "Move so brilliant our engine thinks it is a blunder.",
+        "Wow, what an idiot. The evaluation bar needs a minute.",
+        "That move has been reported missing to the chess authorities.",
+    ],
+    "miss": [
+        "There was a much better opportunity. You walked straight past it.",
+        "The winning idea was right there. You chose sightseeing instead.",
+        "A chance missed. Stockfish is pointing at the obvious move.",
+    ],
+    "mistake": [
+        "Not catastrophic, just deeply inconvenient.",
+        "That move was... a choice.",
+        "Somewhere, a chess coach just sighed.",
+    ],
+    "neutral": [
+        "Nothing dramatic. The position remains approximately where it was.",
+        "A sensible enough move. Don't get used to the praise.",
+        "No major change. The court is briefly unemployed.",
+    ],
+    "good": [
+        "Good move. You may keep your chess privileges.",
+        "Solid. The engine has no immediate complaints.",
+        "Good stuff. Please don't let this confidence go to your head.",
+    ],
+    "great": [
+        "Great move. You found Stockfish's top choice. Suspiciously competent.",
+        "Best move according to the engine. Who taught you that?",
+        "Excellent. The calculator approves.",
+    ],
+    "brilliant": [
+        "AND... AND HE SACRIFICED... THE ROOOOOOOOOOKKKKK!!!!!!!!!!!!",
+        "A brilliant sacrifice. The engine sees the point. The opponent may need a minute.",
+        "You gave material away and somehow got more back. That's actually brilliant.",
+    ],
+}
+
+def _is_book(prefix):
+    return any(len(prefix) <= len(line) and line[:len(prefix)] == prefix for line in BOOK_LINES)
+
+def review_game(moves_json, evals_json, bestmoves_json="[]"):
     moves = json.loads(moves_json)
     evals = json.loads(evals_json)
+    bestmoves = json.loads(bestmoves_json)
     reviews = []
+    board = chess.Board()
+    played_prefix = []
     for i, move in enumerate(moves):
-        if i + 1 >= len(evals) or evals[i] is None or evals[i + 1] is None:
-            continue
         color = move.get("color", "w")
-        before = evals[i] if color == "w" else -evals[i]
-        after = evals[i + 1] if color == "w" else -evals[i + 1]
-        loss = before - after
-        piece = move.get("piece", "")
-        next_move = moves[i + 1] if i + 1 < len(moves) else {}
-        piece_was_taken = (
-            next_move.get("captured") == piece
-            and next_move.get("to") == move.get("to")
-        )
-        if piece == "r" and piece_was_taken:
-            if loss < 180:
-                kind = "rook-sacrifice"
-                line = "AND... AND HE SACRIFICED... THE ROOOOOOOOOOKKKKK!!!!!!!!!!!!"
-            else:
-                kind = "rook-blunder"
-                line = "And he sacrifices the rook for a jar of dirt. Great deal."
-        elif piece == "q" and loss >= 250:
-            kind = "queen-blunder"
-            line = "You dumb piece of pawn. Even if you ever reach the back rank, I will keep you as a pawn."
-        elif loss >= 250:
-            kind = "blunder"
-            line = random.choice(GENERAL_BLUNDERS)
-        elif loss >= 120:
-            kind = "mistake"
-            line = random.choice([
-                "The engine would like to speak to you in private.",
-                "That move was... a choice.",
-                "Somewhere, a chess coach just sighed.",
-            ])
+        played_prefix.append(move.get("uci", ""))
+        best = bestmoves[i] if i < len(bestmoves) else None
+
+        before = evals[i] if i < len(evals) else None
+        after = evals[i + 1] if i + 1 < len(evals) else None
+        if before is None or after is None:
+            loss = 0
         else:
-            continue
+            sign = 1 if color == "w" else -1
+            mover_before = before * sign
+            mover_after = after * sign
+            loss = int(round(mover_before - mover_after))
+
+        piece_type = board.piece_type_at(chess.parse_square(move["from"]))
+        moving_piece_value = board.piece_type(piece_type).value if piece_type else 0
+        board.push_uci(move["uci"])
+        target = chess.parse_square(move["to"])
+        enemy = board.turn
+        own = not enemy
+        is_hanging_sacrifice = (
+            moving_piece_value >= chess.BISHOP
+            and board.is_attacked_by(enemy, target)
+            and not board.is_attacked_by(own, target)
+            and best == move.get("uci")
+        )
+        is_book = i < 12 and _is_book(played_prefix)
+
+        if is_book:
+            kind = "book"
+        elif loss >= 300:
+            kind = "blunder"
+        elif loss >= 140:
+            kind = "mistake"
+        elif loss >= 65:
+            kind = "miss"
+        elif is_hanging_sacrifice:
+            kind = "brilliant"
+        elif best and best == move.get("uci"):
+            kind = "great"
+        elif loss <= 35:
+            kind = "good"
+        else:
+            kind = "neutral"
+
         reviews.append({
             "ply": i + 1,
             "san": move.get("san", "?"),
+            "color": color,
             "kind": kind,
-            "loss_cp": int(loss),
-            "comment": line,
+            "label": kind.upper(),
+            "loss_cp": loss,
+            "bestmove": best,
+            "comment": random.choice(COMMENTS[kind]),
         })
     return json.dumps(reviews)
