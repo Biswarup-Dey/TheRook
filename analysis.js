@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, engineObjectUrl = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
-  let pythonPromise = null;
+  let pythonPromise = null, analysedEvals = [];
   const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
   const files = "abcdefgh";
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
@@ -68,6 +68,13 @@
     const side=fen.split(" ")[1]==="w"?"White":"Black";
     $("turnText").textContent=new Chess(fen).game_over()?"Game over":side+" to move";
     $("fenText").textContent=fen;
+    const evalFill=$("evalFill"), evalText=$("evalText"), score=analysedEvals[current];
+    if(typeof score==="number"&&Number.isFinite(score)){
+      const bounded=Math.max(-1000,Math.min(1000,score));
+      const height=Math.max(4,Math.min(96,50+(bounded/(Math.abs(bounded)+400))*46));
+      evalFill.style.height=height+"%";
+      evalText.textContent=(bounded>0?"+":"")+(bounded/100).toFixed(1);
+    }else{evalFill.style.height="50%";evalText.textContent="—";}
     $("firstBtn").disabled=current===0;$("prevBtn").disabled=current===0;
     $("nextBtn").disabled=current===moves.length;$("lastBtn").disabled=current===moves.length;
     document.querySelectorAll(".move-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.ply)===current));
@@ -143,21 +150,30 @@ await micropip.install("python-chess==1.999")`);
     }
     return pythonPromise;
   }
-  async function runPythonReview(gameMoves, evaluations){
+  async function runPythonReview(gameMoves, evaluations, bestMoves){
     const py=await getPythonReviewer();
     py.globals.set("moves_json",JSON.stringify(gameMoves));
     py.globals.set("evals_json",JSON.stringify(evaluations));
-    const result=py.runPython("review_game(moves_json, evals_json)");
+    py.globals.set("bestmoves_json",JSON.stringify(bestMoves));
+    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json)");
     try{return JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
   }
   function renderReviews(reviews){
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
-    if(!reviews.length){const p=document.createElement("p");p.className="review-empty";p.textContent="No major crimes detected. Suspiciously respectable chess.";list.appendChild(p);return;}
+    const counts={};reviews.forEach(item=>counts[item.kind]=(counts[item.kind]||0)+1);
+    const summary=document.createElement("p");summary.className="review-summary";
+    summary.textContent=reviews.length+" moves classified · "+Object.entries(counts).map(([k,v])=>k.toUpperCase()+" "+v).join(" · ");
+    list.appendChild(summary);
     reviews.forEach(item=>{
       const card=document.createElement("article");card.className="review-item "+item.kind;
-      const meta=document.createElement("div");meta.className="review-meta";meta.textContent="MOVE "+item.ply+" · "+item.san+" · "+(item.loss_cp/100).toFixed(2)+" PAWN SWING";
+      const meta=document.createElement("div");meta.className="review-meta";
+      const player=item.color==="w"?"WHITE":"BLACK";
+      meta.textContent="MOVE "+Math.ceil(item.ply/2)+"."+ (item.color==="w"?"":"..")+" "+player+" · "+item.san;
+      const label=document.createElement("span");label.className="review-label";label.textContent=item.label||item.kind.toUpperCase();
       const quote=document.createElement("p");quote.textContent=item.comment;
-      card.append(meta,quote);list.appendChild(card);
+      const detail=document.createElement("small");detail.className="review-detail";
+      detail.textContent=(item.loss_cp>0?"Engine eval loss: ":"Engine eval change: ")+(item.loss_cp/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==moves[item.ply-1]?.uci?" · Engine preferred "+item.bestmove:"");
+      card.append(meta,label,quote,detail);list.appendChild(card);
     });
   }
   function analyse(){
@@ -167,7 +183,8 @@ await micropip.install("python-chess==1.999")`);
     analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
-    const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null);let ply=0, ready=false;
+    const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null), bestMoves=Array(positions.length).fill(null);let ply=0, ready=false;
+    $("progressFill").style.width="0%";analysedEvals=[];renderPosition();
     const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
       const line=String(e.data||"").trim();
@@ -178,6 +195,7 @@ await micropip.install("python-chess==1.999")`);
         if(match){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply]=((ply%2===0)?raw:-raw);}
       }
       if(line.startsWith("bestmove ")){
+        const bestMatch=line.match(/^bestmove\\s+(\\S+)/);if(bestMatch)bestMoves[ply]=bestMatch[1];
         ply++;$("progressFill").style.width=(ply/positions.length*100)+"%";
         if(ply>=positions.length){clearTimeout(timeout);finish();return;}
         runNext();
@@ -202,14 +220,14 @@ await micropip.install("python-chess==1.999")`);
       $("verdict").className="verdict "+(swings===0?"good":swings<3?"neutral":"bad");
       $("engineDetail").textContent="Stockfish checked "+positions.length+" positions at depth "+depth+". "+swings+" large evaluation swings detected. Average absolute evaluation: "+(avg/100).toFixed(2)+" pawns. Python is preparing the court commentary.";
       try{
-        const reviews=await runPythonReview(moves,results);
+        const reviews=await runPythonReview(moves,results,bestMoves);
         renderReviews(reviews);
         $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python reviewed "+moves.length+" moves and found "+reviews.length+" moments worth discussing.";
       }catch(error){
         $("engineDetail").textContent="Stockfish finished, but Python commentary could not load: "+error.message+". Check your internet connection and reload.";
         renderReviews([]);
       }
-      $("evalText").textContent="DONE";$("evalFill").style.height="50%";
+      analysedEvals=results.slice();$("progressFill").style.width="100%";renderPosition();
       worker.postMessage("quit");stopEngine(worker);
     }
   }
