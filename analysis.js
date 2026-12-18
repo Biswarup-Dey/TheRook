@@ -181,6 +181,8 @@ await micropip.install("python-chess==1.999")`);
   function renderReviews(reviews){
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
     moveReviews=reviews.slice();
+    // Jump to the first classified move so the user immediately sees the colour system.
+    if(reviews.length){current=1;selected=null;legalTargets=[];}
     const counts={};reviews.forEach(item=>counts[item.kind]=(counts[item.kind]||0)+1);
     const summary=document.createElement("p");summary.className="review-summary";
     summary.textContent=reviews.length+" moves classified · "+Object.entries(counts).map(([k,v])=>k.toUpperCase()+" "+v).join(" · ");
@@ -199,6 +201,7 @@ await micropip.install("python-chess==1.999")`);
       card.addEventListener("click",()=>{current=item.ply;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="Showing "+item.label+" move "+item.san+" on the board.";});
       list.appendChild(card);
     });
+    renderPosition();
   }
   function analyse(){
     if(!moves.length||analysisRunning)return;
