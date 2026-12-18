@@ -159,6 +159,16 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
         else:
             kind = "neutral"
 
+        next_move = moves[i + 1] if i + 1 < len(moves) else {}
+        if kind == "brilliant" and piece_type == chess.ROOK:
+            comment = "AND... AND HE SACRIFICED... THE ROOOOOOOOOOKKKKK!!!!!!!!!!!!"
+        elif kind == "blunder" and piece_type == chess.QUEEN:
+            comment = "You dumb piece of pawn. Even if you ever reach the back rank, I will keep you as a pawn."
+        elif kind == "blunder" and piece_type == chess.ROOK and next_move.get("captured") == "r" and next_move.get("to") == move.get("to"):
+            comment = "And he sacrifices the rook for a jar of dirt. Great deal."
+        else:
+            comment = random.choice(COMMENTS[kind])
+
         reviews.append({
             "ply": i + 1,
             "san": move.get("san", "?"),
@@ -167,6 +177,6 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
             "label": kind.upper(),
             "loss_cp": loss,
             "bestmove": best,
-            "comment": random.choice(COMMENTS[kind]),
+            "comment": comment,
         })
     return json.dumps(reviews)
