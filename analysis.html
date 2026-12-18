@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3edb8">
+  <title>Analyse My Crimes — TheRook</title>
+  <link rel="stylesheet" href="analysis.css?v=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
+  <script src="analysis.js?v=1" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""> <span>THE ROOK</span></a>
+    <span class="bar-tag">THE COURT IS NOW IN SESSION ⚖</span>
+    <a class="back" href="index.html">← BACK TO MENU</a>
+  </header>
+
+  <main class="wrap">
+    <section class="intro-copy">
+      <p class="eyebrow">WELCOME TO YOUR CONSEQUENCES</p>
+      <h1>ANALYSE MY <em>CRIMES.</em></h1>
+      <p>Upload a PGN. Paste a PGN. Confess your chess crimes. Stockfish is the judge, jury and extremely disappointed calculator.</p>
+    </section>
+
+    <section class="import-panel panel">
+      <div class="panel-heading"><span>01 / SUBMIT THE EVIDENCE</span><span class="tiny-stamp">NO LAWYER WILL HELP</span></div>
+      <div class="import-actions">
+        <label class="file-button" for="pgnFile">📁 UPLOAD .PGN FILE</label>
+        <input id="pgnFile" type="file" accept=".pgn,.txt,text/plain">
+        <button id="sampleBtn" class="secondary" type="button">LOAD A SAMPLE GAME</button>
+      </div>
+      <label class="field-label" for="pgnInput">OR PASTE YOUR PGN HERE</label>
+      <textarea id="pgnInput" spellcheck="false" placeholder='[Event "My questionable decisions"]&#10;[White "Me"]&#10;[Black "Opponent"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'></textarea>
+      <div class="import-bottom">
+        <span id="importMessage" role="status">PGN only. Screenshots of your scoresheet will not be accepted. 😭</span>
+        <button id="loadBtn" class="primary" type="button">LOAD MY CRIMES →</button>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace" hidden>
+      <div class="board-column panel">
+        <div class="game-meta"><div><span class="muted">WHITE</span><strong id="whiteName">White</strong></div><div class="vs">VS</div><div><span class="muted">BLACK</span><strong id="blackName">Black</strong></div></div>
+        <div class="board-shell">
+          <div class="eval" aria-label="Evaluation bar"><div id="evalFill"></div><span id="evalText">—</span></div>
+          <div id="board" class="board" aria-label="Chess board"></div>
+        </div>
+        <div class="turn-line"><span id="turnText">White to move</span><span id="fenText"></span></div>
+        <div class="controls">
+          <button id="firstBtn" title="First move">|◀</button><button id="prevBtn" title="Previous move">◀</button>
+          <button id="nextBtn" title="Next move">▶</button><button id="lastBtn" title="Last move">▶|</button>
+          <button id="flipBtn" title="Flip board">⇅ FLIP</button>
+        </div>
+        <div class="move-hint" id="moveHint">Pick a move from the list or click a piece to explore legal moves.</div>
+      </div>
+
+      <aside class="side-column">
+        <section class="panel moves-panel">
+          <div class="panel-heading"><span>02 / THE CRIME SCENE</span><span class="live-dot">● LOADED</span></div>
+          <div class="move-list" id="moveList"><p class="empty">Your moves will appear here.</p></div>
+        </section>
+        <section class="panel verdict-panel">
+          <div class="panel-heading"><span>03 / ENGINE VERDICT</span><span class="tiny-stamp">STOCKFISH</span></div>
+          <div class="engine-status" id="engineStatus">Engine is waiting for evidence.</div>
+          <div class="verdict" id="verdict">NO VERDICT YET</div>
+          <p id="engineDetail">Load a game, then run the analysis. Your CPU may begin judging you too.</p>
+          <button id="analyseBtn" class="primary full" type="button">ANALYSE THIS GAME</button>
+          <div class="depth-row"><label for="depthSelect">Engine depth</label><select id="depthSelect"><option value="10">10 · quick</option><option value="14" selected>14 · balanced</option><option value="18">18 · patient</option></select></div>
+          <div id="analysisProgress" class="progress" hidden><span id="progressFill"></span></div>
+        </section>
+      </aside>
+    </section>
+    <footer>THE ROOK • BUILT WITH QUESTIONABLE CONFIDENCE AND ACTUAL CHESS LOGIC.</footer>
+  </main>
+</body>
+</html>
