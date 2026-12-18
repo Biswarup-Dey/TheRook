@@ -112,7 +112,7 @@
       if(line==="readyok"&&!ready){ready=true;runNext();return;}
       if(line.startsWith("info ")&&line.includes(" score ")){
         const match=line.match(/score (cp|mate) (-?\d+)/);
-        if(match&&ply>0){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply-1]=(ply%2===0?-raw:raw);}
+        if(match){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply]=((ply%2===0)?raw:-raw);}
       }
       if(line.startsWith("bestmove ")){
         ply++;$("progressFill").style.width=(ply/moves.length*100)+"%";
