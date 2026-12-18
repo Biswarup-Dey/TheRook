@@ -124,7 +124,7 @@
   function startEngine(){
     if(engine)return engine;
     // The worker bootstrap is a real file on this same GitHub Pages origin.
-    engine=new Worker("./stockfish-worker.js?v=1");
+    engine=new Worker("./stockfish-worker.js?v=2");
     return engine;
   }
   async function getPythonReviewer(){
