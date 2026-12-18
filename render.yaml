@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: therook-python-api
-    runtime: docker
-    plan: free
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: .
-    healthCheckPath: /api/health
