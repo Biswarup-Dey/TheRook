@@ -10,11 +10,11 @@
     chess.reset();
     const ok = chess.load_pgn(text, {sloppy:true});
     if(!ok || chess.history().length===0) throw new Error("That PGN could not be read. Check that it contains a complete move list.");
+    const headers = chess.header();
     moves = chess.history({verbose:true});
     const replay = new Chess(); positions=[replay.fen()];
     moves.forEach(m=>{replay.move(m);positions.push(replay.fen());});
     chess.reset(); current=0; selected=null; legalTargets=[];
-    const headers = chess.header();
     $("whiteName").textContent = headers.White || "White";
     $("blackName").textContent = headers.Black || "Black";
     $("workspace").hidden=false;
@@ -112,7 +112,7 @@
       if(line==="readyok"&&!ready){ready=true;runNext();return;}
       if(line.startsWith("info ")&&line.includes(" score ")){
         const match=line.match(/score (cp|mate) (-?\d+)/);
-        if(match&&ply>0){const cp=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply-1]=cp;}
+        if(match&&ply>0){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply-1]=(ply%2===0?-raw:raw);}
       }
       if(line.startsWith("bestmove ")){
         ply++;$("progressFill").style.width=(ply/moves.length*100)+"%";
