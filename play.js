@@ -144,7 +144,7 @@ function newGame(){
  if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
  thinking=false;
  game.reset();selected=null;legal=[];lastMove=null;gameOver=false;render();
- status("New game. You have the white pieces. Please behave.");updateMood(characterLine(),"READY");
+ status("New game. You have the white pieces. Please behave.");updateMood(pickLine(levels[currentDifficulty].lines),"READY");
  $("undoBtn").disabled=false;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[currentDifficulty].skill);engine.postMessage("isready");}
  else initEngine();
