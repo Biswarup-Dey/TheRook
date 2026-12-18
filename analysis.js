@@ -125,7 +125,7 @@
     if(engine)return engine;
     // Stockfish's published browser build is itself the Worker.
     // Keep its matching WASM beside it in the same directory.
-    engine=new Worker("./vendor/stockfish/stockfish-19-lite-single.js?v=1");
+    engine=new Worker("./Assets/stockfish/stockfish-19-lite-single.js?v=1");
     return engine;
   }
   async function getPythonReviewer(){
@@ -183,7 +183,7 @@ await micropip.install("python-chess==1.999")`);
         runNext();
       }
     };
-    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="Stockfish worker file failed to load or crashed: "+(e.message||"Check the Network tab for stockfish-worker.js, the Stockfish CDN file and its WASM file.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Board and PGN features remain available.";};
+    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Stockfish could not start."; $("verdict").textContent="ENGINE ERROR"; $("verdict").className="verdict bad"; $("engineDetail").textContent="Could not load the local engine at Assets/stockfish/stockfish-19-lite-single.js or its matching WASM file. "+(e.message||"The browser reported a worker loading error.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Check that both files are published by GitHub Pages.";};
     const uciHandshake=setTimeout(()=>{if(analysisRunning&&!ready){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Stockfish did not answer UCI."; $("engineDetail").textContent="The engine file loaded, but did not send uciok within 20 seconds. Check that the JavaScript and matching WASM files are both deployed."; }},20000);
     worker.postMessage("uci");
     function runNext(){
