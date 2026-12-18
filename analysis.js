@@ -182,6 +182,8 @@
   $("loadBtn").addEventListener("click",()=>loadText($("pgnInput").value.trim()));
   $("sampleBtn").addEventListener("click",()=>{$("pgnInput").value=sample;loadText(sample);});
   $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
+  const sharedPgn=new URLSearchParams(window.location.search).get("pgn");
+  if(sharedPgn){$("pgnInput").value=sharedPgn;loadText(sharedPgn);}
   $("firstBtn").addEventListener("click",()=>{current=0;selected=null;legalTargets=[];renderPosition();});
   $("prevBtn").addEventListener("click",()=>{current=Math.max(0,current-1);selected=null;legalTargets=[];renderPosition();});
   $("nextBtn").addEventListener("click",()=>{current=Math.min(moves.length,current+1);selected=null;legalTargets=[];renderPosition();});
