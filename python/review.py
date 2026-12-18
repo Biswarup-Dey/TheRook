@@ -129,7 +129,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
             loss = int(round(mover_before - mover_after))
 
         piece_type = board.piece_type_at(chess.parse_square(move["from"]))
-        moving_piece_value = board.piece_type(piece_type).value if piece_type else 0
+        moving_piece_value = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}.get(piece_type, 0)
         board.push_uci(move["uci"])
         target = chess.parse_square(move["to"])
         enemy = board.turn
