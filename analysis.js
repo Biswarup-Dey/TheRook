@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, engineObjectUrl = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
-  let pythonPromise = null, analysedEvals = [];
+  let pythonPromise = null, analysedEvals = [], moveReviews = [];
   const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
   const files = "abcdefgh";
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
@@ -31,6 +31,7 @@
     }
     moves=parsedMoves;
     positions=parsedPositions;
+    moveReviews=[];analysedEvals=[];
     lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice()}];
     activeLineId=0;nextLineId=1;
     current=0;selected=null;legalTargets=[];
@@ -65,6 +66,8 @@
     const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const lastMove=current?moves[current-1]:null;
+    const moveReview=current?moveReviews[current-1]:null;
+    const reviewIcons={book:"📖",blunder:"💥",miss:"👀",mistake:"⚠️",neutral:"➖",good:"✓",great:"⭐",brilliant:"💎"};
     rows.forEach((rankIndex,row)=>{
       let expanded=[];
       for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
@@ -72,9 +75,11 @@
         const piece=expanded[fileIndex], square=files[fileIndex]+(8-rankIndex), btn=document.createElement("button");
         btn.type="button"; btn.className="square "+((rankIndex+fileIndex)%2===0?"light":"dark");
         if(lastMove&&(lastMove.from===square||lastMove.to===square))btn.classList.add("last");
+        if(moveReview&&lastMove){if(lastMove.from===square)btn.classList.add("review-from",moveReview.kind);if(lastMove.to===square)btn.classList.add("review-to",moveReview.kind);}
         if(selected===square)btn.classList.add("selected");
         if(legalTargets.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
         btn.textContent=piece?pieceGlyph[(piece===piece.toUpperCase()?"w":"b")+piece.toLowerCase()]:"";
+        if(moveReview&&lastMove&&lastMove.to===square){const mark=document.createElement("span");mark.className="move-type-mark";mark.textContent=reviewIcons[moveReview.kind]||"•";mark.title=moveReview.label||moveReview.kind;btn.appendChild(mark);}
         btn.setAttribute("aria-label",square+(piece?" "+piece:" empty"));
         btn.addEventListener("click",()=>onSquare(square));
         board.appendChild(btn);
@@ -175,6 +180,7 @@ await micropip.install("python-chess==1.999")`);
   }
   function renderReviews(reviews){
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
+    moveReviews=reviews.slice();
     const counts={};reviews.forEach(item=>counts[item.kind]=(counts[item.kind]||0)+1);
     const summary=document.createElement("p");summary.className="review-summary";
     summary.textContent=reviews.length+" moves classified · "+Object.entries(counts).map(([k,v])=>k.toUpperCase()+" "+v).join(" · ");
@@ -188,7 +194,10 @@ await micropip.install("python-chess==1.999")`);
       const quote=document.createElement("p");quote.textContent=item.comment;
       const detail=document.createElement("small");detail.className="review-detail";
       detail.textContent=(item.loss_cp>0?"Engine eval loss: ":"Engine eval change: ")+(item.loss_cp/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==moves[item.ply-1]?.uci?" · Engine preferred "+item.bestmove:"");
-      card.append(meta,label,quote,detail);list.appendChild(card);
+      card.append(meta,label,quote,detail);
+      card.tabIndex=0;card.setAttribute("role","button");card.title="Show this move on the board";
+      card.addEventListener("click",()=>{current=item.ply;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="Showing "+item.label+" move "+item.san+" on the board.";});
+      list.appendChild(card);
     });
   }
   function analyse(){
