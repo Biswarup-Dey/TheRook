@@ -7,7 +7,7 @@
   <title>Play the Engine — TheRook</title>
   <link rel="stylesheet" href="./play.css?v=10">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
-  <script src="./play.js?v=11" defer></script>
+  <script src="./play.js?v=12" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -55,6 +55,16 @@
           <div class="file-labels" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
         </div>
         <div class="game-status" id="gameStatus" role="status">Your move. Try not to donate the queen.</div>
+        <section class="game-over-panel" id="gameOverPanel" hidden aria-live="polite">
+          <p class="eyebrow">THE FINAL VERDICT</p>
+          <h2 id="gameOverTitle">GAME OVER</h2>
+          <p id="gameOverDetail">The board has witnessed enough.</p>
+          <div class="game-over-actions">
+            <button id="analyseGameBtn" class="primary" type="button">ANALYSE THIS GAME →</button>
+            <button id="gameRematchBtn" class="secondary" type="button">REMATCH</button>
+            <button id="gameChangeOpponentBtn" class="secondary" type="button">CHANGE OPPONENT</button>
+          </div>
+        </section>
         <div class="board-actions">
           <button id="undoBtn" class="secondary" type="button">↶ UNDO</button>
           <button id="flipBtn" class="secondary" type="button">⇅ FLIP BOARD</button>
