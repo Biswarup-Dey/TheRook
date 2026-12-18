@@ -222,7 +222,7 @@ await micropip.install("python-chess==1.999")`);
       try{
         const reviews=await runPythonReview(moves,results,bestMoves);
         renderReviews(reviews);
-        $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python classified all "+reviews.length+" moves.;
+        $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python classified all "+reviews.length+" moves.";
       }catch(error){
         $("engineDetail").textContent="Stockfish finished, but Python commentary could not load: "+error.message+". Check your internet connection and reload.";
         renderReviews([]);
