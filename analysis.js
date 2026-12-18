@@ -51,7 +51,7 @@
   }
   async function loadCommentary(){
     try{
-      const response=await fetch("./Assets/commentary.json?v=1");
+      const response=await fetch("./Assets/commentary.json?v=2");
       if(!response.ok)throw new Error("Commentary file unavailable");
       commentaryData=await response.json();
       updateCommentary();
