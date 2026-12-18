@@ -120,20 +120,11 @@
   function stopEngine(worker=engine){
     if(worker){try{worker.terminate();}catch{}}
     if(worker===engine)engine=null;
-    if(engineObjectUrl){URL.revokeObjectURL(engineObjectUrl);engineObjectUrl=null;}
   }
   function startEngine(){
     if(engine)return engine;
-    // Workers must be same-origin. Start a same-origin Blob worker, then
-    // import the published Stockfish script from jsDelivr inside that worker.
-    const base="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/";
-    const bootstrap=
-      'self.Module={locateFile:(path)=>new URL(path,"'+base+'").href};'+
-      'importScripts("'+base+'stockfish-19-lite-single.js");';
-    const blob=new Blob([bootstrap],{type:"text/javascript"});
-    engineObjectUrl=URL.createObjectURL(blob);
-    try{engine=new Worker(engineObjectUrl);}
-    catch(error){URL.revokeObjectURL(engineObjectUrl);engineObjectUrl=null;throw error;}
+    // The worker bootstrap is a real file on this same GitHub Pages origin.
+    engine=new Worker("./stockfish-worker.js?v=1");
     return engine;
   }
   async function getPythonReviewer(){
@@ -171,7 +162,7 @@ await micropip.install("python-chess==1.999")`);
   function analyse(){
     if(!moves.length||analysisRunning)return;
     let worker;
-    try{worker=startEngine();}catch(err){$("engineStatus").textContent="Could not start engine."; $("engineDetail").textContent="Your browser blocked the engine worker. PGN loading and board navigation still work.";return;}
+    try{worker=startEngine();}catch(err){$("engineStatus").textContent="Could not start engine."; $("engineDetail").textContent="Worker creation failed: "+(err.message||String(err))+". Check browser site permissions or extensions. PGN loading and board navigation still work.";return;}
     analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
@@ -191,7 +182,7 @@ await micropip.install("python-chess==1.999")`);
         runNext();
       }
     };
-    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="Stockfish could not load: "+(e.message||"Worker script or WASM download failed.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Board and PGN features remain available.";};
+    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="Stockfish worker file failed to load or crashed: "+(e.message||"Check the Network tab for stockfish-worker.js, the Stockfish CDN file and its WASM file.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Board and PGN features remain available.";};
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
