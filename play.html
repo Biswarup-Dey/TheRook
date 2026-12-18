@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Play the Engine — TheRook</title>
-  <link rel="stylesheet" href="./play.css?v=2">
+  <link rel="stylesheet" href="./play.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
-  <script src="./play.js?v=2" defer></script>
+  <script src="./play.js?v=3" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -21,7 +21,21 @@
       <h1>PLAY THE <em>ENGINE.</em></h1>
       <p>One human. One suspiciously powerful calculator. Absolutely no excuses.</p>
     </section>
-    <section class="game-layout">
+    <section class="opponent-select" id="opponentSelect">
+      <div class="select-heading">
+        <p class="eyebrow">02 / THE CASTING CALL</p>
+        <h2>CHOOSE YOUR <em>PROBLEM.</em></h2>
+        <p>Five opponents. Five personalities. One increasingly questionable decision.</p>
+      </div>
+      <div class="opponent-grid">
+        <article class="opponent-card"><img src="Assets/DyingAnt.jpg" alt="Dying Ant"><div class="opponent-card-copy"><h3>DYING ANT</h3><span>SKILL 0 · BARELY ONLINE</span><p>“I have made a move. Please allow me 3–5 business days to recover.”</p><button class="primary full choose-opponent" data-level="beginner">CHOOSE DYING ANT →</button></div></article>
+        <article class="opponent-card"><img src="Assets/CoughingBaby.jpg" alt="Coughing Baby"><div class="opponent-card-copy"><h3>COUGHING BABY</h3><span>SKILL 5 · THE DEFAULT MENACE</span><p>“Cough. Cough. Anyway, your queen looks delicious.”</p><button class="primary full choose-opponent" data-level="easy">CHOOSE COUGHING BABY →</button></div></article>
+        <article class="opponent-card"><img src="Assets/nuke.jpg" alt="Nuke"><div class="opponent-card-copy"><h3>NUKE</h3><span>SKILL 10 · BAD NEWS</span><p>“I was told there would be no survivors. I assume that means your opening.”</p><button class="primary full choose-opponent" data-level="club">CHOOSE NUKE →</button></div></article>
+        <article class="opponent-card"><img src="Assets/TON-618.jpg" alt="TON-618"><div class="opponent-card-copy"><h3>TON-618</h3><span>SKILL 15 · GRAVITATIONAL PROBLEM</span><p>“Your pieces are now orbiting my position. Escape velocity not found.”</p><button class="primary full choose-opponent" data-level="strong">CHOOSE TON-618 →</button></div></article>
+        <article class="opponent-card final-card"><img src="Assets/Analyse.jpg" alt="Final Boss"><div class="opponent-card-copy"><h3>FINAL BOSS</h3><span>SKILL 20 · YOU HAVE BEEN WARNED</span><p>“You have reached the end of the tutorial. Unfortunately, I am the tutorial.”</p><button class="primary full choose-opponent" data-level="master">FACE THE FINAL BOSS →</button></div></article>
+      </div>
+    </section>
+    <section class="game-layout" id="gameLayout" hidden>
       <div class="board-panel panel">
         <div class="opponent-line">
           <div class="engine-avatar"><img id="engineAvatar" src="Assets/CoughingBaby.jpg" alt="Coughing Baby"></div>
@@ -43,17 +57,10 @@
       <aside class="side-column">
         <section class="panel difficulty-panel">
           <div class="panel-heading"><span>02 / PICK YOUR OPPONENT</span><span class="tiny-stamp">NO MERCY</span></div>
-          <label class="field-label" for="difficulty">ENGINE DIFFICULTY</label>
-          <select id="difficulty" class="difficulty-select">
-            <option value="beginner">DYING ANT · Skill 0</option>
-            <option value="easy" selected>COUGHING BABY · Skill 5</option>
-            <option value="club">NUKE · Skill 10</option>
-            <option value="strong">TON-618 · Skill 15</option>
-            <option value="master">FINAL BOSS · Skill 20</option>
-          </select>
           <div class="opponent-preview"><img id="difficultyImage" src="Assets/CoughingBaby.jpg" alt="Coughing Baby"><div><strong id="difficultyName">COUGHING BABY</strong><span id="difficultyTag">THE DEFAULT MENACE</span></div></div>
           <p class="difficulty-note" id="difficultyNote">A little chaos. You might survive.</p>
-          <button id="newGameBtn" class="primary full" type="button">NEW GAME →</button>
+          <button id="newGameBtn" class="primary full" type="button">REMATCH →</button>
+          <button id="changeOpponentBtn" class="secondary full change-opponent" type="button">← CHANGE OPPONENT</button>
           <div class="engine-status" id="engineStatus">Engine has not started yet.</div>
         </section>
         <section class="panel moves-panel">
