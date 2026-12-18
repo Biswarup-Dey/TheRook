@@ -195,7 +195,7 @@ await micropip.install("python-chess==1.999")`);
         if(match){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply]=((ply%2===0)?raw:-raw);}
       }
       if(line.startsWith("bestmove ")){
-        const bestMatch=line.match(/^bestmove\\s+(\\S+)/);if(bestMatch)bestMoves[ply]=bestMatch[1];
+        const bestMatch=line.match(/^bestmove\s+(\S+)/);if(bestMatch)bestMoves[ply]=bestMatch[1];
         ply++;$("progressFill").style.width=(ply/positions.length*100)+"%";
         if(ply>=positions.length){clearTimeout(timeout);finish();return;}
         runNext();
@@ -222,7 +222,7 @@ await micropip.install("python-chess==1.999")`);
       try{
         const reviews=await runPythonReview(moves,results,bestMoves);
         renderReviews(reviews);
-        $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python reviewed "+moves.length+" moves and found "+reviews.length+" moments worth discussing.";
+        $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python classified all "+reviews.length+" moves.;
       }catch(error){
         $("engineDetail").textContent="Stockfish finished, but Python commentary could not load: "+error.message+". Check your internet connection and reload.";
         renderReviews([]);
