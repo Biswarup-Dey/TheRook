@@ -81,11 +81,6 @@ COMMENTS = {
         "That move was... a choice.",
         "Somewhere, a chess coach just sighed.",
     ],
-    "neutral": [
-        "Nothing dramatic. The position remains approximately where it was.",
-        "A sensible enough move. Don't get used to the praise.",
-        "No major change. The court is briefly unemployed.",
-    ],
     "good": [
         "Good move. You may keep your chess privileges.",
         "Solid. The engine has no immediate complaints.",
@@ -157,7 +152,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
         elif loss <= 35:
             kind = "good"
         else:
-            kind = "neutral"
+            kind = "good"
 
         next_move = moves[i + 1] if i + 1 < len(moves) else {}
         if kind == "brilliant" and piece_type == chess.ROOK:
