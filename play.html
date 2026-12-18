@@ -7,7 +7,7 @@
   <title>Play the Engine — TheRook</title>
   <link rel="stylesheet" href="./play.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
-  <script src="./play.js?v=5" defer></script>
+  <script src="./play.js?v=6" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -35,6 +35,13 @@
         <article class="opponent-card final-card"><img src="Assets/Analyse.jpg" alt="Final Boss"><div class="opponent-card-copy"><h3>FINAL BOSS</h3><span>SKILL 20 · YOU HAVE BEEN WARNED</span><p>“You have reached the end of the tutorial. Unfortunately, I am the tutorial.”</p><button class="primary full choose-opponent" data-level="master">FACE THE FINAL BOSS →</button></div></article>
       </div>
     </section>
+    <select id="difficulty" hidden aria-hidden="true" tabindex="-1">
+      <option value="beginner">Dying Ant</option>
+      <option value="easy">Coughing Baby</option>
+      <option value="club">Nuke</option>
+      <option value="strong">TON-618</option>
+      <option value="master">Final Boss</option>
+    </select>
     <section class="game-layout" id="gameLayout" hidden>
       <div class="board-panel panel">
         <div class="opponent-line">
