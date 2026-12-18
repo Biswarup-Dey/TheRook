@@ -142,9 +142,10 @@ function showGameOver(result,title){
  panel.dataset.result=result;
 }
 function gamePgn(){
- const result=game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):game.in_draw()?"1/2-1/2":"*";
+ const result=$("gameOverPanel").dataset.result||(game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):game.in_draw()?"1/2-1/2":"*");
  const opponent=levels[currentDifficulty].name;
- return '[Event "TheRook Play the Engine"]\\n[White "You"]\\n[Black "'+opponent+'"]\\n[Result "'+result+'"]\\n\\n'+game.pgn({max_width:80,newline:"\\n"})+' '+result;
+ const moves=game.pgn({max_width:80,newline:"\\n"}).replace(/\\s\\*$/,"");
+ return '[Event "TheRook Play the Engine"]\\n[White "You"]\\n[Black "'+opponent+'"]\\n[Result "'+result+'"]\\n\\n'+moves+' '+result;
 }
 function finishGame(){
  gameOver=true;thinking=false;$("undoBtn").disabled=false;
