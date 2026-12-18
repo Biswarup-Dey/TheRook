@@ -9,7 +9,7 @@ const levels={
  strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan.",lines:["Your pieces are now in my gravitational field.","Escape velocity: unavailable.","I have seen stars collapse with better coordination.","That move is being stretched by spacetime."]},
  master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified.",lines:["You have reached the final exam. There is no partial credit.","I calculated every line. You chose that one.","The tutorial ends here. Good luck.","Your move has been reviewed by the entire universe."]}
 };
-let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false;
+let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy";
 function status(message){$("gameStatus").textContent=message;}
 function render(){
  const board=$("board");board.innerHTML="";
@@ -56,11 +56,12 @@ function onSquare(square){
  render();
 }
 function updateMood(text,badge="READY?"){$("engineMood").textContent=text;$("engineBadge").textContent=badge;}
-function characterLine(){const lines=levels[$("difficulty").value].lines;return lines[Math.floor(Math.random()*lines.length)];}
-function chooseOpponent(key){$("difficulty").value=key;setDifficulty();$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
+function characterLine(){const lines=levels[currentDifficulty].lines;return lines[Math.floor(Math.random()*lines.length)];}
+function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
 function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");thinking=false;$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
-function setDifficulty(){
- const level=levels[$("difficulty").value];$("difficultyNote").textContent=level.note;
+function setDifficulty(key=currentDifficulty){
+ if(!levels[key])return;currentDifficulty=key;
+ const level=levels[currentDifficulty];$("difficultyNote").textContent=level.note;
  $("difficultyImage").src=level.image;$("difficultyImage").alt=level.name;
  $("difficultyName").textContent=level.name;$("difficultyTag").textContent=level.tag;
  $("engineAvatar").src=level.image;$("engineAvatar").alt=level.name;
@@ -73,7 +74,7 @@ function initEngine(){
  catch(e){$("engineStatus").textContent="Could not start the engine: "+e.message;status("Engine failed to start. Check that the Stockfish files are deployed.");return;}
  engine.onmessage=e=>{
   const line=String(e.data||"").trim();
-  if(line==="uciok"){const level=levels[$("difficulty").value];engine.postMessage("setoption name Skill Level value "+level.skill);engine.postMessage("isready");}
+  if(line==="uciok"){const level=levels[currentDifficulty];engine.postMessage("setoption name Skill Level value "+level.skill);engine.postMessage("isready");}
   else if(line==="readyok"){engineReady=true;$("engineStatus").textContent="Stockfish is ready. Pick a difficulty and start causing problems.";}
   else if(line.startsWith("bestmove ")){
    if(!thinking)return;
@@ -96,7 +97,7 @@ function afterHumanMove(){
  else askEngine();
 }
 function askEngine(){
- const level=levels[$("difficulty").value];
+ const level=levels[currentDifficulty];
  engine.postMessage("setoption name Skill Level value "+level.skill);
  engine.postMessage("position fen "+game.fen());
  engine.postMessage("go depth "+level.depth);
@@ -121,13 +122,13 @@ function newGame(){
  game.reset();selected=null;legal=[];lastMove=null;gameOver=false;render();
  status("New game. You have the white pieces. Please behave.");updateMood(characterLine(),"READY");
  $("undoBtn").disabled=false;
- if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[$("difficulty").value].skill);engine.postMessage("isready");}
+ if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[currentDifficulty].skill);engine.postMessage("isready");}
  else initEngine();
 }
 render();
 $("engineMood").textContent="Choose an opponent. They are all deeply unpleasant.";
 $("engineBadge").textContent="AWAITING VICTIM";
-document.querySelectorAll(".choose-opponent").forEach(button=>button.addEventListener("click",()=>chooseOpponent(button.dataset.level)));
+document.addEventListener("click",event=>{const button=event.target.closest(".choose-opponent");if(!button)return;event.preventDefault();try{chooseOpponent(button.dataset.level);}catch(error){console.error("Opponent selection failed:",error);status("Opponent selection failed: "+error.message);$("engineStatus").textContent="Selection error: "+error.message;}});
 $("newGameBtn").addEventListener("click",newGame);
 $("changeOpponentBtn").addEventListener("click",showOpponentSelect);
 $("flipBtn").addEventListener("click",()=>{flipped=!flipped;render();});
