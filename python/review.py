@@ -101,28 +101,56 @@ COMMENTS = {
 def _is_book(prefix):
     return any(len(prefix) <= len(line) and line[:len(prefix)] == prefix for line in BOOK_LINES)
 
-def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]"):
+def _expected_points(cp, rating):
+    """Transparent local approximation; Chess.com's fitted EPM curve is private."""
+    rating = max(400, min(3000, int(rating or 1200)))
+    scale = max(150.0, min(310.0, 220.0 + (rating - 1200) * 0.035))
+    x = max(-12.0, min(12.0, float(cp) / scale))
+    win = 1.0 / (1.0 + (2.718281828 ** (-x)))
+    draw = 0.5 * (2.718281828 ** (-abs(float(cp)) / 250.0))
+    return max(0.0, min(1.0, win * (1.0 - draw) + draw * 0.5))
+
+def _base_classification(ep_loss):
+    if ep_loss <= 0.005:
+        return "best"
+    if ep_loss <= 0.02:
+        return "excellent"
+    if ep_loss <= 0.05:
+        return "good"
+    if ep_loss <= 0.10:
+        return "inaccuracy"
+    if ep_loss <= 0.20:
+        return "mistake"
+    return "blunder"
+
+def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ratings_json="{}"):
     moves = json.loads(moves_json)
     evals = json.loads(evals_json)
     bestmoves = json.loads(bestmoves_json)
     mates = json.loads(mates_json)
+    ratings = json.loads(ratings_json or "{}")
+    white_rating = int(ratings.get("white", 1200) or 1200)
+    black_rating = int(ratings.get("black", 1200) or 1200)
     reviews = []
     board = chess.Board()
     played_prefix = []
+    previous_ep_loss = 0.0
+
     for i, move in enumerate(moves):
         color = move.get("color", "w")
+        rating = white_rating if color == "w" else black_rating
         played_prefix.append(move.get("uci", ""))
         best = bestmoves[i] if i < len(bestmoves) else None
-
         before = evals[i] if i < len(evals) else None
         after = evals[i + 1] if i + 1 < len(evals) else None
-        if before is None or after is None:
-            loss = 0
-        else:
-            sign = 1 if color == "w" else -1
-            mover_before = before * sign
-            mover_after = after * sign
-            loss = int(round(mover_before - mover_after))
+
+        sign = 1 if color == "w" else -1
+        before_cp = (before or 0) * sign
+        after_cp = (after or 0) * sign
+        before_ep = _expected_points(before_cp, rating) if before is not None else 0.5
+        after_ep = _expected_points(after_cp, rating) if after is not None else before_ep
+        ep_loss = max(0.0, before_ep - after_ep)
+        loss = int(round(before_cp - after_cp)) if before is not None and after is not None else 0
 
         piece_type = board.piece_type_at(chess.parse_square(move["from"]))
         piece_values = {
@@ -140,66 +168,45 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]"):
         board.push_uci(move["uci"])
         enemy = board.turn
         own = not enemy
-
-        # A Brilliant must be a real investment of material, not an equal
-        # exchange. Require a valuable piece to be genuinely offered,
-        # Stockfish's top move, and a sound resulting evaluation.
-        material_sacrifice = moving_piece_value >= 3 and moving_piece_value > captured_value
-        is_brilliant_sacrifice = (
-            material_sacrifice
-            and board.is_attacked_by(enemy, target)
-            and not board.is_attacked_by(own, target)
-            and best == move.get("uci")
-            and loss <= 25
-        )
         is_book = i < 12 and _is_book(played_prefix)
 
-        # Only call a move a BLUNDER when the engine's best reply
-        # demonstrates a concrete material loss, or the resulting position
-        # contains a forced mate against the player who just moved.
-        next_best = bestmoves[i + 1] if i + 1 < len(bestmoves) else None
-        forced_material_loss = False
-        if next_best:
-            try:
-                reply = chess.Move.from_uci(next_best)
-                if reply in board.legal_moves:
-                    captured = board.piece_at(reply.to_square)
-                    if board.is_en_passant(reply):
-                        captured = chess.Piece(chess.PAWN, board.turn)
-                    captured_value = piece_values.get(captured.piece_type, 0) if captured else 0
-                    forced_material_loss = bool(
-                        captured
-                        and captured.color == (not board.turn)
-                        and captured_value >= 3
-                    )
-            except (ValueError, TypeError):
-                forced_material_loss = False
-
-        after_mate = mates[i + 1] if i + 1 < len(mates) else None
-        mover_after_eval = (after if after is not None else 0) * (1 if color == "w" else -1)
-        forced_mate_against_mover = bool(
-            after_mate
-            and mover_after_eval <= 0
+        material_sacrifice = moving_piece_value >= 3 and moving_piece_value > captured_value
+        sacrifice_square = chess.parse_square(move["to"])
+        sacrifice_is_offered = board.is_attacked_by(enemy, sacrifice_square)
+        is_brilliant = (
+            material_sacrifice and sacrifice_is_offered
+            and best == move.get("uci")
+            and ep_loss <= 0.02
+            and after_ep >= 0.35
+            and before_ep < 0.95
         )
 
-        is_blunder = loss >= 300 and (forced_material_loss or forced_mate_against_mover)
+        kind = _base_classification(ep_loss)
+        if previous_ep_loss >= 0.10 and before_ep >= 0.65 and after_ep < 0.58:
+            kind = "miss"
+
+        legal_count = board.legal_moves.count()
+        only_move = legal_count == 1
+        if best == move.get("uci") and ep_loss <= 0.02 and (
+            (after_ep - before_ep) >= 0.12 or only_move
+        ):
+            kind = "great"
+
+        gives_check = board.is_check()
+        attacks_valuable = any(
+            board.piece_at(square) and board.piece_at(square).color == enemy
+            and board.piece_at(square).piece_type in (chess.QUEEN, chess.ROOK)
+            and board.is_attacked_by(own, square)
+            for square in chess.SQUARES
+        )
+        is_tricky = kind in ("good", "inaccuracy") and (gives_check or attacks_valuable)
 
         if is_book:
             kind = "book"
-        elif is_blunder:
-            kind = "blunder"
-        elif loss >= 140:
-            kind = "mistake"
-        elif loss >= 65:
-            kind = "miss"
-        elif is_brilliant_sacrifice:
+        elif is_brilliant:
             kind = "brilliant"
-        elif best and best == move.get("uci"):
-            kind = "great"
-        elif loss <= 35:
-            kind = "good"
-        else:
-            kind = "good"
+        elif kind not in ("miss", "great") and is_tricky:
+            kind = "tricky"
 
         next_move = moves[i + 1] if i + 1 < len(moves) else {}
         if kind == "brilliant" and piece_type == chess.ROOK:
@@ -209,16 +216,22 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]"):
         elif kind == "blunder" and piece_type == chess.ROOK and next_move.get("captured") == "r" and next_move.get("to") == move.get("to"):
             comment = "And he sacrifices the rook for a jar of dirt. Great deal."
         else:
-            comment = random.choice(COMMENTS[kind])
+            comment = random.choice(COMMENTS.get(kind, COMMENTS["good"]))
 
+        labels = {
+            "book": "BOOK", "brilliant": "BRILLIANT", "great": "GREAT",
+            "best": "BEST", "excellent": "EXCELLENT", "good": "GOOD",
+            "tricky": "TRICKY", "inaccuracy": "INACCURACY",
+            "mistake": "MISTAKE", "miss": "MISS", "blunder": "BLUNDER",
+        }
         reviews.append({
-            "ply": i + 1,
-            "san": move.get("san", "?"),
-            "color": color,
-            "kind": kind,
-            "label": kind.upper(),
-            "loss_cp": loss,
-            "bestmove": best,
-            "comment": comment,
+            "ply": i + 1, "san": move.get("san", "?"), "color": color,
+            "kind": kind, "label": labels.get(kind, kind.upper()),
+            "loss_cp": loss, "ep_loss": round(ep_loss, 4),
+            "expected_points_before": round(before_ep, 4),
+            "expected_points_after": round(after_ep, 4),
+            "rating_used": rating, "bestmove": best, "comment": comment,
         })
+        previous_ep_loss = ep_loss
+
     return json.dumps(reviews)
