@@ -2,6 +2,7 @@
   const $ = id => document.getElementById(id);
   const chess = new Chess();
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, analysisRunning = false;
+  let lines = [], activeLineId = 0, nextLineId = 1;
   const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
   const files = "abcdefgh";
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
@@ -14,11 +15,13 @@
     moves = chess.history({verbose:true});
     const replay = new Chess(); positions=[replay.fen()];
     moves.forEach(m=>{replay.move(m);positions.push(replay.fen());});
+    lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice()}];
+    activeLineId=0; nextLineId=1;
     chess.reset(); current=0; selected=null; legalTargets=[];
     $("whiteName").textContent = headers.White || "White";
     $("blackName").textContent = headers.Black || "Black";
     $("workspace").hidden=false;
-    renderMoves(); renderPosition();
+    renderBranches(); renderMoves(); renderPosition();
     $("verdict").textContent="READY FOR JUDGEMENT"; $("verdict").className="verdict neutral";
     $("engineStatus").textContent="Game loaded. Engine has not started.";
     $("engineDetail").textContent=moves.length+" half-moves found. Run the engine when you're ready.";
@@ -28,6 +31,18 @@
     $("workspace").scrollIntoView({behavior:"smooth",block:"start"});
   }
   function fenAt(index){return positions[index];}
+  function activeLine(){return lines.find(line=>line.id===activeLineId)||lines[0];}
+  function useLine(line){activeLineId=line.id;moves=line.moves;positions=line.positions;current=Math.min(current,moves.length);selected=null;legalTargets=[];renderBranches();renderMoves();renderPosition();$("moveHint").textContent="Viewing "+line.name+". The original game is safely preserved."; }
+  function renderBranches(){
+    let nav=$("branchNav");
+    if(!nav){nav=document.createElement("div");nav.id="branchNav";nav.className="branch-nav";$("moveList").parentNode.insertBefore(nav,$("moveList"));}
+    nav.innerHTML="";
+    lines.forEach(line=>{
+      const btn=document.createElement("button");btn.type="button";btn.className="branch-btn"+(line.id===activeLineId?" active":"");btn.textContent=line.name;
+      btn.addEventListener("click",()=>{current=line.moves.length;useLine(line);});
+      nav.appendChild(btn);
+    });
+  }
   function renderPosition(){
     const fen=fenAt(current), boardFen=fen.split(" ")[0].split("/");
     const board=$("board"); board.innerHTML="";
@@ -58,7 +73,19 @@
   }
   function onSquare(square){
     const position=new Chess(fenAt(current));
-    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){const move={from:selected,to:square,promotion:"q"};const made=position.move(move);if(made){const prefix=positions.slice(0,current+1);moves=moves.slice(0,current);moves.push(made);const next=new Chess(fenAt(current));next.move(made);positions=prefix.concat(next.fen());current++;selected=null;legalTargets=[];renderMoves();renderPosition();$("moveHint").textContent="You played "+made.san+". This variation is local to this page; reload the PGN to restore the original game.";return;}}}
+    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){const move={from:selected,to:square,promotion:"q"};const made=position.move(move);if(made){
+          const originalNext=moves[current];
+          const same=originalNext&&originalNext.from===made.from&&originalNext.to===made.to&&(originalNext.promotion||"q")===(made.promotion||"q");
+          if(same){current++;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="You followed the game. Try a different move to create a new branch.";return;}
+          const parent=activeLine(), branchMoves=moves.slice(0,current).concat(made), branchPositions=positions.slice(0,current+1);
+          const next=new Chess(positions[current]);next.move(made);branchPositions.push(next.fen());
+          const branchNumber=lines.filter(line=>line.parentId===parent.id&&line.branchAt===current).length+1;
+          const branch={id:nextLineId++,name:"BRANCH "+branchNumber+" · "+made.san,parentId:parent.id,branchAt:current,moves:branchMoves,positions:branchPositions};
+          lines.push(branch);moves=branch.moves;positions=branch.positions;activeLineId=branch.id;current++;
+          selected=null;legalTargets=[];renderBranches();renderMoves();renderPosition();
+          $("moveHint").textContent="New branch created with "+made.san+". The original game and other branches are untouched.";
+          return;
+        }}}
     const piece=position.get(square);
     if(piece && piece.color===position.turn()){selected=square;legalTargets=position.moves({square,verbose:true});}
     else{selected=null;legalTargets=[];}
