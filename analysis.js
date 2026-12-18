@@ -37,6 +37,8 @@
     current=0;selected=null;legalTargets=[];
     $("whiteName").textContent=headers.White||"White";
     $("blackName").textContent=headers.Black||"Black";
+    $("whiteRating").value=/^\d+$/.test(headers.WhiteElo||"")?headers.WhiteElo:"1200";
+    $("blackRating").value=/^\d+$/.test(headers.BlackElo||"")?headers.BlackElo:"1200";
     $("workspace").hidden=false;
     renderBranches();renderMoves();renderPosition();
     $("reviewPanel").hidden=true;$("reviewList").innerHTML="";
@@ -67,7 +69,7 @@
     const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const lastMove=current?moves[current-1]:null;
     const moveReview=current?moveReviews[current-1]:null;
-    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",good:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",tricky:"Assets/Great.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
     rows.forEach((rankIndex,row)=>{
       let expanded=[];
       for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
@@ -170,13 +172,14 @@ await micropip.install("python-chess==1.999")`);
     }
     return pythonPromise;
   }
-  async function runPythonReview(gameMoves, evaluations, bestMoves, mateScores){
+  async function runPythonReview(gameMoves, evaluations, bestMoves, mateScores, ratings){
     const py=await getPythonReviewer();
     py.globals.set("moves_json",JSON.stringify(gameMoves));
     py.globals.set("evals_json",JSON.stringify(evaluations));
     py.globals.set("bestmoves_json",JSON.stringify(bestMoves));
     py.globals.set("mates_json",JSON.stringify(mateScores));
-    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json, mates_json)");
+    py.globals.set("ratings_json",JSON.stringify(ratings));
+    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json, mates_json, ratings_json)");
     try{return JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
   }
   function renderReviews(reviews){
@@ -196,7 +199,7 @@ await micropip.install("python-chess==1.999")`);
       const label=document.createElement("span");label.className="review-label";label.textContent=item.label||item.kind.toUpperCase();
       const quote=document.createElement("p");quote.textContent=item.comment;
       const detail=document.createElement("small");detail.className="review-detail";
-      detail.textContent=(item.loss_cp>0?"Engine eval loss: ":"Engine eval change: ")+(item.loss_cp/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==moves[item.ply-1]?.uci?" · Engine preferred "+item.bestmove:"");
+      detail.textContent="Expected points lost: "+(Number(item.ep_loss||0)*100).toFixed(1)+"% · Rating model: "+item.rating_used+" · Eval change: "+(item.loss_cp/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==moves[item.ply-1]?.uci?" · Engine preferred "+item.bestmove:"");
       card.append(meta,label,quote,detail);
       card.tabIndex=0;card.setAttribute("role","button");card.title="Show this move on the board";
       card.addEventListener("click",()=>{current=item.ply;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="Showing "+item.label+" move "+item.san+" on the board.";});
@@ -248,7 +251,10 @@ await micropip.install("python-chess==1.999")`);
       $("verdict").className="verdict "+(swings===0?"good":swings<3?"neutral":"bad");
       $("engineDetail").textContent="Stockfish checked "+positions.length+" positions at depth "+depth+". "+swings+" large evaluation swings detected. Average absolute evaluation: "+(avg/100).toFixed(2)+" pawns. Python is preparing the court commentary.";
       try{
-        const reviews=await runPythonReview(moves,results,bestMoves,mateResults);
+        const reviews=await runPythonReview(moves,results,bestMoves,mateResults,{
+          white:Number($("whiteRating").value)||1200,
+          black:Number($("blackRating").value)||1200
+        });
         renderReviews(reviews);
         $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python classified all "+reviews.length+" moves.";
       }catch(error){
