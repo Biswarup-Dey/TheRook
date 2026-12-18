@@ -124,16 +124,32 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
             loss = int(round(mover_before - mover_after))
 
         piece_type = board.piece_type_at(chess.parse_square(move["from"]))
-        moving_piece_value = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}.get(piece_type, 0)
-        board.push_uci(move["uci"])
+        piece_values = {
+            chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3,
+            chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100,
+        }
+        moving_piece_value = piece_values.get(piece_type, 0)
         target = chess.parse_square(move["to"])
+        captured_piece = board.piece_at(target)
+        if board.is_en_passant(chess.Move.from_uci(move["uci"])):
+            captured_value = piece_values[chess.PAWN]
+        else:
+            captured_value = piece_values.get(captured_piece.piece_type, 0) if captured_piece else 0
+
+        board.push_uci(move["uci"])
         enemy = board.turn
         own = not enemy
-        is_hanging_sacrifice = (
-            moving_piece_value >= chess.BISHOP
+
+        # A Brilliant must be a real investment of material, not an equal
+        # exchange. Require a valuable piece to be genuinely offered,
+        # Stockfish's top move, and a sound resulting evaluation.
+        material_sacrifice = moving_piece_value >= 3 and moving_piece_value > captured_value
+        is_brilliant_sacrifice = (
+            material_sacrifice
             and board.is_attacked_by(enemy, target)
             and not board.is_attacked_by(own, target)
             and best == move.get("uci")
+            and loss <= 25
         )
         is_book = i < 12 and _is_book(played_prefix)
 
@@ -145,7 +161,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
             kind = "mistake"
         elif loss >= 65:
             kind = "miss"
-        elif is_hanging_sacrifice:
+        elif is_brilliant_sacrifice:
             kind = "brilliant"
         elif best and best == move.get("uci"):
             kind = "great"
