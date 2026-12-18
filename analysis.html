@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261218-6">
+  <link rel="stylesheet" href="./analysis.css?v=20261218-7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
-  <script src="./analysis.js?v=20261218-23" defer></script>
+  <script src="./analysis.js?v=20261218-24" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -67,6 +67,11 @@
           <p id="engineDetail">Load a game, then run the analysis. Your CPU may begin judging you too.</p>
           <button id="analyseBtn" class="primary full" type="button">ANALYSE THIS GAME</button>
           <div class="depth-row"><label for="depthSelect">Engine depth</label><select id="depthSelect"><option value="10">10 · quick</option><option value="14" selected>14 · balanced</option><option value="18">18 · patient</option></select></div>
+          <div class="rating-row">
+            <label>White rating <input id="whiteRating" type="number" min="400" max="3000" step="1" value="1200"></label>
+            <label>Black rating <input id="blackRating" type="number" min="400" max="3000" step="1" value="1200"></label>
+          </div>
+          <p class="rating-note">Used for TheRook's estimated expected-points model. PGN Elo tags fill these automatically.</p>
           <div id="analysisProgress" class="progress" hidden><span id="progressFill"></span></div>
         </section>
         <section class="panel review-panel" id="reviewPanel" hidden>
