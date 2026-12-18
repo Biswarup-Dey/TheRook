@@ -12,7 +12,7 @@
     py.globals.set("pgn_text",text);
     const result=await py.runPythonAsync("parse_game(pgn_text)");
     let parsed;
-    try{parsed=JSON.parse(result.toJs());}finally{result.destroy();}
+    try{parsed=JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
     moves=parsed.moves;
     positions=parsed.positions;
     const headers=parsed.headers;
@@ -145,7 +145,7 @@ await micropip.install("python-chess==1.999")`);
     py.globals.set("moves_json",JSON.stringify(gameMoves));
     py.globals.set("evals_json",JSON.stringify(evaluations));
     const result=py.runPython("review_game(moves_json, evals_json)");
-    try{return JSON.parse(result.toJs());}finally{result.destroy();}
+    try{return JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
   }
   function renderReviews(reviews){
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
