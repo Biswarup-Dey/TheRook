@@ -44,7 +44,9 @@ def parse_game(pgn_text):
     return json.dumps({"headers": dict(game.headers), "moves": moves, "positions": positions})
 
 GENERAL_BLUNDERS = [
-    "No shit, Sherlock. Even the engine saw that coming.",
+    "No shit, Sherlock. You suck.",
+    "Move so brilliant our engine thinks it is a blunder.",
+    "Wow, what an idiot.",
     "That move was so brilliant Stockfish checked whether you were trolling.",
     "Wow. That move needs adult supervision.",
     "The evaluation bar just filed a complaint.",
@@ -77,7 +79,7 @@ def review_game(moves_json, evals_json):
                 line = "And he sacrifices the rook for a jar of dirt. Great deal."
         elif piece == "q" and loss >= 250:
             kind = "queen-blunder"
-            line = "You absolute pawn. Even if you reach the back rank, I'm keeping you as a pawn."
+            line = "You dumb piece of pawn. Even if you ever reach the back rank, I will keep you as a pawn."
         elif loss >= 250:
             kind = "blunder"
             line = random.choice(GENERAL_BLUNDERS)
