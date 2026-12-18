@@ -96,6 +96,4 @@ body { overflow: hidden; }
   .tiles { grid-template-columns: 1fr; }
   .tile { min-height: 120px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
-}
+/* Keep the requested intro sequence animated even when the device requests reduced motion. */
