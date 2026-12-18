@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, engineObjectUrl = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
-  let pythonPromise = null, analysedEvals = [], moveReviews = [];
+  let pythonPromise = null, analysedEvals = [], moveReviews = [], commentaryData = null;
   const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
   const files = "abcdefgh";
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
@@ -48,6 +48,45 @@
     $("analysisProgress").hidden=true;$("analyseBtn").disabled=false;
     message("Evidence accepted. The court is concerned.");
     $("workspace").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  async function loadCommentary(){
+    try{
+      const response=await fetch("./Assets/commentary.json?v=1");
+      if(!response.ok)throw new Error("Commentary file unavailable");
+      commentaryData=await response.json();
+      updateCommentary();
+    }catch(error){
+      $("commentaryLine").textContent="Commentary has gone missing. Even the commentator rage-quit.";
+      $("commentaryTag").textContent="OFFLINE";
+    }
+  }
+  function updateCommentary(){
+    if(!commentaryData)return;
+    const line=$("commentaryLine"),name=$("commentaryName"),tag=$("commentaryTag");
+    let pool=commentaryData.idle||["Waiting for a move."],title="THE ROOK COMMENTATOR",kind="LIVE";
+    if(current>0&&moveReviews.length){
+      const review=moveReviews[current-1];
+      if(review){
+        const played=moves[current-1]||{};
+        const classification=review.kind;
+        const special=played.piece==="r"&&classification==="brilliant"
+          ?commentaryData.special.rook_sacrifice
+          :played.piece==="r"&&classification==="blunder"
+            ?commentaryData.special.rook_blunder:null;
+        const entry=commentaryData.classifications[classification];
+        title=entry?.title||classification.toUpperCase();
+        pool=special?[special]:(entry?.lines||commentaryData.idle);
+        kind=review.label||classification.toUpperCase();
+      }
+    }else if(current>0){
+      pool=["Move "+current+" is on the board. The engine verdict is still cooking.","Interesting move. No judgement until Stockfish has had its coffee.","The commentator is waiting for the engine to finish its investigation."];
+      title="LIVE COMMENTARY";
+      kind="ANALYSIS PENDING";
+    }
+    const chosen=pool[(current*7+(moveReviews.length*3))%pool.length]||pool[0];
+    line.textContent=chosen;
+    name.textContent=title;
+    tag.textContent=kind;
   }
   function fenAt(index){return positions[index];}
   function activeLine(){return lines.find(line=>line.id===activeLineId)||lines[0];}
@@ -100,6 +139,7 @@
     $("firstBtn").disabled=current===0;$("prevBtn").disabled=current===0;
     $("nextBtn").disabled=current===moves.length;$("lastBtn").disabled=current===moves.length;
     document.querySelectorAll(".move-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.ply)===current));
+    updateCommentary();
   }
   function onSquare(square){
     const position=new Chess(fenAt(current));
@@ -138,6 +178,7 @@
     renderPosition();
   }
   async function loadText(text){try{message("Python is preparing the evidence…");await parsePGN(text);}catch(err){message(err.message,true);}}
+  loadCommentary();
   $("loadBtn").addEventListener("click",()=>loadText($("pgnInput").value.trim()));
   $("sampleBtn").addEventListener("click",()=>{$("pgnInput").value=sample;loadText(sample);});
   $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
