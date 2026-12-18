@@ -1,4 +1,4 @@
-name: Vendor Stockfish browser engine
+name: Publish Stockfish assets for GitHub Pages
 
 on:
   push:
@@ -20,21 +20,21 @@ jobs:
 
       - name: Download official Stockfish 19.0.1 Lite single-threaded files
         run: |
-          mkdir -p vendor/stockfish
-          curl --fail --location --retry 3 --output vendor/stockfish/stockfish-19-lite-single.js https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js
-          curl --fail --location --retry 3 --output vendor/stockfish/stockfish-19-lite-single.wasm https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm
-          printf '%s\n' 'Stockfish.js 19.0.1 Lite single-threaded browser build.' 'Upstream: https://github.com/nmrugg/stockfish.js' 'License: GNU GPL v3. The engine files are distributed unmodified.' > vendor/stockfish/NOTICE.txt
-          test "$(wc -c < vendor/stockfish/stockfish-19-lite-single.js)" -gt 20000
-          test "$(wc -c < vendor/stockfish/stockfish-19-lite-single.wasm)" -gt 1000000
+          mkdir -p Assets/stockfish
+          curl --fail --location --retry 3 --output Assets/stockfish/stockfish-19-lite-single.js https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js
+          curl --fail --location --retry 3 --output Assets/stockfish/stockfish-19-lite-single.wasm https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm
+          printf '%s\n' 'Stockfish.js 19.0.1 Lite single-threaded browser build.' 'Upstream: https://github.com/nmrugg/stockfish.js' 'License: GNU GPL v3. Engine files are distributed unmodified.' > Assets/stockfish/NOTICE.txt
+          test "$(wc -c < Assets/stockfish/stockfish-19-lite-single.js)" -gt 20000
+          test "$(wc -c < Assets/stockfish/stockfish-19-lite-single.wasm)" -gt 1000000
 
       - name: Commit engine assets to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vendor/stockfish/
+          git add Assets/stockfish/
           if git diff --cached --quiet; then
             echo "Stockfish assets already present."
           else
-            git commit -m "Vendor Stockfish 19 Lite browser engine"
+            git commit -m "Publish Stockfish assets outside Jekyll exclusions"
             git push origin main
           fi
