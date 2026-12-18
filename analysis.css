@@ -2,7 +2,7 @@
 :root{--ink:#171323;--paper:#fff8d7;--yellow:#f3edb8;--pink:#ff6da8;--blue:#70e8ff;--green:#a8ff72;--purple:#b99aff}
 *{box-sizing:border-box}body{margin:0;background-color:var(--yellow);background-image:radial-gradient(rgba(23,19,35,.28) 1px,transparent 1px);background-size:20px 20px;color:var(--ink);font-family:'Comic Neue','Trebuchet MS',sans-serif}
 button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px clamp(16px,4vw,48px);border-bottom:3px solid var(--ink);background:var(--paper)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:1.25rem 'Luckiest Guy',Impact,sans-serif}.brand img{width:42px;height:42px;border:2px solid var(--ink);border-radius:50%;object-fit:cover}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:1.25rem 'Luckiest Guy',Impact,sans-serif}.brand img{width:46px;height:46px;flex:0 0 46px;border:2px solid var(--ink);border-radius:9px;object-fit:contain;object-position:center;padding:2px;background:var(--paper)}
 .bar-tag,.back{font: .85rem 'Luckiest Guy',Impact,sans-serif}.bar-tag{background:var(--blue);padding:8px 12px;border:2px solid var(--ink);transform:rotate(1deg)}.back{color:var(--ink);text-decoration:none}
 .wrap{width:min(1200px,94vw);margin:auto}.intro-copy{padding:35px 0 20px}.eyebrow{font: .9rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.08em;color:#a52c61;margin:0}.intro-copy h1{font:clamp(2.8rem,7vw,5.6rem)/.95 'Luckiest Guy',Impact,sans-serif;margin:9px 0;text-shadow:4px 4px var(--pink),7px 7px var(--ink)}.intro-copy h1 em{color:var(--purple);font-style:normal;-webkit-text-stroke:1px var(--ink)}.intro-copy>p:last-child{font-size:1.1rem;font-weight:700;max-width:760px;margin:14px 0 0}
 .panel{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);padding:18px}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;font:1rem 'Luckiest Guy',Impact,sans-serif;margin-bottom:15px}.tiny-stamp{font-size:.7rem;background:var(--pink);padding:5px 8px;border:2px solid var(--ink);transform:rotate(2deg)}.import-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}input[type=file]{display:none}.file-button,.secondary,.primary,.controls button{border:2px solid var(--ink);border-radius:8px;padding:10px 14px;font: .9rem 'Luckiest Guy',Impact,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);color:var(--ink)}.file-button{background:var(--blue);display:inline-flex;align-items:center}.secondary{background:var(--green)}.primary{background:var(--pink)}button:hover,.file-button:hover{filter:brightness(1.04);transform:translateY(-2px)}.field-label{display:block;font: .8rem 'Luckiest Guy',Impact,sans-serif;margin:8px 0}.import-panel textarea{width:100%;min-height:115px;resize:vertical;border:2px solid var(--ink);border-radius:8px;background:#fffdf0;padding:12px;font: .9rem/1.5 ui-monospace,monospace;color:var(--ink)}.import-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.import-bottom span{font-weight:700;font-size:.9rem}
@@ -45,3 +45,15 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .review-item[role=button]{cursor:pointer;transition:transform .12s,filter .12s}
 .review-item[role=button]:hover{transform:translateY(-2px);filter:brightness(1.02)}
 .review-item[role=button]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+
+
+/* Make the actual reviewed piece and both move squares impossible to miss */
+.square.review-from,.square.review-to{
+  background-color:var(--review-wash)!important;
+  color:var(--review-color)!important;
+  box-shadow:inset 0 0 0 5px var(--review-color),inset 0 0 0 999px var(--review-wash)!important;
+  z-index:1;
+  text-shadow:0 1px 1px #fff,1px 0 1px #fff,-1px 0 1px #fff;
+}
+.square.review-to{outline:3px solid var(--review-color);outline-offset:-7px}
+.square.review-from{outline:2px dashed var(--review-color);outline-offset:-8px}
