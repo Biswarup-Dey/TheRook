@@ -101,10 +101,11 @@ COMMENTS = {
 def _is_book(prefix):
     return any(len(prefix) <= len(line) and line[:len(prefix)] == prefix for line in BOOK_LINES)
 
-def review_game(moves_json, evals_json, bestmoves_json="[]"):
+def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]"):
     moves = json.loads(moves_json)
     evals = json.loads(evals_json)
     bestmoves = json.loads(bestmoves_json)
+    mates = json.loads(mates_json)
     reviews = []
     board = chess.Board()
     played_prefix = []
@@ -153,9 +154,39 @@ def review_game(moves_json, evals_json, bestmoves_json="[]"):
         )
         is_book = i < 12 and _is_book(played_prefix)
 
+        # Only call a move a BLUNDER when the engine's best reply
+        # demonstrates a concrete material loss, or the resulting position
+        # contains a forced mate against the player who just moved.
+        next_best = bestmoves[i + 1] if i + 1 < len(bestmoves) else None
+        forced_material_loss = False
+        if next_best:
+            try:
+                reply = chess.Move.from_uci(next_best)
+                if reply in board.legal_moves:
+                    captured = board.piece_at(reply.to_square)
+                    if board.is_en_passant(reply):
+                        captured = chess.Piece(chess.PAWN, board.turn)
+                    captured_value = piece_values.get(captured.piece_type, 0) if captured else 0
+                    forced_material_loss = bool(
+                        captured
+                        and captured.color == (not board.turn)
+                        and captured_value >= 3
+                    )
+            except (ValueError, TypeError):
+                forced_material_loss = False
+
+        after_mate = mates[i + 1] if i + 1 < len(mates) else None
+        mover_after_eval = (after if after is not None else 0) * (1 if color == "w" else -1)
+        forced_mate_against_mover = bool(
+            after_mate
+            and mover_after_eval <= 0
+        )
+
+        is_blunder = loss >= 300 and (forced_material_loss or forced_mate_against_mover)
+
         if is_book:
             kind = "book"
-        elif loss >= 300:
+        elif is_blunder:
             kind = "blunder"
         elif loss >= 140:
             kind = "mistake"
