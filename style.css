@@ -64,7 +64,7 @@ button, a { font: inherit; }
   opacity: 0; transform: translateY(22px) scale(.94);
 }
 .intro-logo {
-  position: absolute; bottom: 7%; width: min(44vw, 260px); max-height: 90px;
+  position: absolute; bottom: 7%; width: min(24vw, 125px); max-height: 48px;
   object-fit: contain; opacity: 0; transform: scale(.7) rotate(-5deg);
 }
 .intro-roast {
@@ -114,7 +114,7 @@ button, a { font: inherit; }
 .menu.visible { display: block; animation: menu-in .45s ease both; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(18px) rotate(-1deg); } to { opacity: 1; transform: none; } }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.brand-logo { width: min(34vw, 190px); max-height: 74px; object-fit: contain; object-position: left center; }
+.brand-logo { width: min(22vw, 110px); max-height: 46px; object-fit: contain; object-position: left center; }
 .tag {
   padding: 9px 13px; background: var(--blue); border: 3px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink); border-radius: 8px; transform: rotate(2deg);
@@ -163,7 +163,7 @@ button, a { font: inherit; }
   .rook { top: 20%; width: 34vw; height: 30vh; }
   .brilliant { top: 20%; left: calc(50% + 10vw); width: 55px; height: 55px; }
   .magnus { bottom: 22%; width: 62vw; }
-  .intro-logo { bottom: 8%; width: 48vw; }
+  .intro-logo { bottom: 8%; width: min(30vw, 110px); max-height: 42px; }
   .intro-roast { bottom: 3%; max-width: 90%; text-align: center; }
   .continue { bottom: -1%; }
   .tiles { grid-template-columns: 1fr; gap: 15px; }
