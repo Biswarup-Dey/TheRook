@@ -57,3 +57,11 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 }
 .square.review-to{outline:3px solid var(--review-color);outline-offset:-7px}
 .square.review-from{outline:2px dashed var(--review-color);outline-offset:-8px}
+
+
+/* Clear category colour on the moved piece and both squares */
+.square.review-from,.square.review-to{background-image:linear-gradient(var(--review-wash),var(--review-wash))!important;box-shadow:inset 0 0 0 4px var(--review-color)!important}
+.square.review-from .piece-glyph,.square.review-to .piece-glyph{filter:drop-shadow(0 0 3px var(--review-color)) drop-shadow(0 0 7px var(--review-color));position:relative;z-index:2}
+.move-type-mark{position:absolute!important;top:2px!important;right:2px!important;width:clamp(20px,36%,32px)!important;height:auto!important;aspect-ratio:1;object-fit:contain;display:block;padding:1px;border:1.5px solid #171323;border-radius:6px;background:#fff;box-shadow:1px 1px 0 #171323;z-index:5;pointer-events:none}
+.move-type-fallback{display:grid!important;place-items:center;font:900 16px/1 Arial,sans-serif;color:#171323;background:#fff}
+.review-item.neutral,.square.neutral{display:none}
