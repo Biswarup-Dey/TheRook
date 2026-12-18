@@ -67,7 +67,7 @@
     const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const lastMove=current?moves[current-1]:null;
     const moveReview=current?moveReviews[current-1]:null;
-    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:null,good:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",good:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
     rows.forEach((rankIndex,row)=>{
       let expanded=[];
       for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
