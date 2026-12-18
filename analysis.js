@@ -67,7 +67,7 @@
     const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const lastMove=current?moves[current-1]:null;
     const moveReview=current?moveReviews[current-1]:null;
-    const reviewIcons={book:"📖",blunder:"💥",miss:"👀",mistake:"⚠️",neutral:"➖",good:"✓",great:"⭐",brilliant:"💎"};
+    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:null,good:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
     rows.forEach((rankIndex,row)=>{
       let expanded=[];
       for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
@@ -78,8 +78,8 @@
         if(moveReview&&lastMove){if(lastMove.from===square)btn.classList.add("review-from",moveReview.kind);if(lastMove.to===square)btn.classList.add("review-to",moveReview.kind);}
         if(selected===square)btn.classList.add("selected");
         if(legalTargets.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
-        btn.textContent=piece?pieceGlyph[(piece===piece.toUpperCase()?"w":"b")+piece.toLowerCase()]:"";
-        if(moveReview&&lastMove&&lastMove.to===square){const mark=document.createElement("span");mark.className="move-type-mark";mark.textContent=reviewIcons[moveReview.kind]||"•";mark.title=moveReview.label||moveReview.kind;btn.appendChild(mark);}
+        if(piece){const glyph=document.createElement("span");glyph.className="piece-glyph";glyph.textContent=pieceGlyph[(piece===piece.toUpperCase()?"w":"b")+piece.toLowerCase()];btn.appendChild(glyph);}
+        if(moveReview&&lastMove&&lastMove.to===square){const logo=reviewLogos[moveReview.kind];if(logo){const mark=document.createElement("img");mark.className="move-type-mark";mark.src=logo;mark.alt="";mark.draggable=false;mark.title=moveReview.label||moveReview.kind;btn.appendChild(mark);}else{const mark=document.createElement("span");mark.className="move-type-mark move-type-fallback";mark.textContent="⚠";mark.title=moveReview.label||moveReview.kind;btn.appendChild(mark);}}
         btn.setAttribute("aria-label",square+(piece?" "+piece:" empty"));
         btn.addEventListener("click",()=>onSquare(square));
         board.appendChild(btn);
