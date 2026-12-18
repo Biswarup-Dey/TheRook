@@ -23,6 +23,7 @@
     $("blackName").textContent = headers.Black || "Black";
     $("workspace").hidden=false;
     renderBranches(); renderMoves(); renderPosition();
+    $("reviewPanel").hidden=true;$("reviewList").innerHTML="";
     $("verdict").textContent="READY FOR JUDGEMENT"; $("verdict").className="verdict neutral";
     $("engineStatus").textContent="Game loaded. Engine has not started.";
     $("engineDetail").textContent=moves.length+" half-moves found. Run the engine when you're ready.";
@@ -162,7 +163,7 @@
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
     const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null);let ply=0, ready=false;
-    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;$("analyseBtn").disabled=false;engine=null;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},90000);
+    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;worker.terminate();$("analyseBtn").disabled=false;engine=null;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},90000);
     worker.onmessage=e=>{
       const line=String(e.data||"");
       if(line==="uciok"&&!ready){worker.postMessage("isready");return;}
@@ -177,13 +178,13 @@
         runNext();
       }
     };
-    worker.onerror=()=>{clearTimeout(timeout);analysisRunning=false;engine=null;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="The engine could not load. Board and PGN features remain available.";};
+    worker.onerror=()=>{clearTimeout(timeout);analysisRunning=false;worker.terminate();engine=null;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="The engine could not load. Board and PGN features remain available.";};
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
       worker.postMessage("position fen "+fen);
       worker.postMessage("go depth "+depth);
-      $("engineStatus").textContent="Analysing position "+(ply+1)+" of "+moves.length+"…";
+      $("engineStatus").textContent="Analysing position "+(ply+1)+" of "+positions.length+"…";
     }
     async function finish(){
       analysisRunning=false;$("analyseBtn").disabled=false;
@@ -203,7 +204,7 @@
         renderReviews([]);
       }
       $("evalText").textContent="DONE";$("evalFill").style.height="50%";
-      worker.postMessage("quit");engine=null;
+      worker.postMessage("quit");worker.terminate();engine=null;
     }
   }
   $("analyseBtn").addEventListener("click",analyse);
