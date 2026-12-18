@@ -3,11 +3,11 @@
 const $=id=>document.getElementById(id);
 const pieces={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const levels={
- beginner:{skill:0,depth:8,note:"Training wheels. The engine might forget how horses work."},
- easy:{skill:5,depth:10,note:"A little chaos. You might survive."},
- club:{skill:10,depth:12,note:"Knows tactics. Has absolutely no chill."},
- strong:{skill:15,depth:14,note:"Serious opponent. Bring an actual plan."},
- master:{skill:20,depth:16,note:"Maximum Stockfish strength. Your lawyer has been notified."}
+ beginner:{skill:0,depth:8,name:"DYING ANT",image:"Assets/DyingAnt.jpg",tag:"BARELY FUNCTIONAL",note:"Training wheels. Even the ant is having a rough day."},
+ easy:{skill:5,depth:10,name:"COUGHING BABY",image:"Assets/CoughingBaby.jpg",tag:"THE DEFAULT MENACE",note:"A little chaos. You might survive."},
+ club:{skill:10,depth:12,name:"NUKE",image:"Assets/nuke.jpg",tag:"SOME ASSEMBLY REQUIRED",note:"Knows tactics. Has absolutely no chill."},
+ strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan."},
+ master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified."}
 };
 let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false;
 function status(message){$("gameStatus").textContent=message;}
@@ -58,6 +58,9 @@ function onSquare(square){
 function updateMood(text,badge="READY?"){$("engineMood").textContent=text;$("engineBadge").textContent=badge;}
 function setDifficulty(){
  const level=levels[$("difficulty").value];$("difficultyNote").textContent=level.note;
+ $("difficultyImage").src=level.image;$("difficultyImage").alt=level.name;
+ $("difficultyName").textContent=level.name;$("difficultyTag").textContent=level.tag;
+ $("engineAvatar").src=level.image;$("engineAvatar").alt=level.name;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+level.skill);engine.postMessage("isready");}
 }
 function initEngine(){
