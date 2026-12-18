@@ -134,6 +134,18 @@ function finishTurn(){
  status(game.turn()==="w"?"Your turn. The engine has made its move.":"Engine is thinking…");
  updateMood(window.__rookLastReaction||"Your move. The board is waiting.","YOUR TURN");window.__rookLastReaction=null;
 }
+function showGameOver(result,title){
+ const panel=$("gameOverPanel");
+ $("gameOverTitle").textContent=title;
+ $("gameOverDetail").textContent=result==="1-0"?"White wins. The engine is filing an appeal.":result==="0-1"?"Black wins. Your pieces have requested a transfer.":"A draw. Nobody gets to brag.";
+ panel.hidden=false;
+ panel.dataset.result=result;
+}
+function gamePgn(){
+ const result=game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):game.in_draw()?"1/2-1/2":"*";
+ const opponent=levels[currentDifficulty].name;
+ return '[Event "TheRook Play the Engine"]\\n[White "You"]\\n[Black "'+opponent+'"]\\n[Result "'+result+'"]\\n\\n'+game.pgn({max_width:80,newline:"\\n"})+' '+result;
+}
 function finishGame(){
  gameOver=true;thinking=false;$("undoBtn").disabled=false;
  if(game.in_checkmate())status(game.turn()==="w"?"CHECKMATE. Stockfish wins. The court is disappointed.":"YOU WIN! The engine is requesting a rematch.");
@@ -141,11 +153,13 @@ function finishGame(){
  else if(game.in_draw())status("DRAW. A rare moment of peace.");
  else status("GAME OVER.");
  updateMood("Game finished. The roasting may continue.","GAME OVER");
+ const result=game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):"1/2-1/2";
+ showGameOver(result,game.in_checkmate()?(result==="1-0"?"YOU WIN!":"STOCKFISH WINS!"):"IT'S A DRAW!");
 }
 function newGame(){
  if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
  thinking=false;
- game.reset();selected=null;legal=[];lastMove=null;gameOver=false;render();
+ game.reset();selected=null;legal=[];lastMove=null;gameOver=false;$("gameOverPanel").hidden=true;render();
  status("New game. You have the white pieces. Please behave.");updateMood(pickLine(levels[currentDifficulty].lines),"READY");
  $("undoBtn").disabled=false;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[currentDifficulty].skill);engine.postMessage("isready");}
@@ -164,6 +178,14 @@ $("undoBtn").addEventListener("click",()=>{
 });
 $("resignBtn").addEventListener("click",()=>{
  if(gameOver||!game.history().length)return;
- gameOver=true;if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
+ gameOver=true;if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;
+ status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
+ showGameOver("0-1","YOU RESIGNED.");
 });
+$("analyseGameBtn").addEventListener("click",()=>{
+ const pgn=gamePgn();
+ window.location.href="./analysis.html?pgn="+encodeURIComponent(pgn);
+});
+$("gameRematchBtn").addEventListener("click",newGame);
+$("gameChangeOpponentBtn").addEventListener("click",showOpponentSelect);
 })();
