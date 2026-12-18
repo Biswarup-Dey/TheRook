@@ -3,11 +3,11 @@
 const $=id=>document.getElementById(id);
 const pieces={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const levels={
- beginner:{skill:0,depth:8,name:"DYING ANT",image:"Assets/DyingAnt.jpg",tag:"BARELY FUNCTIONAL",note:"Training wheels. Even the ant is having a rough day."},
- easy:{skill:5,depth:10,name:"COUGHING BABY",image:"Assets/CoughingBaby.jpg",tag:"THE DEFAULT MENACE",note:"A little chaos. You might survive."},
- club:{skill:10,depth:12,name:"NUKE",image:"Assets/nuke.jpg",tag:"SOME ASSEMBLY REQUIRED",note:"Knows tactics. Has absolutely no chill."},
- strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan."},
- master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified."}
+ beginner:{skill:0,depth:8,name:"DYING ANT",image:"Assets/DyingAnt.jpg",tag:"BARELY FUNCTIONAL",note:"Training wheels. Even the ant is having a rough day.",lines:["I have calculated your position. I need a nap.","That move was almost legal in spirit.","Please stop attacking me. I am literally an ant.","I blundered. Let us never speak of this."]},
+ easy:{skill:5,depth:10,name:"COUGHING BABY",image:"Assets/CoughingBaby.jpg",tag:"THE DEFAULT MENACE",note:"A little chaos. You might survive.",lines:["Cough. Cough. Anyway, that was MY square.","I may be small, but your king is still in danger.","Was that a move or a cry for help?","Hold on. I need to cough before I calculate."]},
+ club:{skill:10,depth:12,name:"NUKE",image:"Assets/nuke.jpg",tag:"SOME ASSEMBLY REQUIRED",note:"Knows tactics. Has absolutely no chill.",lines:["I have entered the chat. Your position has left.","That piece had a family. Anyway.","Tactical evaluation: yikes.","I was saving that move for dramatic effect."]},
+ strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan.",lines:["Your pieces are now in my gravitational field.","Escape velocity: unavailable.","I have seen stars collapse with better coordination.","That move is being stretched by spacetime."]},
+ master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified.",lines:["You have reached the final exam. There is no partial credit.","I calculated every line. You chose that one.","The tutorial ends here. Good luck.","Your move has been reviewed by the entire universe."]}
 };
 let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false;
 function status(message){$("gameStatus").textContent=message;}
@@ -56,6 +56,9 @@ function onSquare(square){
  render();
 }
 function updateMood(text,badge="READY?"){$("engineMood").textContent=text;$("engineBadge").textContent=badge;}
+function characterLine(){const lines=levels[$("difficulty").value].lines;return lines[Math.floor(Math.random()*lines.length)];}
+function chooseOpponent(key){$("difficulty").value=key;setDifficulty();$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
+function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");thinking=false;$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
 function setDifficulty(){
  const level=levels[$("difficulty").value];$("difficultyNote").textContent=level.note;
  $("difficultyImage").src=level.image;$("difficultyImage").alt=level.name;
@@ -102,7 +105,7 @@ function finishTurn(){
  $("undoBtn").disabled=false;
  if(game.game_over()){finishGame();return;}
  status(game.turn()==="w"?"Your turn. The engine has made its move.":"Engine is thinking…");
- updateMood("Waiting for your next questionable decision.","YOUR TURN");
+ updateMood(characterLine(),"YOUR TURN");
 }
 function finishGame(){
  gameOver=true;thinking=false;$("undoBtn").disabled=false;
@@ -116,13 +119,12 @@ function newGame(){
  if(thinking&&engine)engine.postMessage("stop");
  thinking=false;
  game.reset();selected=null;legal=[];lastMove=null;gameOver=false;render();
- status("New game. You have the white pieces. Please behave.");updateMood("Currently pretending to be nice.","READY");
+ status("New game. You have the white pieces. Please behave.");updateMood(characterLine(),"READY");
  $("undoBtn").disabled=false;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[$("difficulty").value].skill);engine.postMessage("isready");}
  else initEngine();
 }
-$("difficulty").addEventListener("change",()=>{setDifficulty();});
-$("newGameBtn").addEventListener("click",newGame);
+$("noop");
 $("flipBtn").addEventListener("click",()=>{flipped=!flipped;render();});
 $("undoBtn").addEventListener("click",()=>{
  if(thinking)return;
@@ -132,5 +134,19 @@ $("resignBtn").addEventListener("click",()=>{
  if(gameOver||!game.history().length)return;
  gameOver=true;if(thinking&&engine)engine.postMessage("stop");thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
 });
-newGame();
+render();
+$("engineMood").textContent="Choose an opponent. They are all deeply unpleasant.";
+$("engineBadge").textContent="AWAITING VICTIM";
+document.querySelectorAll(".choose-opponent").forEach(button=>button.addEventListener("click",()=>chooseOpponent(button.dataset.level)));
+$("newGameBtn").addEventListener("click",newGame);
+$("changeOpponentBtn").addEventListener("click",showOpponentSelect);
+$("flipBtn").addEventListener("click",()=>{flipped=!flipped;render();});
+$("undoBtn").addEventListener("click",()=>{
+ if(thinking)return;
+ if(game.history().length){game.undo();if(game.turn()==="b"&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];gameOver=false;render();status("Took it back. We saw nothing.");updateMood("A suspicious rewind detected.","YOUR TURN");}
+});
+$("resignBtn").addEventListener("click",()=>{
+ if(gameOver||!game.history().length)return;
+ gameOver=true;if(thinking&&engine)engine.postMessage("stop");thinking=false;status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
+});
 })();
