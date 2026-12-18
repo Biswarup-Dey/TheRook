@@ -166,7 +166,7 @@ await micropip.install("python-chess==1.999")`);
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
     const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null);let ply=0, ready=false;
-    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;worker.terminate();$("analyseBtn").disabled=false;engine=null;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},90000);
+    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;worker.terminate();$("analyseBtn").disabled=false;engine=null;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
       const line=String(e.data||"");
       if(line==="uciok"&&!ready){worker.postMessage("isready");return;}
