@@ -81,10 +81,26 @@ COMMENTS = {
         "That move was... a choice.",
         "Somewhere, a chess coach just sighed.",
     ],
+    "best": [
+        "Engine's top move. Don't get used to this.",
+        "Best. The calculator has temporarily stopped judging you.",
+    ],
+    "excellent": [
+        "Excellent. You were almost annoyingly accurate there.",
+        "Nearly perfect. Suspicious behaviour.",
+    ],
     "good": [
         "Good move. You may keep your chess privileges.",
         "Solid. The engine has no immediate complaints.",
         "Good stuff. Please don't let this confidence go to your head.",
+    ],
+    "inaccuracy": [
+        "A small wobble. The position noticed.",
+        "Not a disaster, but there was a cleaner move.",
+    ],
+    "tricky": [
+        "Tricky little move. Your opponent has homework now.",
+        "A decent move with an annoying question attached.",
     ],
     "great": [
         "Great move. You found Stockfish's top choice. Suspiciously competent.",
@@ -165,6 +181,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         else:
             captured_value = piece_values.get(captured_piece.piece_type, 0) if captured_piece else 0
 
+        legal_count_before = board.legal_moves.count()
         board.push_uci(move["uci"])
         enemy = board.turn
         own = not enemy
@@ -185,9 +202,8 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         if previous_ep_loss >= 0.10 and before_ep >= 0.65 and after_ep < 0.58:
             kind = "miss"
 
-        legal_count = board.legal_moves.count()
-        only_move = legal_count == 1
-        if best == move.get("uci") and ep_loss <= 0.02 and (
+        only_move = legal_count_before == 1
+        if kind not in ("miss", "blunder", "mistake") and best == move.get("uci") and ep_loss <= 0.02 and (
             (after_ep - before_ep) >= 0.12 or only_move
         ):
             kind = "great"
