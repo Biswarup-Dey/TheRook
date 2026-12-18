@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3edb8">
+  <title>Play the Engine — TheRook</title>
+  <link rel="stylesheet" href="./play.css?v=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
+  <script src="./play.js?v=1" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""><span>THE ROOK</span></a>
+    <span class="bar-tag">YOU VS THE CALCULATOR 🤖</span>
+    <a class="back" href="index.html">← BACK TO MENU</a>
+  </header>
+  <main class="wrap">
+    <section class="intro-copy">
+      <p class="eyebrow">01 / ENTER THE PAIN CAVE</p>
+      <h1>PLAY THE <em>ENGINE.</em></h1>
+      <p>One human. One suspiciously powerful calculator. Absolutely no excuses.</p>
+    </section>
+    <section class="game-layout">
+      <div class="board-panel panel">
+        <div class="opponent-line">
+          <div class="engine-avatar">♟</div>
+          <div><strong>STOCKFISH 19</strong><small id="engineMood">Currently pretending to be nice.</small></div>
+          <span class="engine-badge" id="engineBadge">READY?</span>
+        </div>
+        <div class="board-wrap">
+          <div class="rank-labels" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+          <div id="board" class="board" aria-label="Chess board"></div>
+          <div class="file-labels" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+        </div>
+        <div class="game-status" id="gameStatus" role="status">Your move. Try not to donate the queen.</div>
+        <div class="board-actions">
+          <button id="undoBtn" class="secondary" type="button">↶ UNDO</button>
+          <button id="flipBtn" class="secondary" type="button">⇅ FLIP BOARD</button>
+          <button id="resignBtn" class="danger" type="button">I GIVE UP</button>
+        </div>
+      </div>
+      <aside class="side-column">
+        <section class="panel difficulty-panel">
+          <div class="panel-heading"><span>02 / PICK YOUR OPPONENT</span><span class="tiny-stamp">NO MERCY</span></div>
+          <label class="field-label" for="difficulty">ENGINE DIFFICULTY</label>
+          <select id="difficulty" class="difficulty-select">
+            <option value="beginner">BABY ENGINE · Skill 0</option>
+            <option value="easy" selected>CASUAL MENACE · Skill 5</option>
+            <option value="club">CLUB PLAYER · Skill 10</option>
+            <option value="strong">TOURNAMENT PROBLEM · Skill 15</option>
+            <option value="master">ENGINE DEMON · Skill 20</option>
+          </select>
+          <p class="difficulty-note" id="difficultyNote">A little chaos. You might survive.</p>
+          <button id="newGameBtn" class="primary full" type="button">NEW GAME →</button>
+          <div class="engine-status" id="engineStatus">Engine has not started yet.</div>
+        </section>
+        <section class="panel moves-panel">
+          <div class="panel-heading"><span>03 / THE RECEIPTS</span><span class="tiny-stamp">MOVE LOG</span></div>
+          <div id="moveList" class="move-list"><p class="empty">No crimes committed yet.</p></div>
+        </section>
+        <section class="panel tips-panel">
+          <div class="panel-heading"><span>04 / SURVIVAL TIPS</span></div>
+          <ul><li>Click a piece, then click its destination.</li><li>Green dots mean legal moves. Red rings mean captures.</li><li>Undo takes back your move and the engine's reply.</li><li>Promotion is automatic queen unless you choose otherwise.</li></ul>
+          <p class="tiny-note">Stockfish runs in your browser. First load may take a moment. Your CPU is doing the thinking. Allegedly.</p>
+        </section>
+      </aside>
+    </section>
+    <footer>THE ROOK • IF YOU BEAT IT, WE WILL ASSUME THE ENGINE WAS DISTRACTED.</footer>
+  </main>
+</body>
+</html>
