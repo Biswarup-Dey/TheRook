@@ -68,7 +68,11 @@ function moveReaction(move){
  const names={p:"PAWN",n:"KNIGHT",b:"BISHOP",r:"ROOK",q:"QUEEN",k:"KING"};
  return pickLine(reactions[currentDifficulty][kind]).replaceAll("{piece}",names[move.captured||move.piece]||"PIECE");
 }
-function replyDelay(){return ({beginner:450,easy:1100,club:2100,strong:3400,master:4800})[currentDifficulty]||1100;}
+function replyDelay(){
+ const ranges={beginner:[9000,18000],easy:[4500,8500],club:[1800,4200],strong:[1800,4200],master:[0,1000]};
+ const [min,max]=ranges[currentDifficulty]||ranges.easy;
+ return min+Math.random()*(max-min);
+}
 function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
 function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
 function setDifficulty(key=currentDifficulty){
