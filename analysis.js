@@ -237,11 +237,16 @@ await micropip.install("python-chess==1.999")`);
       const meta=document.createElement("div");meta.className="review-meta";
       const player=item.color==="w"?"WHITE":"BLACK";
       meta.textContent="MOVE "+Math.ceil(item.ply/2)+"."+ (item.color==="w"?"":"..")+" "+player+" · "+item.san;
+      const cardHead=document.createElement("div");cardHead.className="review-card-head";
+      cardHead.appendChild(meta);
+      const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",tricky:"Assets/Great.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+      const logoPath=reviewLogos[item.kind];
+      if(logoPath){const logo=document.createElement("img");logo.className="review-card-logo";logo.src=logoPath;logo.alt=(item.label||item.kind)+" logo";logo.loading="lazy";logo.draggable=false;cardHead.appendChild(logo);}
       const label=document.createElement("span");label.className="review-label";label.textContent=item.label||item.kind.toUpperCase();
       const quote=document.createElement("p");quote.textContent=item.comment;
       const detail=document.createElement("small");detail.className="review-detail";
       detail.textContent="Expected points lost: "+(Number(item.ep_loss||0)*100).toFixed(1)+"% · Rating model: "+item.rating_used+" · Eval change: "+(item.loss_cp/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==moves[item.ply-1]?.uci?" · Engine preferred "+item.bestmove:"");
-      card.append(meta,label,quote,detail);
+      card.append(cardHead,label,quote,detail);
       card.tabIndex=0;card.setAttribute("role","button");card.title="Show this move on the board";
       card.addEventListener("click",()=>{current=item.ply;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="Showing "+item.label+" move "+item.san+" on the board.";});
       list.appendChild(card);
