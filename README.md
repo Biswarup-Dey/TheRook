@@ -2,64 +2,38 @@
 
 A chess analysis playground that is legally required to roast questionable moves.
 
-## Stack
+## Free GitHub Pages architecture
 
-- **Python / Flask** — API, PGN parsing, legal move validation, variation move validation, and Stockfish analysis.
-- **python-chess** — chess rules, PGN handling, FEN positions, and UCI engine communication.
-- **Stockfish** — engine evaluations, run by the Python server.
-- **HTML, CSS and JavaScript** — browser interface and board interaction.
+The entire app is hosted as static files on GitHub Pages. No paid backend or server is required.
 
-## Python API
+- **Python in the browser:** Pyodide runs `python/review.py` using WebAssembly. Python + python-chess parse PGNs, create FEN positions, and classify move-quality changes.
+- **Stockfish:** Stockfish 19 Lite single-threaded runs in a browser Web Worker using WebAssembly.
+- **HTML/CSS/JavaScript:** the interface, chessboard rendering, and browser engine-worker orchestration.
+- **Local browser storage:** intended for saved games and progress; no online account or cloud sync is required.
 
-The backend lives in `backend/`.
+## Analyse My Crimes
 
-### Run locally
+The analysis page accepts PGN uploads or pasted PGN. Python parses the game and builds every position. Stockfish evaluates every position, including the final one. Python then compares the evaluation before and after each move from the moving player's perspective and generates move-by-move commentary for rook sacrifices, rook blunders, queen blunders, general blunders and mistakes.
 
-1. Install Python 3.11+ and Stockfish.
-2. From the repository root, create and activate a virtual environment.
-3. Install dependencies:
+The Python source is `python/review.py`. Pyodide and python-chess are loaded on demand from public package CDNs. Stockfish is also loaded on demand from jsDelivr. These are free public dependencies, not paid hosting services.
 
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\\Scripts\\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
-pip install -r backend/requirements.txt
-```
+## Run locally
 
-4. Set `STOCKFISH_PATH` if the Stockfish executable is not on PATH.
-5. Start the API:
+Serve the repository root with any local static HTTP server:
 
 ```bash
-python backend/app.py
+python -m http.server 8000
 ```
 
-The API runs at `http://localhost:5000`.
+Then open `http://localhost:8000`. Do not open HTML files directly from disk: browser workers and Python package fetches need an HTTP origin.
 
-### Endpoints
+## Hosting
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | API and Stockfish status |
-| POST | `/api/games/parse` | Parse PGN into headers, moves and FEN positions |
-| POST | `/api/games/branch` | Validate a move from a supplied FEN and return the resulting position |
-| POST | `/api/games/analyse` | Analyse the PGN with Stockfish |
+Enable GitHub Pages for the `main` branch (root). GitHub Pages serves the static files; Pyodide executes Python in each visitor's browser, and Stockfish calculates positions on that visitor's device.
 
-Example request body:
+## Limitations
 
-```json
-{"pgn":"1. e4 e5 2. Nf3 Nc6 *"}
-```
-
-Analysis accepts an optional depth from 8 to 18.
-
-## Deployment
-
-The root `render.yaml` describes a Docker-based Render web service. It installs Python dependencies and Stockfish. After deploying the backend, configure the frontend to use its public API URL and set `FRONTEND_ORIGIN` to the deployed frontend origin.
-
-**Important:** GitHub Pages only hosts static files. It cannot execute Flask. The existing Pages interface remains a static frontend; the Python API must be deployed separately and the interface must be connected to that API before the live Pages site uses server-side Python.
-
-## Project status
-
-The Python API foundation is being introduced on the `python-backend` branch so the current live site is not broken during migration.
+- First use downloads Pyodide, python-chess and the Stockfish engine; an internet connection is required.
+- Analysis speed depends on the visitor's device.
+- Local saves are tied to the browser/device. Export/import can be added for moving games between devices.
+- GitHub Pages is static hosting, so online multiplayer, shared accounts and cross-device cloud sync are not included.
