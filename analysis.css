@@ -15,3 +15,15 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .branch-nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}.branch-btn{border:2px solid var(--ink);border-radius:7px;background:#fffdf0;padding:6px 9px;box-shadow:2px 2px 0 var(--ink);font: .72rem 'Luckiest Guy',Impact,sans-serif;cursor:pointer;color:var(--ink)}.branch-btn.active{background:var(--pink);transform:translateY(-1px)}
 
 .review-panel{margin-top:16px}.review-list{display:grid;gap:9px}.review-item{border:2px solid var(--ink);border-radius:9px;padding:10px;background:#fff8d7;box-shadow:3px 3px 0 var(--ink)}.review-item p{margin:6px 0 0;font-weight:700;line-height:1.35}.review-meta{font-size:.68rem;font-weight:900;letter-spacing:.06em;color:#514b3b}.review-item.rook-sacrifice{background:#d9f3dc}.review-item.rook-blunder,.review-item.queen-blunder,.review-item.blunder{background:#ffd9df}.review-item.mistake{background:#ffe9bd}.review-empty{margin:0;font-weight:700}
+
+.review-summary{margin:0 0 5px;padding:9px 11px;border:2px dashed var(--ink);border-radius:8px;font-size:.78rem;font-weight:900;line-height:1.5;background:#fff}
+.review-label{display:inline-block;margin-top:7px;padding:3px 8px;border:1.5px solid var(--ink);border-radius:5px;background:#fff;font:900 .68rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.04em}
+.review-detail{display:block;margin-top:7px;font-size:.7rem;font-weight:700;opacity:.75}
+.review-item.book{background:#dcecff}
+.review-item.blunder{background:#ffd9df}
+.review-item.miss{background:#ffe2d2}
+.review-item.mistake{background:#ffe9bd}
+.review-item.neutral{background:#f1efdF}
+.review-item.good{background:#e5f1d5}
+.review-item.great{background:#d8f1dc}
+.review-item.brilliant{background:#c8f2e8}
