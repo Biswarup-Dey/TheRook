@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, analysisRunning = false;
+  let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, engineObjectUrl = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
   let pythonPromise = null;
   const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
@@ -117,12 +117,23 @@
   $("nextBtn").addEventListener("click",()=>{current=Math.min(moves.length,current+1);selected=null;legalTargets=[];renderPosition();});
   $("lastBtn").addEventListener("click",()=>{current=moves.length;selected=null;legalTargets=[];renderPosition();});
   $("flipBtn").addEventListener("click",()=>{flipped=!flipped;renderPosition();});
+  function stopEngine(worker=engine){
+    if(worker){try{worker.terminate();}catch{}}
+    if(worker===engine)engine=null;
+    if(engineObjectUrl){URL.revokeObjectURL(engineObjectUrl);engineObjectUrl=null;}
+  }
   function startEngine(){
     if(engine)return engine;
-    // Use the published npm browser worker directly. Its matching WASM file
-    // is resolved relative to this URL by Stockfish itself.
-    const workerUrl="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single.js";
-    engine=new Worker(workerUrl);
+    // Workers must be same-origin. Start a same-origin Blob worker, then
+    // import the published Stockfish script from jsDelivr inside that worker.
+    const base="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/";
+    const bootstrap=
+      'self.Module={locateFile:(path)=>new URL(path,"'+base+'").href};'+
+      'importScripts("'+base+'stockfish-19-lite-single.js");';
+    const blob=new Blob([bootstrap],{type:"text/javascript"});
+    engineObjectUrl=URL.createObjectURL(blob);
+    try{engine=new Worker(engineObjectUrl);}
+    catch(error){URL.revokeObjectURL(engineObjectUrl);engineObjectUrl=null;throw error;}
     return engine;
   }
   async function getPythonReviewer(){
@@ -165,7 +176,7 @@ await micropip.install("python-chess==1.999")`);
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
     const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null);let ply=0, ready=false;
-    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;worker.terminate();$("analyseBtn").disabled=false;engine=null;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
+    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
       const line=String(e.data||"");
       if(line==="uciok"&&!ready){worker.postMessage("isready");return;}
@@ -180,7 +191,7 @@ await micropip.install("python-chess==1.999")`);
         runNext();
       }
     };
-    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;worker.terminate();engine=null;$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="The engine worker crashed while loading or starting. "+(e.message||"No browser error details were provided.")+" Board and PGN features remain available.";};
+    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine worker error."; $("engineDetail").textContent="Stockfish could not load: "+(e.message||"Worker script or WASM download failed.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Board and PGN features remain available.";};
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
@@ -206,7 +217,7 @@ await micropip.install("python-chess==1.999")`);
         renderReviews([]);
       }
       $("evalText").textContent="DONE";$("evalFill").style.height="50%";
-      worker.postMessage("quit");worker.terminate();engine=null;
+      worker.postMessage("quit");stopEngine(worker);
     }
   }
   $("analyseBtn").addEventListener("click",analyse);
