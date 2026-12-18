@@ -8,14 +8,29 @@
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
   function message(text, bad=false){ $("importMessage").textContent=text; $("importMessage").style.color=bad?"#b02d57":""; }
   async function parsePGN(text){
-    const py=await getPythonReviewer();
-    py.globals.set("pgn_text",text);
-    const result=await py.runPythonAsync("parse_game(pgn_text)");
-    let parsed;
-    try{parsed=JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
-    moves=parsed.moves;
-    positions=parsed.positions;
-    const headers=parsed.headers;
+    // PGN loading must not depend on Pyodide, micropip, or a network package install.
+    // chess.js is already loaded by analysis.html and handles import locally.
+    if(typeof Chess!=="function")throw new Error("Chess.js did not load. Refresh the page and try again.");
+    if(!text||!text.trim())throw new Error("Paste or upload a PGN first.");
+    const game=new Chess();
+    const loaded=game.load_pgn(text,{sloppy:true});
+    if(loaded===false)throw new Error("Could not read this PGN. Check its headers and move notation.");
+    const headers=game.header?game.header():{};
+    const verbose=game.history({verbose:true});
+    if(!verbose.length)throw new Error("No moves were found in this PGN.");
+    const replay=new Chess(), parsedMoves=[], parsedPositions=[replay.fen()];
+    for(const item of verbose){
+      parsedMoves.push({
+        san:item.san,uci:item.from+item.to+(item.promotion||""),
+        from:item.from,to:item.to,piece:item.piece,
+        color:replay.turn(),captured:item.captured||null,
+        promotion:item.promotion||null
+      });
+      replay.move({from:item.from,to:item.to,promotion:item.promotion||"q"});
+      parsedPositions.push(replay.fen());
+    }
+    moves=parsedMoves;
+    positions=parsedPositions;
     lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice()}];
     activeLineId=0;nextLineId=1;
     current=0;selected=null;legalTargets=[];
