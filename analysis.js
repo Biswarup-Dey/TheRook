@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, engineObjectUrl = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
-  let pythonPromise = null, analysedEvals = [], moveReviews = [], commentaryData = null;
+  let pythonPromise = null, analysedEvals = [], moveReviews = [], bestMoveSuggestions = [], commentaryData = null;
   const pieceGlyph = {wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
   const files = "abcdefgh";
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
@@ -31,8 +31,9 @@
     }
     moves=parsedMoves;
     positions=parsedPositions;
-    moveReviews=[];analysedEvals=[];
-    lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice()}];
+    moveReviews=[];analysedEvals=[];bestMoveSuggestions=[];
+    lines=[{id:0,name:"ORIGINAL GAME",parentId:null,branchAt:0,moves:moves.slice(),positions:positions.slice(),reviews:null,evals:null,bestMoves:null}];
+    $("playerStats").hidden=true;
     activeLineId=0;nextLineId=1;
     current=0;selected=null;legalTargets=[];
     $("whiteName").textContent=headers.White||"White";
@@ -90,7 +91,15 @@
   }
   function fenAt(index){return positions[index];}
   function activeLine(){return lines.find(line=>line.id===activeLineId)||lines[0];}
-  function useLine(line){activeLineId=line.id;moves=line.moves;positions=line.positions;current=Math.min(current,moves.length);selected=null;legalTargets=[];renderBranches();renderMoves();renderPosition();$("moveHint").textContent="Viewing "+line.name+". The original game is safely preserved."; }
+  function useLine(line){
+    activeLineId=line.id;moves=line.moves;positions=line.positions;
+    moveReviews=(line.reviews||[]).slice();analysedEvals=(line.evals||[]).slice();bestMoveSuggestions=(line.bestMoves||[]).slice();
+    current=Math.min(current,moves.length);selected=null;legalTargets=[];
+    if(line.reviews)renderReviews(line.reviews,true);
+    else{$("reviewPanel").hidden=true;$("playerStats").hidden=true;$("reviewList").innerHTML="";}
+    renderBranches();renderMoves();renderPosition();
+    $("moveHint").textContent="Viewing "+line.name+". The original game is safely preserved.";
+  }
   function renderBranches(){
     let nav=$("branchNav");
     if(!nav){nav=document.createElement("div");nav.id="branchNav";nav.className="branch-nav";$("moveList").parentNode.insertBefore(nav,$("moveList"));}
@@ -100,6 +109,40 @@
       btn.addEventListener("click",()=>{current=line.moves.length;useLine(line);});
       nav.appendChild(btn);
     });
+  }
+  function arrowPoint(square){
+    const file=files.indexOf(square[0]),rank=Number(square[1]);
+    return {x:((flipped?7-file:file)+.5)*100,y:((flipped?rank-1:8-rank)+.5)*100};
+  }
+  function renderArrows(board){
+    const line=activeLine(),bestList=line.bestMoves||bestMoveSuggestions;
+    const ply=current>0?current-1:0,best=bestList&&bestList[ply];
+    const played=current>0?moves[current-1]:null,review=current>0?moveReviews[current-1]:null;
+    if(!best||best==="(none)")return;
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("class","analysis-arrows");svg.setAttribute("viewBox","0 0 800 800");svg.setAttribute("aria-hidden","true");
+    const defs=document.createElementNS(svg.namespaceURI,"defs");
+    [["best","#159447"],["played","#e33b45"]].forEach(([id,color])=>{
+      const marker=document.createElementNS(svg.namespaceURI,"marker");
+      marker.setAttribute("id","arrow-"+id);marker.setAttribute("markerWidth","8");marker.setAttribute("markerHeight","8");
+      marker.setAttribute("refX","6");marker.setAttribute("refY","3");marker.setAttribute("orient","auto");marker.setAttribute("markerUnits","strokeWidth");
+      const path=document.createElementNS(svg.namespaceURI,"path");path.setAttribute("d","M0,0 L0,6 L7,3 z");path.setAttribute("fill",color);marker.appendChild(path);defs.appendChild(marker);
+    });
+    svg.appendChild(defs);
+    const add=(uci,color,kind)=>{
+      if(!uci||uci.length<4)return;
+      const a=arrowPoint(uci.slice(0,2)),b=arrowPoint(uci.slice(2,4));
+      const arrow=document.createElementNS(svg.namespaceURI,"line");
+      arrow.setAttribute("x1",String(a.x));arrow.setAttribute("y1",String(a.y));
+      arrow.setAttribute("x2",String(b.x));arrow.setAttribute("y2",String(b.y));
+      arrow.setAttribute("stroke",color);arrow.setAttribute("stroke-width",kind==="best"?"12":"10");
+      arrow.setAttribute("stroke-linecap","round");arrow.setAttribute("opacity",kind==="best"?"0.92":"0.88");
+      arrow.setAttribute("marker-end","url(#arrow-"+kind+")");svg.appendChild(arrow);
+    };
+    const poor=["blunder","mistake","miss","inaccuracy"];
+    if(played&&review&&poor.includes(review.kind)&&played.uci!==best)add(played.uci,"#e33b45","played");
+    add(best,"#159447","best");
+    board.appendChild(svg);
   }
   function renderPosition(){
     const fen=fenAt(current), boardFen=fen.split(" ")[0].split("/");
@@ -126,6 +169,7 @@
         board.appendChild(btn);
       });
     });
+    renderArrows(board);
     const side=fen.split(" ")[1]==="w"?"White":"Black";
     $("turnText").textContent=new Chess(fen).game_over()?"Game over":side+" to move";
     $("fenText").textContent=fen;
@@ -150,9 +194,11 @@
           const parent=activeLine(), branchMoves=moves.slice(0,current).concat(made), branchPositions=positions.slice(0,current+1);
           const next=new Chess(positions[current]);next.move(made);branchPositions.push(next.fen());
           const branchNumber=lines.filter(line=>line.parentId===parent.id&&line.branchAt===current).length+1;
-          const branch={id:nextLineId++,name:"BRANCH "+branchNumber+" · "+made.san,parentId:parent.id,branchAt:current,moves:branchMoves,positions:branchPositions};
-          lines.push(branch);moves=branch.moves;positions=branch.positions;activeLineId=branch.id;current++;
-          selected=null;legalTargets=[];renderBranches();renderMoves();renderPosition();
+          const branch={id:nextLineId++,name:"BRANCH "+branchNumber+" · "+made.san,parentId:parent.id,branchAt:current,moves:branchMoves,positions:branchPositions,
+            reviews:parent.reviews?parent.reviews.slice(0,current):null,
+            evals:parent.evals?parent.evals.slice(0,current+1):null,
+            bestMoves:parent.bestMoves?parent.bestMoves.slice(0,current+1):null};
+          lines.push(branch);current=branch.moves.length;selected=null;legalTargets=[];useLine(branch);
           $("moveHint").textContent="New branch created with "+made.san+". The original game and other branches are untouched.";
           return;
         }}}
@@ -225,11 +271,42 @@ await micropip.install("python-chess==1.999")`);
     const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json, mates_json, ratings_json)");
     try{return JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
   }
-  function renderReviews(reviews){
+  function renderPlayerStats(reviews){
+    const panel=$("playerStats");panel.innerHTML="";panel.hidden=false;
+    const logos={book:"Assets/book.png",brilliant:"Assets/Brilliant.png",great:"Assets/Great.png",tricky:"Assets/Great.png",best:"Assets/good.png",excellent:"Assets/good.png",good:"Assets/good.png",inaccuracy:"Assets/mistake.png",mistake:"Assets/mistake.png",miss:"Assets/mistake.png",blunder:"Assets/blunder.png"};
+    const categories=["book","brilliant","great","tricky","best","excellent","good","inaccuracy","mistake","miss","blunder"];
+    [["w","WHITE","whiteRating"],["b","BLACK","blackRating"]].forEach(([color,label,ratingId])=>{
+      const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
+      const heading=document.createElement("h3");heading.textContent=label;card.appendChild(heading);
+      const meanLoss=own.length?own.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/own.length:0;
+      const accuracy=own.length?Math.max(0,Math.min(100,(1-meanLoss)*100)):null;
+      const base=Math.max(400,Math.min(3000,Number($(ratingId).value)||1200));
+      const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*8)));
+      const metrics=document.createElement("div");metrics.className="player-stat-metrics";
+      const acc=document.createElement("div");acc.innerHTML='<span>ACCURACY</span><strong>'+(accuracy===null?"—":accuracy.toFixed(1)+"%")+'</strong>';
+      const elo=document.createElement("div");elo.innerHTML='<span>GAME ELO*</span><strong>'+(gameElo===null?"—":gameElo)+'</strong>';
+      metrics.append(acc,elo);card.appendChild(metrics);
+      const counts=document.createElement("div");counts.className="player-type-counts";
+      categories.forEach(kind=>{
+        const count=own.filter(item=>item.kind===kind).length;if(!count)return;
+        const chip=document.createElement("span");chip.className="player-type-chip";
+        const img=document.createElement("img");img.src=logos[kind];img.alt="";img.draggable=false;
+        const text=document.createElement("b");text.textContent=String(count);
+        const name=document.createElement("small");name.textContent=kind.toUpperCase();
+        chip.append(img,text,name);counts.appendChild(chip);
+      });
+      if(!own.length){const empty=document.createElement("small");empty.textContent="No classified moves yet.";counts.appendChild(empty);}
+      card.appendChild(counts);panel.appendChild(card);
+    });
+    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy is estimated from average expected-points loss. *Game Elo is a TheRook estimate based on the entered starting rating and accuracy, not an official Chess.com rating.";
+    panel.appendChild(note);
+  }
+  function renderReviews(reviews,preserveCurrent=false){
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
-    moveReviews=reviews.slice();
-    // Jump to the first classified move so the user immediately sees the colour system.
-    if(reviews.length){current=1;selected=null;legalTargets=[];}
+    moveReviews=reviews.slice();activeLine().reviews=reviews.slice();
+    renderPlayerStats(reviews);
+    // Jump to the first classified move after a fresh analysis.
+    if(reviews.length&&!preserveCurrent){current=1;selected=null;legalTargets=[];}
     const counts={};reviews.forEach(item=>counts[item.kind]=(counts[item.kind]||0)+1);
     const summary=document.createElement("p");summary.className="review-summary";
     summary.textContent=reviews.length+" moves classified · "+Object.entries(counts).map(([k,v])=>k.toUpperCase()+" "+v).join(" · ");
@@ -309,7 +386,9 @@ await micropip.install("python-chess==1.999")`);
         $("engineDetail").textContent="Stockfish finished, but Python commentary could not load: "+error.message+". Check your internet connection and reload.";
         renderReviews([]);
       }
-      analysedEvals=results.slice();$("progressFill").style.width="100%";renderPosition();
+      analysedEvals=results.slice();bestMoveSuggestions=bestMoves.slice();
+      const completedLine=activeLine();completedLine.evals=results.slice();completedLine.bestMoves=bestMoves.slice();completedLine.reviews=moveReviews.slice();
+      $("progressFill").style.width="100%";renderPosition();
       worker.postMessage("quit");stopEngine(worker);
     }
   }
