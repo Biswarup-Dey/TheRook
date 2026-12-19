@@ -98,10 +98,6 @@ COMMENTS = {
         "A small wobble. The position noticed.",
         "Not a disaster, but there was a cleaner move.",
     ],
-    "tricky": [
-        "Tricky little move. Your opponent has homework now.",
-        "A decent move with an annoying question attached.",
-    ],
     "great": [
         "Great move. You found Stockfish's top choice. Suspiciously competent.",
         "Best move according to the engine. Who taught you that?",
@@ -223,14 +219,10 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
             and board.is_attacked_by(own, square)
             for square in chess.SQUARES
         )
-        is_tricky = kind in ("good", "inaccuracy") and (gives_check or attacks_valuable)
-
         if is_book:
             kind = "book"
         elif is_brilliant:
             kind = "brilliant"
-        elif kind not in ("miss", "great") and is_tricky:
-            kind = "tricky"
 
         next_move = moves[i + 1] if i + 1 < len(moves) else {}
         if kind == "brilliant" and piece_type == chess.ROOK:
@@ -245,7 +237,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         labels = {
             "book": "BOOK", "brilliant": "BRILLIANT", "great": "GREAT",
             "best": "BEST", "excellent": "EXCELLENT", "good": "GOOD",
-            "tricky": "TRICKY", "inaccuracy": "INACCURACY",
+            "inaccuracy": "INACCURACY",
             "mistake": "MISTAKE", "miss": "MISS", "blunder": "BLUNDER",
         }
         reviews.append({
