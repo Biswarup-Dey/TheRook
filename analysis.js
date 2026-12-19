@@ -309,9 +309,8 @@ await micropip.install("python-chess==1.999")`);
     renderPlayerStats(reviews);
     // Jump to the first classified move after a fresh analysis.
     if(reviews.length&&!preserveCurrent){current=1;selected=null;legalTargets=[];}
-    const counts={};reviews.forEach(item=>counts[item.kind]=(counts[item.kind]||0)+1);
     const summary=document.createElement("p");summary.className="review-summary";
-    summary.textContent=reviews.length+" moves classified · "+Object.entries(counts).map(([k,v])=>k.toUpperCase()+" "+v).join(" · ");
+    summary.textContent=reviews.length+" moves classified · White and Black breakdown below.";
     list.appendChild(summary);
     reviews.forEach(item=>{
       const card=document.createElement("article");card.className="review-item "+item.kind;
