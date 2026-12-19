@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "description": "TheRook live commentary lines keyed by Stockfish/Python move classification. The active line changes as the user navigates reviewed moves.",
+  "version": 3,
+  "description": "TheRook live commentary lines keyed by Stockfish/Python move classification. Tricky classification has been removed.",
   "classifications": {
     "book": {
       "title": "THE OPENING BOOK",
@@ -92,15 +92,6 @@
         "A sacrifice with a point. This is not a donation drive.",
         "You saw something. The rest of us need a minute.",
         "THE CALCULATION. THE VISION. THE SLIGHTLY CONCERNING CONFIDENCE."
-      ]
-    },
-    "tricky": {
-      "title": "SNEAKY BUSINESS",
-      "lines": [
-        "A little tactical headache for the opponent. Lovely.",
-        "You have placed a question on the board. No multiple-choice answers.",
-        "Sneaky. The opponent now has to actually think. Rude.",
-        "A tactical pop quiz. The opponent did not study."
       ]
     }
   },
