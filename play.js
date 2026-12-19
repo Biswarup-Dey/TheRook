@@ -123,6 +123,7 @@ function initEngine(){
      if(move){lastMove={from:move.from,to:move.to};window.__rookLastReaction=moveReaction(move);}
      thinking=false;replyTimer=null;
      const queued=premove;
+     let premoveCancelled=false;
      clearPremove();
      if(move&&queued){
       const premoveMove=game.move({from:queued.from,to:queued.to,promotion:queued.promotion||"q"});
@@ -133,9 +134,10 @@ function initEngine(){
        afterHumanMove();
        return;
       }
-      status("Premove cancelled — that move was no longer legal after the engine replied.");
+      premoveCancelled=true;
      }
      render();finishTurn();
+     if(premoveCancelled)status("Premove cancelled — that move was no longer legal after the engine replied.");
     },replyDelay());
     return;
    }
