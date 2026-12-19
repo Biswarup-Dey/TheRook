@@ -192,14 +192,18 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
             and captured_value == 0
             and captured_piece is None
         )
-        sacrifice_is_offered = board.is_attacked_by(enemy, sacrifice_square)
+        # Only count a genuine, immediately capturable, undefended piece offer.
+        # Merely moving a piece onto an attacked square is not a sacrifice.
+        enemy_can_take = any(candidate.to_square == sacrifice_square for candidate in board.legal_moves)
+        own_defends_offer = board.is_attacked_by(own, sacrifice_square)
+        sacrifice_is_offered = board.is_attacked_by(enemy, sacrifice_square) and enemy_can_take and not own_defends_offer
         is_brilliant = (
             is_non_capture_sacrifice
             and sacrifice_is_offered
             and best == move.get("uci")
-            and ep_loss <= 0.02
-            and after_ep >= 0.35
-            and before_ep < 0.95
+            and ep_loss <= 0.01
+            and after_ep >= 0.45
+            and before_ep < 0.90
         )
 
         kind = _base_classification(ep_loss)
