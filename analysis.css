@@ -116,3 +116,8 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .player-type-chip small{font: .55rem 'Luckiest Guy',Impact,sans-serif}
 .player-stat-note{grid-column:1/-1;margin:0;font-size:.68rem;font-weight:700;opacity:.7;line-height:1.35}
 @media(max-width:560px){.player-stats{grid-template-columns:1fr}.player-stat-note{grid-column:auto}}
+
+.arrow-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px auto 0;font:.62rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.02em}
+.arrow-legend span{display:inline-flex;align-items:center;gap:5px}
+.arrow-swatch{display:inline-block;width:19px;height:5px;border-radius:4px}
+.arrow-swatch.best{background:#159447}.arrow-swatch.played{background:#e33b45}
