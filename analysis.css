@@ -74,11 +74,9 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .review-item.best{background:#d8f0d7}
 .review-item.excellent{background:#e4f2d6}
 .review-item.inaccuracy{background:#ffe4bd}
-.review-item.tricky{background:#d8e8f2}
 .square.best{--review-color:#3e9d54;--review-wash:#3e9d5455}
 .square.excellent{--review-color:#75ad45;--review-wash:#75ad4555}
 .square.inaccuracy{--review-color:#e9a12b;--review-wash:#e9a12b55}
-.square.tricky{--review-color:#5e91b2;--review-wash:#5e91b255}
 
 
 .live-commentary{display:flex;align-items:center;gap:14px;margin:0 auto 14px;max-width:740px;min-height:112px;padding:12px 15px;background:#fff0b9;border:3px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden}
