@@ -303,7 +303,17 @@ await micropip.install("python-chess==1.999")`);
     const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy is estimated from average expected-points loss. *Game Elo is a TheRook estimate based on the entered starting rating and accuracy, not an official Chess.com rating.";
     panel.appendChild(note);
   }
+  function cleanReviews(reviews){
+    const base=reviews.map(item=>{
+      if(item.kind!=="tricky")return item;
+      const loss=Number(item.ep_loss||0);
+      const kind=loss<=0.005?"best":loss<=0.02?"excellent":loss<=0.05?"good":loss<=0.10?"inaccuracy":loss<=0.20?"mistake":"blunder";
+      return {...item,kind,label:kind.toUpperCase()};
+    });
+    return base;
+  }
   function renderReviews(reviews,preserveCurrent=false){
+    reviews=cleanReviews(reviews);
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
     moveReviews=reviews.slice();activeLine().reviews=reviews.slice();
     renderPlayerStats(reviews);
