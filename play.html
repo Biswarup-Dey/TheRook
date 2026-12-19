@@ -7,7 +7,7 @@
   <title>Play the Engine — TheRook</title>
   <link rel="stylesheet" href="./play.css?v=10">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
-  <script src="./play.js?v=12" defer></script>
+  <script src="./play.js?v=13" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -55,6 +55,7 @@
           <div class="file-labels" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
         </div>
         <div class="game-status" id="gameStatus" role="status">Your move. Try not to donate the queen.</div>
+        <div class="premove-hint" id="premoveHint" hidden aria-live="polite"></div>
         <section class="game-over-panel" id="gameOverPanel" hidden aria-live="polite">
           <p class="eyebrow">THE FINAL VERDICT</p>
           <h2 id="gameOverTitle">GAME OVER</h2>
