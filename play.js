@@ -9,7 +9,7 @@ const levels={
  strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan.",lines:["Your pieces are now in my gravitational field.","Escape velocity: unavailable.","I have seen stars collapse with better coordination.","That move is being stretched by spacetime."]},
  master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified.",lines:["You have reached the final exam. There is no partial credit.","I calculated every line. You chose that one.","The tutorial ends here. Good luck.","Your move has been reviewed by the entire universe."]}
 };
-let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy",replyTimer=null;
+let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy",replyTimer=null,premove=null,premoveFrom=null;
 function status(message){$("gameStatus").textContent=message;}
 function render(){
  const board=$("board");board.innerHTML="";
@@ -19,6 +19,7 @@ function render(){
   const square=file+rank,piece=game.get(square),btn=document.createElement("button");
   btn.type="button";btn.className="square "+((ri+fi)%2===0?"light":"dark");
   if(selected===square)btn.classList.add("selected");
+  if(premoveFrom===square||premove&&(premove.from===square||premove.to===square))btn.classList.add("premove-mark");
   if(lastMove&&(lastMove.from===square||lastMove.to===square))btn.classList.add("last");
   if(legal.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
   if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=pieces[piece.color+piece.type];btn.appendChild(span);}
@@ -39,8 +40,25 @@ function renderMoves(){
  }
  list.scrollTop=list.scrollHeight;
 }
+function updatePremoveHint(){
+ const hint=$("premoveHint");
+ if(!hint)return;
+ if(premove){hint.hidden=false;hint.textContent="PREMOVE QUEUED: "+premove.from.toUpperCase()+" → "+premove.to.toUpperCase()+" · It will play instantly if legal.";}
+ else if(premoveFrom){hint.hidden=false;hint.textContent="PREMOVE: "+premoveFrom.toUpperCase()+" selected · Choose its destination.";}
+ else hint.hidden=true;
+}
+function clearPremove(){premove=null;premoveFrom=null;updatePremoveHint();}
+function handlePremoveSquare(square){
+ const piece=game.get(square);
+ if(premoveFrom===square){premoveFrom=null;premove=null;updatePremoveHint();render();return;}
+ if(piece&&piece.color==="w"){premoveFrom=square;premove=null;updatePremoveHint();render();return;}
+ if(premoveFrom){premove={from:premoveFrom,to:square,promotion:"q"};premoveFrom=null;updatePremoveHint();render();return;}
+ status("Premove: select one of your white pieces first.");
+}
 function onSquare(square){
- if(thinking||gameOver||game.turn()!=="w")return;
+ if(gameOver)return;
+ if(thinking&&game.turn()==="b"){handlePremoveSquare(square);return;}
+ if(thinking||game.turn()!=="w")return;
  const piece=game.get(square);
  if(selected){
   const target=legal.find(m=>m.to===square);
@@ -76,7 +94,7 @@ function replyDelay(){
  return min+Math.random()*(max-min);
 }
 function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
-function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
+function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;clearPremove();$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
 function setDifficulty(key=currentDifficulty){
  if(!levels[key])return;currentDifficulty=key;
  const level=levels[currentDifficulty];$("difficultyNote").textContent=level.note;
@@ -103,7 +121,21 @@ function initEngine(){
      if(!thinking||gameOver)return;
      const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:"q"});
      if(move){lastMove={from:move.from,to:move.to};window.__rookLastReaction=moveReaction(move);}
-     thinking=false;replyTimer=null;render();finishTurn();
+     thinking=false;replyTimer=null;
+     const queued=premove;
+     clearPremove();
+     if(move&&queued){
+      const premoveMove=game.move({from:queued.from,to:queued.to,promotion:queued.promotion||"q"});
+      if(premoveMove){
+       lastMove={from:premoveMove.from,to:premoveMove.to};
+       window.__rookLastReaction=moveReaction(premoveMove);
+       render();
+       afterHumanMove();
+       return;
+      }
+      status("Premove cancelled — that move was no longer legal after the engine replied.");
+     }
+     render();finishTurn();
     },replyDelay());
     return;
    }
@@ -160,7 +192,7 @@ function finishGame(){
 function newGame(){
  if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
  thinking=false;
- game.reset();selected=null;legal=[];lastMove=null;gameOver=false;$("gameOverPanel").hidden=true;render();
+ game.reset();selected=null;legal=[];lastMove=null;gameOver=false;clearPremove();$("gameOverPanel").hidden=true;render();
  status("New game. You have the white pieces. Please behave.");updateMood(pickLine(levels[currentDifficulty].lines),"READY");
  $("undoBtn").disabled=false;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[currentDifficulty].skill);engine.postMessage("isready");}
@@ -179,7 +211,7 @@ $("undoBtn").addEventListener("click",()=>{
 });
 $("resignBtn").addEventListener("click",()=>{
  if(gameOver||!game.history().length)return;
- gameOver=true;if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;
+ gameOver=true;if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;clearPremove();
  status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
  showGameOver("0-1","YOU RESIGNED.");
 });
