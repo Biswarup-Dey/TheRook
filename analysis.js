@@ -101,6 +101,7 @@
     $("moveHint").textContent="Viewing "+line.name+". The original game is safely preserved.";
   }
   function renderBranches(){
+    $("analyseBtn").textContent=activeLineId===0?"ANALYSE THIS GAME":"ANALYSE THIS VARIATION";
     let nav=$("branchNav");
     if(!nav){nav=document.createElement("div");nav.id="branchNav";nav.className="branch-nav";$("moveList").parentNode.insertBefore(nav,$("moveList"));}
     nav.innerHTML="";
@@ -186,6 +187,7 @@
     updateCommentary();
   }
   function onSquare(square){
+    if(analysisRunning){$("moveHint").textContent="Let Stockfish finish this pass first. You can branch as soon as the verdict is ready.";return;}
     const position=new Chess(fenAt(current));
     if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){const move={from:selected,to:square,promotion:"q"};const made=position.move(move);if(made){
           const originalNext=moves[current];
