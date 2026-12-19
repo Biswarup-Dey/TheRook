@@ -256,7 +256,7 @@
         await py.loadPackage("micropip");
         await py.runPythonAsync(`import micropip
 await micropip.install("python-chess==1.999")`);
-        const source=await fetch("./python/review.py?v=20261219-6").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
+        const source=await fetch("./python/review.py?v=20261219-7").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
         await py.runPythonAsync(source);
         return py;
       })();
