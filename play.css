@@ -36,3 +36,6 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 .game-over-panel>p:not(.eyebrow){font-weight:900;margin:8px 0 13px}
 .game-over-actions{display:flex;gap:9px;flex-wrap:wrap}
 .game-over-actions button{flex:1;min-width:145px}
+
+.premove-hint{margin:-5px 0 12px;padding:8px 10px;background:#d7f5ff;border:2px dashed #171323;border-radius:7px;font-weight:900;font-size:.82rem}
+.square.premove-mark{background:#8de5ff!important;box-shadow:inset 0 0 0 4px #126b9a!important}
