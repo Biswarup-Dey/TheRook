@@ -106,7 +106,7 @@
     if(!nav){nav=document.createElement("div");nav.id="branchNav";nav.className="branch-nav";$("moveList").parentNode.insertBefore(nav,$("moveList"));}
     nav.innerHTML="";
     lines.forEach(line=>{
-      const btn=document.createElement("button");btn.type="button";btn.className="branch-btn"+(line.id===activeLineId?" active":"");btn.textContent=line.name;
+      const btn=document.createElement("button");btn.type="button";btn.disabled=analysisRunning;btn.className="branch-btn"+(line.id===activeLineId?" active":"");btn.textContent=line.name;
       btn.addEventListener("click",()=>{current=line.moves.length;useLine(line);});
       nav.appendChild(btn);
     });
@@ -337,12 +337,12 @@ await micropip.install("python-chess==1.999")`);
     if(!moves.length||analysisRunning)return;
     let worker;
     try{worker=startEngine();}catch(err){$("engineStatus").textContent="Could not start engine."; $("engineDetail").textContent="Worker creation failed: "+(err.message||String(err))+". Check browser site permissions or extensions. PGN loading and board navigation still work.";return;}
-    analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;
+    analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;renderBranches();
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
     const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null), bestMoves=Array(positions.length).fill(null), mateResults=Array(positions.length).fill(false);let ply=0, ready=false;
     $("progressFill").style.width="0%";analysedEvals=[];renderPosition();
-    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
+    const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
       const line=String(e.data||"").trim();
       if(line==="uciok"&&!ready){clearTimeout(uciHandshake);worker.postMessage("isready");return;}
@@ -358,8 +358,8 @@ await micropip.install("python-chess==1.999")`);
         runNext();
       }
     };
-    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Stockfish could not start."; $("verdict").textContent="ENGINE ERROR"; $("verdict").className="verdict bad"; $("engineDetail").textContent="Could not load the local engine at Assets/stockfish/stockfish-19-lite-single.js or its matching WASM file. "+(e.message||"The browser reported a worker loading error.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Check that both files are published by GitHub Pages.";};
-    const uciHandshake=setTimeout(()=>{if(analysisRunning&&!ready){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;$("engineStatus").textContent="Stockfish did not answer UCI."; $("engineDetail").textContent="The engine file loaded, but did not send uciok within 20 seconds. Check that the JavaScript and matching WASM files are both deployed."; }},20000);
+    worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Stockfish could not start."; $("verdict").textContent="ENGINE ERROR"; $("verdict").className="verdict bad"; $("engineDetail").textContent="Could not load the local engine at Assets/stockfish/stockfish-19-lite-single.js or its matching WASM file. "+(e.message||"The browser reported a worker loading error.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Check that both files are published by GitHub Pages.";};
+    const uciHandshake=setTimeout(()=>{if(analysisRunning&&!ready){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Stockfish did not answer UCI."; $("engineDetail").textContent="The engine file loaded, but did not send uciok within 20 seconds. Check that the JavaScript and matching WASM files are both deployed."; }},20000);
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
@@ -368,7 +368,6 @@ await micropip.install("python-chess==1.999")`);
       $("engineStatus").textContent="Analysing position "+(ply+1)+" of "+positions.length+"…";
     }
     async function finish(){
-      analysisRunning=false;$("analyseBtn").disabled=false;
       const swings=results.filter((v,i)=>i>0&&v!==null&&results[i-1]!==null&&Math.abs(v-results[i-1])>180).length;
       const valid=results.filter(v=>v!==null);
       const avg=valid.reduce((a,b)=>a+Math.abs(b),0)/Math.max(1,valid.length);
@@ -390,6 +389,7 @@ await micropip.install("python-chess==1.999")`);
       analysedEvals=results.slice();bestMoveSuggestions=bestMoves.slice();
       const completedLine=activeLine();completedLine.evals=results.slice();completedLine.bestMoves=bestMoves.slice();completedLine.reviews=moveReviews.slice();
       $("progressFill").style.width="100%";renderPosition();
+      analysisRunning=false;$("analyseBtn").disabled=false;renderBranches();
       worker.postMessage("quit");stopEngine(worker);
     }
   }
