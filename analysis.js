@@ -256,7 +256,7 @@
         await py.loadPackage("micropip");
         await py.runPythonAsync(`import micropip
 await micropip.install("python-chess==1.999")`);
-        const source=await fetch("./python/review.py?v=20261219-7").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
+        const source=await fetch("./python/review.py?v=20261221-1").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
         await py.runPythonAsync(source);
         return py;
       })();
@@ -281,12 +281,12 @@ await micropip.install("python-chess==1.999")`);
       const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
       const heading=document.createElement("h3");heading.textContent=label;card.appendChild(heading);
       const meanLoss=own.length?own.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/own.length:0;
-      const accuracy=own.length?Math.max(0,Math.min(100,(1-meanLoss)*100)):null;
+      const accuracy=own.length?Math.max(0,Math.min(100,100*Math.exp(-2.2*meanLoss))):null;
       const base=Math.max(400,Math.min(3000,Number($(ratingId).value)||1200));
-      const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*8)));
+      const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*5)));
       const metrics=document.createElement("div");metrics.className="player-stat-metrics";
       const acc=document.createElement("div");acc.innerHTML='<span>ACCURACY</span><strong>'+(accuracy===null?"—":accuracy.toFixed(1)+"%")+'</strong>';
-      const elo=document.createElement("div");elo.innerHTML='<span>GAME ELO*</span><strong>'+(gameElo===null?"—":gameElo)+'</strong>';
+      const elo=document.createElement("div");elo.innerHTML='<span>PERFORMANCE EST.*</span><strong>'+(gameElo===null?"—":gameElo)+'</strong>';
       metrics.append(acc,elo);card.appendChild(metrics);
       const counts=document.createElement("div");counts.className="player-type-counts";
       categories.forEach(kind=>{
@@ -300,7 +300,7 @@ await micropip.install("python-chess==1.999")`);
       if(!own.length){const empty=document.createElement("small");empty.textContent="No classified moves yet.";counts.appendChild(empty);}
       card.appendChild(counts);panel.appendChild(card);
     });
-    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy is estimated from average expected-points loss. *Game Elo is a TheRook estimate based on the entered starting rating and accuracy, not an official Chess.com rating.";
+    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy uses a smooth expected-points-loss curve and is a TheRook estimate, not Chess.com CAPS2. *Performance estimate is a conservative rating-context estimate, not an official Chess.com Game Rating.";
     panel.appendChild(note);
   }
   function cleanReviews(reviews){
@@ -350,20 +350,27 @@ await micropip.install("python-chess==1.999")`);
     analysisRunning=true;$("analyseBtn").disabled=true;$("analysisProgress").hidden=false;renderBranches();
     $("engineStatus").textContent="Stockfish is warming up. Please do not feed it your GPU.";
     $("verdict").textContent="CALCULATING...";$("verdict").className="verdict neutral";
-    const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null), bestMoves=Array(positions.length).fill(null), mateResults=Array(positions.length).fill(false);let ply=0, ready=false;
+    const depth=Number($("depthSelect").value), results=Array(positions.length).fill(null), bestMoves=Array(positions.length).fill(null), mateResults=Array(positions.length).fill(false);let ply=0, ready=false, bestSeenDepth=-1;
     $("progressFill").style.width="0%";analysedEvals=[];renderPosition();
     const timeout=setTimeout(()=>{if(analysisRunning){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Engine timed out or failed to load.";$("engineDetail").textContent="Check your internet connection and reload the page. The engine downloads on first use."; }},240000);
     worker.onmessage=e=>{
       const line=String(e.data||"").trim();
-      if(line==="uciok"&&!ready){clearTimeout(uciHandshake);worker.postMessage("isready");return;}
+      if(line==="uciok"&&!ready){clearTimeout(uciHandshake);worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 32");worker.postMessage("setoption name MultiPV value 1");worker.postMessage("setoption name UCI_AnalyseMode value true");worker.postMessage("ucinewgame");worker.postMessage("isready");return;}
       if(line==="readyok"&&!ready){ready=true;runNext();return;}
-      if(line.startsWith("info ")&&line.includes(" score ")){
-        const match=line.match(/score (cp|mate) (-?\d+)/);
-        if(match){const raw=match[1]==="mate"?(Number(match[2])>0?1000:-1000):Number(match[2]);results[ply]=((ply%2===0)?raw:-raw);if(match[1]==="mate")mateResults[ply]=true;}
+      if(line.startsWith("info ")&&line.includes(" score ")&&!/\b(lowerbound|upperbound)\b/.test(line)){
+        const depthMatch=line.match(/\bdepth (\d+)/), scoreMatch=line.match(/score (cp|mate) (-?\d+)/);
+        const infoDepth=depthMatch?Number(depthMatch[1]):-1;
+        if(scoreMatch&&infoDepth>=bestSeenDepth){
+          bestSeenDepth=infoDepth;
+          const isMate=scoreMatch[1]==="mate", value=Number(scoreMatch[2]);
+          const sideScore=isMate?(value===0?30000:(value>0?1:-1)*(30000-Math.min(299,Math.abs(value))*100)):value;
+          results[ply]=(ply%2===0)?sideScore:-sideScore;
+          mateResults[ply]=isMate;
+        }
       }
       if(line.startsWith("bestmove ")){
         const bestMatch=line.match(/^bestmove\s+(\S+)/);if(bestMatch)bestMoves[ply]=bestMatch[1];
-        ply++;$("progressFill").style.width=(ply/positions.length*100)+"%";
+        ply++;bestSeenDepth=-1;$("progressFill").style.width=(ply/positions.length*100)+"%";
         if(ply>=positions.length){clearTimeout(timeout);finish();return;}
         runNext();
       }
@@ -373,6 +380,7 @@ await micropip.install("python-chess==1.999")`);
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
+      worker.postMessage("setoption name Clear Hash");
       worker.postMessage("position fen "+fen);
       worker.postMessage("go depth "+depth);
       $("engineStatus").textContent="Analysing position "+(ply+1)+" of "+positions.length+"…";
