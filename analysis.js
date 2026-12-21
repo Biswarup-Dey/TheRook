@@ -281,12 +281,12 @@ await micropip.install("python-chess==1.999")`);
       const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
       const heading=document.createElement("h3");heading.textContent=label;card.appendChild(heading);
       const meanLoss=own.length?own.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/own.length:0;
-      const accuracy=own.length?Math.max(0,Math.min(100,(1-meanLoss)*100)):null;
+      const accuracy=own.length?Math.max(0,Math.min(100,100*Math.exp(-2.2*meanLoss))):null;
       const base=Math.max(400,Math.min(3000,Number($(ratingId).value)||1200));
-      const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*8)));
+      const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*5)));
       const metrics=document.createElement("div");metrics.className="player-stat-metrics";
       const acc=document.createElement("div");acc.innerHTML='<span>ACCURACY</span><strong>'+(accuracy===null?"—":accuracy.toFixed(1)+"%")+'</strong>';
-      const elo=document.createElement("div");elo.innerHTML='<span>GAME ELO*</span><strong>'+(gameElo===null?"—":gameElo)+'</strong>';
+      const elo=document.createElement("div");elo.innerHTML='<span>PERFORMANCE EST.*</span><strong>'+(gameElo===null?"—":gameElo)+'</strong>';
       metrics.append(acc,elo);card.appendChild(metrics);
       const counts=document.createElement("div");counts.className="player-type-counts";
       categories.forEach(kind=>{
@@ -300,7 +300,7 @@ await micropip.install("python-chess==1.999")`);
       if(!own.length){const empty=document.createElement("small");empty.textContent="No classified moves yet.";counts.appendChild(empty);}
       card.appendChild(counts);panel.appendChild(card);
     });
-    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy is estimated from average expected-points loss. *Game Elo is a TheRook estimate based on the entered starting rating and accuracy, not an official Chess.com rating.";
+    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy uses a smooth expected-points-loss curve and is a TheRook estimate, not Chess.com CAPS2. *Performance estimate is a conservative rating-context estimate, not an official Chess.com Game Rating.";
     panel.appendChild(note);
   }
   function cleanReviews(reviews){
