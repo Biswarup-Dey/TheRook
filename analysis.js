@@ -163,7 +163,7 @@
         if(moveReview&&lastMove){if(lastMove.from===square)btn.classList.add("review-from",moveReview.kind);if(lastMove.to===square)btn.classList.add("review-to",moveReview.kind);}
         if(selected===square)btn.classList.add("selected");
         if(legalTargets.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
-        if(piece){const glyph=document.createElement("span");glyph.className="piece-glyph";glyph.textContent=pieceGlyph[(piece===piece.toUpperCase()?"w":"b")+piece.toLowerCase()];btn.appendChild(glyph);}
+        if(piece){const glyph=document.createElement("span");glyph.className="piece-glyph "+(piece===piece.toUpperCase()?"white":"black");glyph.textContent=pieceGlyph[(piece===piece.toUpperCase()?"w":"b")+piece.toLowerCase()];btn.appendChild(glyph);}
         if(moveReview&&lastMove&&lastMove.to===square){const logo=reviewLogos[moveReview.kind];if(logo){const mark=document.createElement("img");mark.className="move-type-mark";mark.src=logo;mark.alt="";mark.draggable=false;mark.title=moveReview.label||moveReview.kind;btn.appendChild(mark);}else{const mark=document.createElement("span");mark.className="move-type-mark move-type-fallback";mark.textContent="⚠";mark.title=moveReview.label||moveReview.kind;btn.appendChild(mark);}}
         btn.setAttribute("aria-label",square+(piece?" "+piece:" empty"));
         btn.addEventListener("click",()=>onSquare(square));

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Play the Engine — TheRook</title>
-  <link rel="stylesheet" href="./play.css?v=26">
+  <link rel="stylesheet" href="./play.css?v=26">\n  <link rel="stylesheet" href="./settings.css?v=1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="./play.js?v=27" defer></script>
 </head>
@@ -13,7 +13,7 @@
   <header class="bar">
     <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""><span>THE ROOK</span></a>
     <span class="bar-tag">YOU VS THE CALCULATOR 🤖</span>
-    <a class="back" href="index.html">← BACK TO MENU</a>
+    <button class="settings-trigger" id="settingsOpen" type="button">⚙ SETTINGS</button>\n    <a class="back" href="index.html">← BACK TO MENU</a>
   </header>
   <main class="wrap">
     <section class="intro-copy">
@@ -104,5 +104,23 @@
     </section>
     <footer>THE ROOK • IF YOU BEAT IT, WE WILL ASSUME THE ENGINE WAS DISTRACTED.</footer>
   </main>
-</body>
+
+  <div class="settings-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <section class="settings-dialog">
+      <div class="settings-dialog-head"><h2 id="settingsTitle">SETTINGS</h2><button class="settings-close" id="settingsClose" type="button" aria-label="Close settings">×</button></div>
+      <label class="settings-theme-label" for="settingTheme">BOARD & PIECE THEME</label>
+      <select class="settings-theme-select" id="settingTheme">
+        <option value="classic">Classic Green</option><option value="emerald">Tournament Emerald</option><option value="ocean">Ocean Blue</option><option value="purple">Royal Purple</option><option value="sunset">Sunset</option><option value="midnight">Midnight</option>
+      </select>
+      <div class="settings-preview" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <fieldset class="settings-options">
+        <label class="settings-option"><input id="settingCoordinates" type="checkbox"> Show board coordinates</label>
+        <label class="settings-option"><input id="settingLegalHints" type="checkbox"> Show legal-move hints</label>
+        <label class="settings-option"><input id="settingLastMove" type="checkbox"> Highlight the last move</label>
+        <label class="settings-option"><input id="settingAnimations" type="checkbox"> Enable animations</label>
+      </fieldset>
+      <button class="settings-reset" id="settingsReset" type="button">RESET SETTINGS</button>
+      <p class="settings-help">Settings are saved on this device and shared between TheRook pages.</p>
+    </section>
+  </div>\n  <script src="./settings.js?v=1" defer></script>\n</body>
 </html>
