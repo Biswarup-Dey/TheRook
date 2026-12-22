@@ -225,23 +225,31 @@
     }
     renderPosition();
   }
-  async function fetchRecentGames(){
+  const LAST_ANALYSIS_ACCOUNT_KEY="therook:lastAnalysisAccount:v1";
+  let lastGamesRefreshAt=0,gamesFetchInFlight=false;
+  function saveLastAnalysisAccount(source,username){
+    try{localStorage.setItem(LAST_ANALYSIS_ACCOUNT_KEY,JSON.stringify({source,username,updatedAt:Date.now()}));}catch{}
+  }
+  async function fetchRecentGames({silent=false}={}){
     const source=$("gameSource").value,username=$("gameUsername").value.trim();
     const status=$("fetchGamesStatus"),list=$("fetchedGamesList"),button=$("fetchGamesBtn");
-    if(!username){status.textContent="Enter a username first.";return;}
-    if(!/^[a-zA-Z0-9_-]{2,30}$/.test(username)){status.textContent="That username format doesn't look right.";return;}
-    button.disabled=true;list.hidden=true;list.innerHTML="";
-    status.textContent="Contacting "+(source==="chesscom"?"Chess.com":"Lichess")+"…";
+    if(!username){if(!silent)status.textContent="Enter a username first.";return;}
+    if(!/^[a-zA-Z0-9_-]{2,30}$/.test(username)){if(!silent)status.textContent="That username format doesn't look right.";return;}
+    if(gamesFetchInFlight)return;
+    gamesFetchInFlight=true;
+    button.disabled=true;
+    if(!silent){list.hidden=true;list.innerHTML="";}
+    status.textContent=(silent?"Refreshing saved account…":"Contacting ")+(source==="chesscom"?"Chess.com":"Lichess")+"…";
     try{
       let games=[];
       if(source==="lichess"){
-        const url="https://lichess.org/api/games/user/"+encodeURIComponent(username)+"?max=20";
+        const url="https://lichess.org/api/games/user/"+encodeURIComponent(username)+"?max=20&sort=dateDesc";
         const response=await fetch(url,{headers:{Accept:"application/x-chess-pgn"}});
         if(response.status===404)throw new Error("Lichess username not found, or the profile has no public games.");
         if(response.status===429)throw new Error("Lichess rate limit reached. Wait a moment and try again.");
         if(!response.ok)throw new Error("Lichess returned HTTP "+response.status+".");
         const pgnText=await response.text();
-        games=pgnText.split(/(?=\[Event )/g).map(pgn=>pgn.trim()).filter(pgn=>pgn.includes("\n\n")&&pgn.includes("[White ")&&pgn.includes("[Black ")).map(pgn=>({pgn}));
+        games=pgnText.split(/(?=\\[Event )/g).map(pgn=>pgn.trim()).filter(pgn=>pgn.includes("\\n\\n")&&pgn.includes("[White ")&&pgn.includes("[Black ")).map(pgn=>({pgn}));
       }else{
         const base="https://api.chess.com/pub/player/"+encodeURIComponent(username.toLowerCase());
         const archiveResponse=await fetch(base+"/games/archives");
@@ -262,13 +270,15 @@
         games=games.slice(0,20);
       }
       if(!games.length)throw new Error("No public games with PGN were found for this username.");
-      status.textContent="Found "+games.length+" recent games. Choose one to load it into the analyser.";
-      list.hidden=false;
+      saveLastAnalysisAccount(source,username);
+      lastGamesRefreshAt=Date.now();
+      status.textContent="Found "+games.length+" recent games for "+username+". Auto-refresh is on.";
+      const fragment=document.createDocumentFragment();
       games.forEach((game,index)=>{
         const pgn=game.pgn||"";
-        const getHeader=(key)=>{const row=pgn.split("\n").find(line=>line.startsWith("["+key+" "));return row?row.slice(key.length+2,-2):"Unknown";};
+        const getHeader=(key)=>{const row=pgn.split("\\n").find(line=>line.startsWith("["+key+" "));return row?row.slice(key.length+2,-2):"Unknown";};
         const white=game.white?.username||getHeader("White"),black=game.black?.username||getHeader("Black");
-        const headerDate=getHeader("Date"),dateValue=game.end_time?new Date(game.end_time*1000):new Date(headerDate.replace(/\./g,"-")+"T12:00:00");
+        const headerDate=getHeader("Date"),dateValue=game.end_time?new Date(game.end_time*1000):new Date(headerDate.replace(/\\./g,"-")+"T12:00:00");
         const date=Number.isNaN(dateValue.getTime())?"Date unavailable":dateValue.toLocaleString(undefined,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
         const result=game.white?.result&&game.black?.result?(game.white.result==="win"?"1-0":game.black.result==="win"?"0-1":"½-½"):getHeader("Result");
         const row=document.createElement("button");row.type="button";row.className="fetched-game";
@@ -276,18 +286,47 @@
         const meta=document.createElement("span");meta.textContent=date+" · "+result+(game.time_class?" · "+game.time_class:"");
         const number=document.createElement("small");number.textContent="GAME "+(index+1)+" →";
         row.append(title,meta,number);
-        row.addEventListener("click",()=>{if(!pgn)return;$("pgnInput").value=pgn;loadText(pgn);status.textContent="Loaded "+white+" vs "+black+". Run Stockfish analysis when ready.";});
-        list.appendChild(row);
+        row.addEventListener("click",()=>{
+          if(!pgn)return;
+          saveLastAnalysisAccount(source,username);
+          $("pgnInput").value=pgn;
+          loadText(pgn);
+          status.textContent="Loaded "+white+" vs "+black+". Run Stockfish analysis when ready. This account will refresh automatically.";
+        });
+        fragment.appendChild(row);
       });
+      list.replaceChildren(fragment);
+      list.hidden=false;
     }catch(error){
-      status.textContent=error.message||"Could not fetch games. Check the username and try again.";
-    }finally{button.disabled=false;}
+      status.textContent=silent?"Auto-refresh failed: "+(error.message||"Could not reach the account.")+" The previous game list is kept.":(error.message||"Could not fetch games. Check the username and try again.");
+    }finally{
+      gamesFetchInFlight=false;
+      button.disabled=false;
+    }
   }
   async function loadText(text){try{message("Python is preparing the evidence…");await parsePGN(text);}catch(err){message(err.message,true);}}
   loadCommentary();
   $("loadBtn").addEventListener("click",()=>loadText($("pgnInput").value.trim()));
-  $("fetchGamesBtn").addEventListener("click",fetchRecentGames);
+  $("fetchGamesBtn").addEventListener("click",()=>fetchRecentGames());
   $("gameUsername").addEventListener("keydown",e=>{if(e.key==="Enter")fetchRecentGames();});
+  function restoreLastAnalysisAccount(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(LAST_ANALYSIS_ACCOUNT_KEY)||"null");
+      if(!saved||!["chesscom","lichess"].includes(saved.source)||!saved.username)return;
+      $("gameSource").value=saved.source;
+      $("gameUsername").value=saved.username;
+      $("fetchGamesStatus").textContent="Restored "+(saved.source==="chesscom"?"Chess.com":"Lichess")+" account "+saved.username+". Fetching latest public games…";
+      fetchRecentGames({silent:true});
+    }catch{}
+  }
+  restoreLastAnalysisAccount();
+  window.setInterval(()=>{
+    if(document.visibilityState==="visible"&&$("gameUsername").value.trim())fetchRecentGames({silent:true});
+  },5*60*1000);
+  window.addEventListener("focus",()=>{
+    if(document.visibilityState==="visible"&&$("gameUsername").value.trim()&&Date.now()-lastGamesRefreshAt>60*1000)fetchRecentGames({silent:true});
+  });
+
   $("sampleBtn").addEventListener("click",()=>{$("pgnInput").value=sample;loadText(sample);});
   $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
   const sharedPgn=new URLSearchParams(window.location.search).get("pgn");
