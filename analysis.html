@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261222-3">\n  <link rel="stylesheet" href="./settings.css?v=1">
+  <link rel="stylesheet" href="./analysis.css?v=20261222-3">
+  <link rel="stylesheet" href="./settings.css?v=2">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
   <script src="./analysis.js?v=20261222-3" defer></script>
 </head>
 <body>
+  <button class="settings-trigger settings-floating" id="settingsOpen" type="button">⚙ SETTINGS</button>
+  
   <header class="bar">
     <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""> <span>THE ROOK</span></a>
     <span class="bar-tag">THE COURT IS NOW IN SESSION ⚖</span>
-    <button class="settings-trigger" id="settingsOpen" type="button">⚙ SETTINGS</button>\n    <a class="back" href="index.html">← BACK TO MENU</a>
+    \n    <a class="back" href="index.html">← BACK TO MENU</a>
   </header>
 
   <main class="wrap">
@@ -119,5 +122,6 @@
       <button class="settings-reset" id="settingsReset" type="button">RESET SETTINGS</button>
       <p class="settings-help">Settings are saved on this device and shared between TheRook pages.</p>
     </section>
-  </div>\n  <script src="./settings.js?v=1" defer></script>\n</body>
+  </div>
+  <script src="./settings.js?v=2" defer></script>\n</body>
 </html>
