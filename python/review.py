@@ -117,7 +117,7 @@ def _comment(kind, ply):
     return options[(ply - 1) % len(options)]
 
 
-def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ratings_json="{}"):
+def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ratings_json="{}", start_fen=""):
     moves = json.loads(moves_json)
     evals = json.loads(evals_json)
     bestmoves = json.loads(bestmoves_json)
@@ -126,7 +126,9 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
     white_rating = int(ratings.get("white", 1200) or 1200)
     black_rating = int(ratings.get("black", 1200) or 1200)
     reviews = []
-    board = chess.Board()
+    # Respect PGN SetUp/FEN games instead of silently reviewing them from the
+    # standard starting position. The browser passes the first position's FEN.
+    board = chess.Board(start_fen) if start_fen else chess.Board()
     played_prefix = []
     previous_ep_loss = 0.0
 
