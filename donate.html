@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3edb8">
+  <title>Support TheRook</title>
+  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="donation.css?v=1">
+  <script src="donation.js?v=1" defer></script>
+</head>
+<body class="donation-page">
+  <main class="donation-wrap">
+    <a class="donation-back" href="index.html">← BACK TO THE ROOK</a>
+    <section class="donation-card">
+      <div class="donation-mark" aria-hidden="true">♜</div>
+      <p class="donation-kicker">AN INDEPENDENT CHESS PROJECT</p>
+      <h1>Support TheRook</h1>
+      <p class="donation-intro">Enjoying TheRook? If you'd like to help the developer keep improving it, you can send any amount. It's completely optional — the site will remain free to play.</p>
+
+      <section class="donation-india" aria-labelledby="indiaTitle">
+        <h2 id="indiaTitle">🇮🇳 For supporters in India</h2>
+        <label for="donationAmount">Choose any amount (INR)</label>
+        <div class="amount-row">
+          <span aria-hidden="true">₹</span>
+          <input id="donationAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="Enter any amount">
+        </div>
+        <div class="qr-panel">
+          <img id="upiQr" alt="UPI payment QR code" width="220" height="220">
+          <p id="qrHint">Scan with a UPI app. You can enter the amount in your app.</p>
+        </div>
+        <a class="upi-button" id="upiPay" href="upi://pay?pa=biswarupdey%40fam&amp;pn=TheRook%20Developer&amp;cu=INR">OPEN UPI APP</a>
+        <div class="upi-details">
+          <span>UPI ID</span>
+          <strong id="upiId">biswarupdey@fam</strong>
+          <button id="copyUpi" type="button">COPY</button>
+        </div>
+        <p class="donation-small">The amount is chosen by you. Check the recipient name and amount in your UPI app before confirming.</p>
+      </section>
+
+      <section class="donation-international" aria-labelledby="internationalTitle">
+        <h2 id="internationalTitle">🌍 Outside India?</h2>
+        <p>Unfortunately, I can't accept international donations at the moment. But thank you for even thinking about supporting this little project. Your interest and encouragement mean a lot!</p>
+      </section>
+      <p class="donation-footer">THANK YOU FOR HELPING THIS LITTLE ROOK KEEP MOVING. ♟</p>
+    </section>
+  </main>
+</body>
+</html>
