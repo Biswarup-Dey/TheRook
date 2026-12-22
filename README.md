@@ -34,6 +34,14 @@ Then open `http://localhost:8000`. Do not open HTML files directly from disk: br
 
 Enable GitHub Pages for the `main` branch (root). GitHub Pages serves the static files; Pyodide executes Python in each visitor's browser, and Stockfish calculates positions on that visitor's device.
 
+## Copyright and permissions
+
+TheRook is free to play. You are welcome to share the official website link and view the public repository. Reusing, modifying, independently hosting, or republishing original TheRook source code or assets requires prior written permission.
+
+This repository does not grant an open-source licence. Because it is public, GitHub still allows viewing and forking through its platform features; the copyright notice does not disable those features or override GitHub's Terms of Service. Third-party components remain under their own licences.
+
+Read [COPYRIGHT.md](COPYRIGHT.md) for the full notice and permission details.
+
 ## Limitations
 
 - First use downloads Pyodide, python-chess and the Stockfish engine; an internet connection is required.
