@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Play the Engine — TheRook</title>
-  <link rel="stylesheet" href="./play.css?v=11">
+  <link rel="stylesheet" href="./play.css?v=12">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
-  <script src="./play.js?v=14" defer></script>
+  <script src="./play.js?v=17" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -52,20 +52,30 @@
         <div class="board-wrap">
           <div class="rank-labels" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
           <div id="board" class="board" aria-label="Chess board"></div>
+          <section class="choice-overlay" id="sideChoiceOverlay" aria-live="polite" aria-label="Game options">
+            <div class="choice-card" id="choiceCard">
+              <button class="choice-close" id="choiceCloseBtn" type="button" aria-label="Collapse game options">×</button>
+              <div id="sideChoiceStart">
+                <p class="eyebrow">BEFORE THE CHAOS</p><h2>CHOOSE YOUR SIDE</h2>
+                <p class="choice-copy">Which colour are you playing?</p>
+                <div class="choice-buttons"><button class="primary" data-side="w" type="button">♔ WHITE</button><button class="secondary" data-side="b" type="button">♚ BLACK</button><button class="secondary" data-side="random" type="button">🎲 RANDOM</button></div>
+              </div>
+              <div id="sideChoiceResult" hidden>
+                <p class="eyebrow" id="resultEyebrow">THE FINAL VERDICT</p><h2 id="gameOverTitle">GAME OVER</h2>
+                <p id="gameOverDetail" class="choice-copy">The board has witnessed enough.</p>
+                <div class="choice-buttons result-buttons">
+                  <button id="analyseGameBtn" class="primary" type="button">ANALYSE THIS GAME →</button>
+                  <button id="gameRematchBtn" class="secondary" type="button">REMATCH</button>
+                  <button id="gameChangeOpponentBtn" class="secondary" type="button">CHANGE BOT</button>
+                </div>
+              </div>
+            </div>
+            <button class="choice-reopen" id="choiceReopenBtn" type="button" hidden>GAME OPTIONS ▸</button>
+          </section>
           <div class="file-labels" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
         </div>
         <div class="game-status" id="gameStatus" role="status">Your move. Try not to donate the queen.</div>
         <div class="premove-hint" id="premoveHint" hidden aria-live="polite"></div>
-        <section class="game-over-panel" id="gameOverPanel" hidden aria-live="polite">
-          <p class="eyebrow">THE FINAL VERDICT</p>
-          <h2 id="gameOverTitle">GAME OVER</h2>
-          <p id="gameOverDetail">The board has witnessed enough.</p>
-          <div class="game-over-actions">
-            <button id="analyseGameBtn" class="primary" type="button">ANALYSE THIS GAME →</button>
-            <button id="gameRematchBtn" class="secondary" type="button">REMATCH</button>
-            <button id="gameChangeOpponentBtn" class="secondary" type="button">CHANGE OPPONENT</button>
-          </div>
-        </section>
         <div class="board-actions">
           <button id="undoBtn" class="secondary" type="button">↶ UNDO</button>
           <button id="flipBtn" class="secondary" type="button">⇅ FLIP BOARD</button>
