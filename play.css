@@ -243,3 +243,14 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 
 /* X dismisses only the game overlay; keep it hidden despite legacy layout selectors. */
 #sideChoiceOverlay[hidden], .board-wrap #sideChoiceOverlay[hidden] { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+
+
+/* Keep the X control visible on the initial choose-side overlay. */
+#sideChoiceOverlay:not([hidden]) #sideChoiceStart ~ .choice-close,
+#sideChoiceOverlay:not([hidden]) .choice-close {
+  display: grid !important;
+  place-items: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 30 !important;
+}
