@@ -8,6 +8,8 @@
   const sample = '[Event "TheRook sample crime"]\n[Site "TheRook"]\n[White "Future Grandmaster (allegedly)"]\n[Black "Stockfish"]\n[Result "*"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# *';
   function message(text, bad=false){ $("importMessage").textContent=text; $("importMessage").style.color=bad?"#b02d57":""; }
   async function parsePGN(text){
+    // A new import invalidates any analysis still running on the previous game.
+    if(analysisRunning){analysisRunning=false;stopEngine();$("analyseBtn").disabled=false;$("analysisProgress").hidden=true;}
     // PGN loading must not depend on Pyodide, micropip, or a network package install.
     // chess.js is already loaded by analysis.html and handles import locally.
     if(typeof Chess!=="function")throw new Error("Chess.js did not load. Refresh the page and try again.");
@@ -18,7 +20,9 @@
     const headers=game.header?game.header():{};
     const verbose=game.history({verbose:true});
     if(!verbose.length)throw new Error("No moves were found in this PGN.");
-    const replay=new Chess(), parsedMoves=[], parsedPositions=[replay.fen()];
+    if(verbose.length>500)throw new Error("Games are limited to 500 half-moves so analysis stays responsive in your browser.");
+    const initialFen=headers.SetUp==="1"&&headers.FEN?headers.FEN:null;
+    const replay=new Chess(initialFen||undefined), parsedMoves=[], parsedPositions=[replay.fen()];
     for(const item of verbose){
       parsedMoves.push({
         san:item.san,uci:item.from+item.to+(item.promotion||""),
@@ -316,21 +320,22 @@
         await py.loadPackage("micropip");
         await py.runPythonAsync(`import micropip
 await micropip.install("python-chess==1.999")`);
-        const source=await fetch("./python/review.py?v=20261221-1").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
+        const source=await fetch("./python/review.py?v=20261222-audit1").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
         await py.runPythonAsync(source);
         return py;
       })();
     }
     return pythonPromise;
   }
-  async function runPythonReview(gameMoves, evaluations, bestMoves, mateScores, ratings){
+  async function runPythonReview(gameMoves, evaluations, bestMoves, mateScores, ratings, startingFen){
     const py=await getPythonReviewer();
     py.globals.set("moves_json",JSON.stringify(gameMoves));
     py.globals.set("evals_json",JSON.stringify(evaluations));
     py.globals.set("bestmoves_json",JSON.stringify(bestMoves));
     py.globals.set("mates_json",JSON.stringify(mateScores));
     py.globals.set("ratings_json",JSON.stringify(ratings));
-    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json, mates_json, ratings_json)");
+    py.globals.set("starting_fen",startingFen||"");
+    const result=await py.runPythonAsync("review_game(moves_json, evals_json, bestmoves_json, mates_json, ratings_json, starting_fen)");
     try{return JSON.parse(typeof result==="string"?result:result.toJs());}finally{if(result&&typeof result.destroy==="function")result.destroy();}
   }
   function renderPlayerStats(reviews){
@@ -457,7 +462,7 @@ await micropip.install("python-chess==1.999")`);
         const reviews=await runPythonReview(moves,results,bestMoves,mateResults,{
           white:Number($("whiteRating").value)||1200,
           black:Number($("blackRating").value)||1200
-        });
+        },positions[0]);
         renderReviews(reviews);
         $("engineDetail").textContent="Stockfish checked "+positions.length+" positions. Python classified all "+reviews.length+" moves.";
       }catch(error){
