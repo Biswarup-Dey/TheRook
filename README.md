@@ -1,5 +1,8 @@
 # TheRook ♜
 
+**Live website:** https://biswarup-dey.github.io/TheRook/  
+[Open TheRook](https://biswarup-dey.github.io/TheRook/)
+
 A chess analysis playground that is legally required to roast questionable moves.
 
 ## Free GitHub Pages architecture
