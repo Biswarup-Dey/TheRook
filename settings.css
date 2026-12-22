@@ -44,3 +44,6 @@ body[data-rook-theme] #board > .square.light{background:var(--preview-light)!imp
 body[data-rook-theme] #board > .square.dark{background:var(--preview-dark)!important}
 body[data-rook-theme] #board > .square > .piece.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px #0005!important}
 body[data-rook-theme] #board > .square > .piece.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px #0008!important}
+
+/* Keep the global settings control pinned to the viewport's upper-right corner. */
+body > #settingsOpen.settings-floating{position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:2000!important;margin:0!important;transform:none;}
