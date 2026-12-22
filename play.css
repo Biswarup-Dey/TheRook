@@ -141,3 +141,45 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 .square.dragging{opacity:.42;cursor:grabbing}
 .square.drop-target{outline:4px solid var(--green);outline-offset:-5px;z-index:4}
 .square[draggable="true"] .piece{pointer-events:none}
+
+
+/* Keep game choice/result card beside the board, never on top of it. */
+@media(min-width:821px){
+ .board-panel{position:relative}
+ .board-wrap .choice-overlay{
+  inset:12px auto auto -250px;
+  width:224px;
+  min-height:0;
+  height:auto;
+  padding:0;
+  display:block;
+  overflow:visible;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  pointer-events:none;
+ }
+ .board-wrap .choice-card{
+  width:100%;
+  max-height:min(78vh,620px);
+  padding:16px 13px;
+  overflow:auto;
+  pointer-events:auto;
+  text-align:left;
+  box-shadow:7px 7px 0 var(--pink);
+ }
+ .board-wrap .choice-card .choice-buttons{grid-template-columns:1fr}
+ .board-wrap .choice-card .choice-buttons button{width:100%}
+ .board-wrap .choice-overlay.is-collapsed{
+  inset:12px auto auto -250px;
+  width:224px;
+  padding:0;
+  background:transparent;
+  border:0;
+  pointer-events:none;
+ }
+ .board-wrap .choice-overlay.is-collapsed .choice-card{width:100%;max-height:none}
+}
+@media(max-width:820px){
+ .board-wrap .choice-overlay{inset:0 0 24px 22px}
+}
