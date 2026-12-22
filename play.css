@@ -135,3 +135,9 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
  .choice-buttons button{min-height:38px}
  .choice-card h2{font-size:1.8rem}
 }
+
+/* Drag-and-drop chess moves */
+.square[draggable="true"]{cursor:grab;touch-action:pan-y}
+.square.dragging{opacity:.42;cursor:grabbing}
+.square.drop-target{outline:4px solid var(--green);outline-offset:-5px;z-index:4}
+.square[draggable="true"] .piece{pointer-events:none}
