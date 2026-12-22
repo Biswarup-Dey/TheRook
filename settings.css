@@ -34,7 +34,9 @@ body.settings-no-coordinates .board-wrap{grid-template-columns:0 minmax(0,1fr)!i
 body.settings-no-legal-hints .square.legal:after,body.settings-no-legal-hints .square.capture:after{display:none!important}
 body.settings-no-last-move .square.last{box-shadow:none!important}
 body.settings-no-animations *,body.settings-no-animations *:before,body.settings-no-animations *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-\n@media(max-width:560px){.bar{flex-wrap:wrap}.bar .settings-trigger{margin-left:auto}}\n
+
+@media(max-width:560px){.bar{flex-wrap:wrap}.bar .settings-trigger{margin-left:auto}}
+
 .settings-trigger.settings-floating{position:fixed;top:14px;right:14px;z-index:1200;min-height:42px;padding:9px 14px;background:var(--purple,#c8a6ed);}
 
 
@@ -47,3 +49,6 @@ body[data-rook-theme] #board > .square > .piece.black{color:var(--piece-black)!i
 
 /* Keep the global settings control pinned to the viewport's upper-right corner. */
 body > #settingsOpen.settings-floating{position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:2000!important;margin:0!important;transform:none;}
+
+/* Final viewport pin: keep Settings at the upper-right on every page. */
+html body > button#settingsOpen.settings-trigger.settings-floating{position:fixed!important;inset:12px 12px auto auto!important;left:auto!important;right:12px!important;top:12px!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;}

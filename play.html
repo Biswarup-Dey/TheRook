@@ -6,17 +6,18 @@
   <meta name="theme-color" content="#f3edb8">
   <title>Play the Engine — TheRook</title>
   <link rel="stylesheet" href="./play.css?v=26">
-  <link rel="stylesheet" href="./settings.css?v=4">
+  <link rel="stylesheet" href="./settings.css?v=5">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="./play.js?v=27" defer></script>
 </head>
 <body>
-  <button class="settings-trigger settings-floating" id="settingsOpen" type="button">⚙ SETTINGS</button>
+  <button class="settings-trigger settings-floating" id="settingsOpen" type="button" style="position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;">⚙ SETTINGS</button>
   
   <header class="bar">
     <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""><span>THE ROOK</span></a>
     <span class="bar-tag">YOU VS THE CALCULATOR 🤖</span>
-    \n    <a class="back" href="index.html">← BACK TO MENU</a>
+    
+    <a class="back" href="index.html">← BACK TO MENU</a>
   </header>
   <main class="wrap">
     <section class="intro-copy">
@@ -126,5 +127,6 @@
       <p class="settings-help">Settings are saved on this device and shared between TheRook pages.</p>
     </section>
   </div>
-  <script src="./settings.js?v=2" defer></script>\n</body>
+  <script src="./settings.js?v=2" defer></script>
+</body>
 </html>
