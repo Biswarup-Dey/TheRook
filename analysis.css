@@ -189,3 +189,7 @@ button, .file-button { touch-action: manipulation; }
   .controls { gap: 6px; }
   .panel-heading { font-size: .82rem; }
 }
+
+.studio-credit{display:inline-block;margin-left:2px;font:.55rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.1em;opacity:.62;white-space:nowrap}
+footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
+@media(max-width:560px){.brand .studio-credit{font-size:.48rem}.brand{gap:6px}}
