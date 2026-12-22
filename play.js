@@ -25,8 +25,24 @@ function render(){
   if(lastMove&&(lastMove.from===square||lastMove.to===square))btn.classList.add("last");
   if(legal.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
   if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=pieces[piece.color+piece.type];btn.appendChild(span);}
+  btn.draggable=!!piece&&piece.color===playerColor&&gameStarted&&!thinking&&!gameOver;
   btn.setAttribute("aria-label",square+(piece?" "+piece.color+" "+piece.type:" empty"));
-  btn.addEventListener("click",()=>onSquare(square));board.appendChild(btn);
+  btn.addEventListener("click",()=>onSquare(square));
+  btn.addEventListener("dragstart",event=>{
+   if(!btn.draggable){event.preventDefault();return;}
+   event.dataTransfer.setData("text/plain",square);
+   event.dataTransfer.effectAllowed="move";
+   selected=square;legal=game.moves({square,verbose:true});btn.classList.add("dragging");
+  });
+  btn.addEventListener("dragend",()=>{btn.classList.remove("dragging");document.querySelectorAll(".square.drop-target").forEach(el=>el.classList.remove("drop-target"));});
+  btn.addEventListener("dragover",event=>{if(selected&&legal.some(m=>m.to===square)){event.preventDefault();event.dataTransfer.dropEffect="move";btn.classList.add("drop-target");}});
+  btn.addEventListener("dragleave",()=>btn.classList.remove("drop-target"));
+  btn.addEventListener("drop",event=>{
+   event.preventDefault();btn.classList.remove("drop-target");
+   const from=event.dataTransfer.getData("text/plain");
+   if(from)attemptHumanMove(from,square);
+  });
+  board.appendChild(btn);
  }));
  renderMoves();
 }
@@ -57,20 +73,22 @@ function handlePremoveSquare(square){
  if(premoveFrom){premove={from:premoveFrom,to:square,promotion:"q"};premoveFrom=null;updatePremoveHint();render();return;}
  status("Premove: select one of your white pieces first.");
 }
+function attemptHumanMove(from,to){
+ if(gameOver||thinking||!gameStarted||game.turn()!==playerColor)return false;
+ const target=game.moves({square:from,verbose:true}).find(m=>m.to===to);
+ if(!target)return false;
+ let promotion="q";
+ if(target.flags.includes("p")){const choice=prompt("Promote to (q, r, b, n)?","q");promotion=/^[qrbn]$/i.test(choice||"q")?(choice||"q").toLowerCase():"q";}
+ const move=game.move({from,to,promotion});
+ if(!move)return false;
+ lastMove={from:move.from,to:move.to};selected=null;legal=[];render();afterHumanMove();return true;
+}
 function onSquare(square){
  if(gameOver)return;
  if(thinking&&game.turn()!==playerColor){handlePremoveSquare(square);return;}
  if(thinking||game.turn()!==playerColor||!gameStarted)return;
  const piece=game.get(square);
- if(selected){
-  const target=legal.find(m=>m.to===square);
-  if(target){
-   let promotion="q";
-   if(target.flags.includes("p")){const choice=prompt("Promote to (q, r, b, n)?","q");promotion=/^[qrbn]$/i.test(choice||"q")?(choice||"q").toLowerCase():"q";}
-   const move=game.move({from:selected,to:square,promotion});
-   if(move){lastMove={from:move.from,to:move.to};selected=null;legal=[];render();afterHumanMove();return;}
-  }
- }
+ if(selected&&legal.some(m=>m.to===square)&&attemptHumanMove(selected,square))return;
  if(piece&&piece.color===playerColor){selected=square;legal=game.moves({square,verbose:true});}
  else{selected=null;legal=[];}
  render();
