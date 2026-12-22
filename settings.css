@@ -1,0 +1,36 @@
+/* Shared settings dialog and board/piece themes */
+.settings-trigger{border:2px solid var(--ink);border-radius:8px;padding:8px 12px;background:var(--purple);color:var(--ink);font: .82rem 'Luckiest Guy',Impact,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.settings-trigger:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.settings-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(15,13,24,.72)}
+.settings-backdrop[hidden]{display:none!important}
+.settings-dialog{width:min(100%,460px);max-height:min(88vh,680px);overflow:auto;padding:20px;background:var(--paper,#fff8d7);color:var(--ink,#171323);border:3px solid var(--ink,#171323);border-radius:14px;box-shadow:9px 9px 0 var(--pink,#ff6da8)}
+.settings-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.settings-dialog h2{margin:0;font:2rem 'Luckiest Guy',Impact,sans-serif}
+.settings-close{width:36px;height:36px;border:2px solid var(--ink);border-radius:7px;background:var(--blue);font:1.5rem 'Luckiest Guy',Impact,sans-serif;cursor:pointer}
+.settings-theme-label{display:block;margin:0 0 7px;font:.9rem 'Luckiest Guy',Impact,sans-serif}
+.settings-theme-select{width:100%;padding:11px;border:2px solid var(--ink);border-radius:8px;background:#fffdf0;color:#171323;font-weight:900}
+.settings-preview{display:grid;grid-template-columns:repeat(4,1fr);height:48px;margin:12px 0 18px;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.settings-preview span:nth-child(1),.settings-preview span:nth-child(4){background:var(--preview-light)}
+.settings-preview span:nth-child(2),.settings-preview span:nth-child(3){background:var(--preview-dark)}
+.settings-options{display:grid;gap:10px;margin:0;padding:0;border:0}
+.settings-option{display:flex;align-items:center;gap:10px;padding:10px;background:#fff0b9;border:1px solid #17132355;border-radius:7px;font-weight:800}
+.settings-option input{width:18px;height:18px;accent-color:#7653a8;flex:0 0 auto}
+.settings-reset{margin-top:16px;width:100%;padding:10px;border:2px solid var(--ink);border-radius:8px;background:var(--pink);color:var(--ink);font:.85rem 'Luckiest Guy',Impact,sans-serif;cursor:pointer}
+.settings-dialog .settings-help{font-size:.78rem;line-height:1.4;font-weight:700;opacity:.7;margin:12px 0 0}
+@media(max-width:560px){.settings-trigger{padding:7px 9px;font-size:.72rem}.settings-dialog{padding:16px}.settings-dialog h2{font-size:1.7rem}}
+
+body[data-rook-theme="classic"]{--preview-light:#f7edcf;--preview-dark:#527d68;--piece-white:#fffdf2;--piece-black:#24202c;--piece-edge:#171323}
+body[data-rook-theme="emerald"]{--preview-light:#eef0d2;--preview-dark:#769656;--piece-white:#ffffff;--piece-black:#263321;--piece-edge:#1b2a18}
+body[data-rook-theme="ocean"]{--preview-light:#dcecf5;--preview-dark:#4b7895;--piece-white:#f8fcff;--piece-black:#182c3a;--piece-edge:#102536}
+body[data-rook-theme="purple"]{--preview-light:#eee5ff;--preview-dark:#8064a8;--piece-white:#fffaff;--piece-black:#281b3b;--piece-edge:#21152f}
+body[data-rook-theme="sunset"]{--preview-light:#ffe4c7;--preview-dark:#c56d58;--piece-white:#fff8ed;--piece-black:#43241f;--piece-edge:#321b18}
+body[data-rook-theme="midnight"]{--preview-light:#aeb9c9;--preview-dark:#39465e;--piece-white:#f5f8ff;--piece-black:#101725;--piece-edge:#0b101a}
+body[data-rook-theme] .board .square.light{background:var(--preview-light)!important}
+body[data-rook-theme] .board .square.dark{background:var(--preview-dark)!important}
+body[data-rook-theme] .board .piece.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px #0005!important}
+body[data-rook-theme] .board .piece.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px #0008!important}
+body.settings-no-coordinates .rank-labels,body.settings-no-coordinates .file-labels{display:none!important}
+body.settings-no-coordinates .board-wrap{grid-template-columns:0 minmax(0,1fr)!important}
+body.settings-no-legal-hints .square.legal:after,body.settings-no-legal-hints .square.capture:after{display:none!important}
+body.settings-no-last-move .square.last{box-shadow:none!important}
+body.settings-no-animations *,body.settings-no-animations *:before,body.settings-no-animations *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
