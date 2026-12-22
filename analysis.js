@@ -14,6 +14,7 @@
     // chess.js is already loaded by analysis.html and handles import locally.
     if(typeof Chess!=="function")throw new Error("Chess.js did not load. Refresh the page and try again.");
     if(!text||!text.trim())throw new Error("Paste or upload a PGN first.");
+    if(text.length>100_000)throw new Error("PGN is too large (100 KB maximum).");
     const game=new Chess();
     const loaded=game.load_pgn(text,{sloppy:true});
     if(loaded===false)throw new Error("Could not read this PGN. Check its headers and move notation.");
