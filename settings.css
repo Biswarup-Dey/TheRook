@@ -36,3 +36,11 @@ body.settings-no-last-move .square.last{box-shadow:none!important}
 body.settings-no-animations *,body.settings-no-animations *:before,body.settings-no-animations *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 \n@media(max-width:560px){.bar{flex-wrap:wrap}.bar .settings-trigger{margin-left:auto}}\n
 .settings-trigger.settings-floating{position:fixed;top:14px;right:14px;z-index:1200;min-height:42px;padding:9px 14px;background:var(--purple,#c8a6ed);}
+
+
+/* Play page uses #board > .square and .square > .piece. Keep these
+   selectors explicit so its own square styling cannot override themes. */
+body[data-rook-theme] #board > .square.light{background:var(--preview-light)!important}
+body[data-rook-theme] #board > .square.dark{background:var(--preview-dark)!important}
+body[data-rook-theme] #board > .square > .piece.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px #0005!important}
+body[data-rook-theme] #board > .square > .piece.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px #0008!important}
