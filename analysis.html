@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261222-3">
+  <link rel="stylesheet" href="./analysis.css?v=20261223-1">
   <link rel="stylesheet" href="./settings.css?v=5">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
-  <script src="./analysis.js?v=20261222-3" defer></script>
+  <script src="./analysis.js?v=20261223-1" defer></script>
 </head>
 <body>
   <button class="settings-trigger settings-floating" id="settingsOpen" type="button" style="position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;">⚙ SETTINGS</button>
   
   <header class="bar">
-    <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""> <span>THE ROOK</span></a>
+    <a class="brand" href="index.html"><img src="Assets/Logo.png" alt=""> <span>THE ROOK</span><small class="studio-credit">BY LOKOU STUDIOS</small></a>
     <span class="bar-tag">THE COURT IS NOW IN SESSION ⚖</span>
     
     <a class="back" href="index.html">← BACK TO MENU</a>
@@ -42,7 +42,7 @@
           <input id="gameUsername" type="text" autocomplete="off" spellcheck="false" placeholder="Enter username" aria-label="Chess username">
           <button id="fetchGamesBtn" class="secondary" type="button">FETCH GAMES</button>
         </div>
-        <p id="fetchGamesStatus" class="fetch-status" role="status">Fetch up to 20 recent public games, then choose one to analyse.</p>
+        <p id="fetchGamesStatus" class="fetch-status" role="status">Your last account is remembered on this device. Latest public games refresh automatically.</p>
         <div id="fetchedGamesList" class="fetched-games-list" hidden></div>
       </section>
       <label class="field-label" for="pgnInput">OR PASTE YOUR PGN HERE</label>
@@ -103,7 +103,7 @@
         </section>
       </aside>
     </section>
-    <footer>THE ROOK • BUILT WITH QUESTIONABLE CONFIDENCE AND ACTUAL CHESS LOGIC.</footer>
+    <footer>THE ROOK • BUILT WITH QUESTIONABLE CONFIDENCE AND ACTUAL CHESS LOGIC.<small class="studio-credit">BY LOKOU STUDIOS</small></footer>
   </main>
 
   <div class="settings-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
