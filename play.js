@@ -116,7 +116,24 @@ function replyDelay(){
 function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;showStartChoice();}
 function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;gameStarted=false;clearPremove();$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
 function setChoiceMode(mode){const overlay=$("sideChoiceOverlay");overlay.classList.remove("is-collapsed","is-result","is-start");overlay.classList.add(mode);$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;}
-function collapseChoice(){const overlay=$("sideChoiceOverlay");overlay.classList.add("is-collapsed");$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;}
+function syncCollapsedChoicePosition(){
+ const overlay=$("sideChoiceOverlay"),board=$("board"),card=$("choiceCard"),reopen=$("choiceReopenBtn");
+ if(!overlay.classList.contains("is-collapsed")||overlay.hidden)return;
+ const rect=board.getBoundingClientRect();
+ const cardWidth=card.getBoundingClientRect().width||216;
+ card.style.position="fixed";card.style.left=Math.max(8,rect.left-cardWidth-12)+"px";card.style.top=Math.max(8,rect.top+12)+"px";card.style.transform="none";card.style.zIndex="100";
+ reopen.style.position="fixed";reopen.style.left=Math.max(8,rect.left-42)+"px";reopen.style.top=Math.max(8,rect.top+12)+"px";reopen.style.transform="none";reopen.style.zIndex="101";
+}
+function expandChoice(){
+ const overlay=$("sideChoiceOverlay"),card=$("choiceCard"),reopen=$("choiceReopenBtn");
+ overlay.classList.remove("is-collapsed");card.style.position="";card.style.left="";card.style.top="";card.style.transform="";card.style.zIndex="";
+ reopen.style.position="";reopen.style.left="";reopen.style.top="";reopen.style.transform="";reopen.style.zIndex="";
+ card.hidden=false;reopen.hidden=true;
+}
+function collapseChoice(){
+ const overlay=$("sideChoiceOverlay");overlay.classList.add("is-collapsed");$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=false;
+ requestAnimationFrame(syncCollapsedChoicePosition);
+}
 function showStartChoice(){gameStarted=false;gameOver=false;$("sideChoiceStart").hidden=false;$("sideChoiceResult").hidden=true;$("sideChoiceOverlay").hidden=false;$("newGameBtn").textContent="CHOOSE SIDE FIRST";$("newGameBtn").disabled=true;$("engineStatus").textContent="Choose White, Black, or Random to start the game." ;setChoiceMode("is-start");}
 function showResultChoice(){gameStarted=true;$("sideChoiceStart").hidden=true;$("sideChoiceResult").hidden=false;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-result");}
 function beginWithSide(side){playerColor=side==="random"?(Math.random()<.5?"w":"b"):side;flipped=playerColor==="b";newGame();$("sideChoiceOverlay").hidden=true;status(playerColor==="w"?"You are White. Your move. Try not to donate the queen.":"You are Black. Stockfish moves first — good luck.");render();}
@@ -250,7 +267,9 @@ $("analyseGameBtn").addEventListener("click",()=>{
 });
 $("gameRematchBtn").addEventListener("click",newGame);
 $("choiceCloseBtn").addEventListener("click",collapseChoice);
-$("choiceReopenBtn").addEventListener("click",()=>{const overlay=$("sideChoiceOverlay");overlay.classList.remove("is-collapsed");$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;});
+$("choiceReopenBtn").addEventListener("click",expandChoice);
+ window.addEventListener("resize",syncCollapsedChoicePosition);
+ window.addEventListener("scroll",syncCollapsedChoicePosition,true);
 document.querySelectorAll("[data-side]").forEach(button=>button.addEventListener("click",()=>beginWithSide(button.dataset.side)));
 $("gameChangeOpponentBtn").addEventListener("click",showOpponentSelect);
 })();
