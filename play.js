@@ -111,7 +111,7 @@ function initEngine(){
  engine.onmessage=e=>{
   const line=String(e.data||"").trim();
   if(line==="uciok"){const level=levels[currentDifficulty];engine.postMessage("setoption name Skill Level value "+level.skill);engine.postMessage("isready");}
-  else if(line==="readyok"){engineReady=true;$("engineStatus").textContent="Stockfish is ready. Pick a difficulty and start causing problems.";}
+  else if(line==="readyok"){engineReady=true;$("engineStatus").textContent="Stockfish is ready. Pick a difficulty and start causing problems.";if(thinking)askEngine();}
   else if(line.startsWith("bestmove ")){
    if(!thinking)return;
    const uci=line.split(/\s+/)[1];
@@ -144,7 +144,7 @@ function initEngine(){
    thinking=false;render();finishTurn();
   }
  };
- engine.onerror=e=>{$("engineStatus").textContent="Stockfish worker error. Reload and check the engine JS/WASM files.";thinking=false;status("The engine has rage-quit. Please reload.");};
+ engine.onerror=e=>{$("engineStatus").textContent="Stockfish worker error. Reload and check the engine JS/WASM files.";thinking=false;if(replyTimer)clearTimeout(replyTimer);replyTimer=null;status("The engine has rage-quit. Please reload.");};
  engine.postMessage("uci");
 }
 function afterHumanMove(){
@@ -153,8 +153,8 @@ function afterHumanMove(){
  if(last)updateMood(moveReaction(last),"YOUR MOVE");
  thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");
  $("undoBtn").disabled=true;
- if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";const wait=setInterval(()=>{if(engineReady){clearInterval(wait);askEngine();}},150);}
- else askEngine();
+ if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";return;}
+ askEngine();
 }
 function askEngine(){
  const level=levels[currentDifficulty];
