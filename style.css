@@ -220,3 +220,6 @@ img { max-width: 100%; }
 .support-home small { font-weight:700; line-height:1.3; }
 .support-home a b { grid-column:3; grid-row:1 / span 2; white-space:nowrap; font:1rem 'Luckiest Guy',Impact,sans-serif; }
 @media(max-width:560px) { .support-home a { grid-template-columns:auto 1fr; } .support-home a b { grid-column:2; grid-row:auto; } }
+
+.studio-credit{display:block;margin-top:4px;font: .58rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.13em;opacity:.58;text-align:center}
+.top>.studio-credit{margin:0 auto 0 -8px}
