@@ -117,7 +117,7 @@ function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDif
 function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;gameStarted=false;clearPremove();$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
 function setChoiceMode(mode){const overlay=$("sideChoiceOverlay");overlay.classList.remove("is-collapsed","is-result","is-start");overlay.classList.add(mode);$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;}
 function collapseChoice(){const overlay=$("sideChoiceOverlay");overlay.classList.toggle("is-collapsed");$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;}
-function showStartChoice(){gameStarted=false;gameOver=false;$("sideChoiceStart").hidden=false;$("sideChoiceResult").hidden=true;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-start");}
+function showStartChoice(){gameStarted=false;gameOver=false;$("sideChoiceStart").hidden=false;$("sideChoiceResult").hidden=true;$("sideChoiceOverlay").hidden=false;$("newGameBtn").textContent="CHOOSE SIDE FIRST";$("newGameBtn").disabled=true;$("engineStatus").textContent="Choose White, Black, or Random to start the game." ;setChoiceMode("is-start");}
 function showResultChoice(){gameStarted=true;$("sideChoiceStart").hidden=true;$("sideChoiceResult").hidden=false;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-result");}
 function beginWithSide(side){playerColor=side==="random"?(Math.random()<.5?"w":"b"):side;flipped=playerColor==="b";newGame();$("sideChoiceOverlay").hidden=true;status(playerColor==="w"?"You are White. Your move. Try not to donate the queen.":"You are Black. Stockfish moves first — good luck.");render();}
 function startEngineTurn(){if(gameOver||!gameStarted||game.turn()===playerColor)return;thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");$("undoBtn").disabled=true;if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";return;}askEngine();}
@@ -220,7 +220,7 @@ function finishGame(){
 }
 function newGame(){
  if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
- thinking=false;game.reset();selected=null;legal=[];lastMove=null;gameOver=false;clearPremove();gameStarted=true;$("sideChoiceOverlay").hidden=true;render();
+ thinking=false;game.reset();selected=null;legal=[];lastMove=null;gameOver=false;clearPremove();gameStarted=true;$("sideChoiceOverlay").hidden=true;$("newGameBtn").textContent="REMATCH →";$("newGameBtn").disabled=false; if(engineReady)$("engineStatus").textContent="Stockfish is ready. Make your move.";render();
  status(playerColor==="w"?"New game. You have White. Your move.":"New game. You have Black. Stockfish moves first.");updateMood(pickLine(levels[currentDifficulty].lines),"READY");
  $("undoBtn").disabled=false;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[currentDifficulty].skill);engine.postMessage("isready");}
