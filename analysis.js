@@ -281,7 +281,7 @@ await micropip.install("python-chess==1.999")`);
       const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
       const heading=document.createElement("h3");heading.textContent=label;card.appendChild(heading);
       const meanLoss=own.length?own.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/own.length:0;
-      const accuracy=own.length?Math.max(0,Math.min(100,100*Math.exp(-2.2*meanLoss))):null;
+      const accuracy=own.length?Math.max(0,Math.min(100,100*Math.exp(-4.4*meanLoss))):null;
       const base=Math.max(400,Math.min(3000,Number($(ratingId).value)||1200));
       const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*5)));
       const metrics=document.createElement("div");metrics.className="player-stat-metrics";
