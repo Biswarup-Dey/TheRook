@@ -26,3 +26,5 @@ body.donation-page { min-height:100vh; overflow-x:hidden; background:var(--yello
 .donation-international p { margin:0; font-weight:700; line-height:1.5; }
 .donation-footer { margin:25px 0 0; text-align:center; font: .9rem 'Luckiest Guy',Impact,sans-serif; line-height:1.5; }
 @media(max-width:480px) { .donation-wrap { padding:16px 13px 32px; } .donation-card { padding:20px 15px; } .donation-india,.donation-international { padding:15px 12px; } .qr-panel img { width:200px; height:200px; } }
+
+.studio-credit{display:block;margin-top:6px;font:.58rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.12em;opacity:.6;text-align:center}
