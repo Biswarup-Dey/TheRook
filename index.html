@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>TheRook — Chess, but with questionable decisions</title>
-  <link rel="stylesheet" href="style.css?v=11">\n  <link rel="stylesheet" href="settings.css?v=1">
+  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="settings.css?v=2">
   <script src="script.js?v=7" defer></script>
 </head>
 <body>
+  <button class="settings-trigger settings-floating" id="settingsOpen" type="button">⚙ SETTINGS</button>
   <section class="intro" id="intro" aria-label="TheRook intro">
     <div class="stage">
       <div class="intro-caption">WELCOME, FUTURE BLUNDER MACHINE</div>
@@ -24,7 +26,7 @@
   <main class="menu" id="menu">
     <header class="top">
       <img class="brand-logo" src="Assets/Logo.png" alt="TheRook">
-      <div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>\n      <button class="settings-trigger" id="settingsOpen" type="button">⚙ SETTINGS</button>
+      <div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
     </header>
     <section class="hero">
       <div class="eyebrow">🚨 ATTENTION: A CHESS PLAYER HAS ENTERED THE BUILDING 🚨</div>
@@ -56,5 +58,6 @@
       <button class="settings-reset" id="settingsReset" type="button">RESET SETTINGS</button>
       <p class="settings-help">Settings are saved on this device and shared between TheRook pages.</p>
     </section>
-  </div>\n  <script src="settings.js?v=1" defer></script>\n</body>
+  </div>
+  <script src="settings.js?v=2" defer></script>\n</body>
 </html>
