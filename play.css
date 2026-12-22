@@ -183,3 +183,60 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 @media(max-width:820px){
  .board-wrap .choice-overlay{inset:0 0 24px 22px}
 }
+
+
+/* Final desktop layout: reserve real horizontal space for the side/result card. */
+@media (min-width: 821px) {
+  .board-wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-left: 232px;
+  }
+  .board-wrap .choice-overlay,
+  .board-wrap .choice-overlay.is-collapsed {
+    inset: 12px auto auto 0;
+    width: 216px;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    display: block;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    pointer-events: none;
+  }
+  .board-wrap .choice-card,
+  .board-wrap .choice-overlay.is-collapsed .choice-card {
+    width: 100%;
+    max-height: min(78vh, 620px);
+    overflow: auto;
+    padding: 16px 12px;
+    pointer-events: auto;
+    text-align: left;
+  }
+  .board-wrap .choice-buttons,
+  .board-wrap .choice-overlay.is-collapsed .choice-buttons {
+    grid-template-columns: 1fr;
+  }
+  .board-wrap .choice-buttons button {
+    width: 100%;
+  }
+  .board-wrap .rank-labels {
+    left: 232px;
+  }
+}
+@media (max-width: 820px) {
+  .board-wrap {
+    width: min(100%, 680px);
+    max-width: 680px;
+    margin: auto;
+    padding-left: 0;
+  }
+  .board-wrap .rank-labels {
+    left: 0;
+  }
+  .board-wrap .choice-overlay {
+    inset: 0 0 24px 22px;
+  }
+}
