@@ -197,7 +197,8 @@ function finishGame(){
  else status("GAME OVER.");
  updateMood("Game finished. The roasting may continue.","GAME OVER");
  const result=game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):"1/2-1/2";
- showGameOver(result,game.in_checkmate()?(result==="1-0"?"YOU WIN!":"STOCKFISH WINS!"):"IT'S A DRAW!");
+ const humanWon=(result==="1-0"&&playerColor==="w")||(result==="0-1"&&playerColor==="b");
+ showGameOver(result,game.in_checkmate()?(humanWon?"YOU WIN!":"STOCKFISH WINS!"):"IT'S A DRAW!");
 }
 function newGame(){
  if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
