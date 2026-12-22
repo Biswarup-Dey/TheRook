@@ -9,7 +9,7 @@ const levels={
  strong:{skill:15,depth:14,name:"TON-618",image:"Assets/TON-618.jpg",tag:"GRAVITATIONAL PROBLEM",note:"Serious opponent. Bring an actual plan.",lines:["Your pieces are now in my gravitational field.","Escape velocity: unavailable.","I have seen stars collapse with better coordination.","That move is being stretched by spacetime."]},
  master:{skill:20,depth:16,name:"FINAL BOSS",image:"Assets/Analyse.jpg",tag:"YOU HAVE BEEN WARNED",note:"Maximum Stockfish strength. Your lawyer has been notified.",lines:["You have reached the final exam. There is no partial credit.","I calculated every line. You chose that one.","The tutorial ends here. Good luck.","Your move has been reviewed by the entire universe."]}
 };
-let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy",replyTimer=null,premove=null,premoveFrom=null;
+let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy",replyTimer=null,premove=null,premoveFrom=null,playerColor="w",gameStarted=false;
 function status(message){$("gameStatus").textContent=message;}
 function render(){
  const board=$("board");board.innerHTML="";
@@ -51,14 +51,14 @@ function clearPremove(){premove=null;premoveFrom=null;updatePremoveHint();}
 function handlePremoveSquare(square){
  const piece=game.get(square);
  if(premoveFrom===square){premoveFrom=null;premove=null;updatePremoveHint();render();return;}
- if(piece&&piece.color==="w"){premoveFrom=square;premove=null;updatePremoveHint();render();return;}
+ if(piece&&piece.color===playerColor){premoveFrom=square;premove=null;updatePremoveHint();render();return;}
  if(premoveFrom){premove={from:premoveFrom,to:square,promotion:"q"};premoveFrom=null;updatePremoveHint();render();return;}
  status("Premove: select one of your white pieces first.");
 }
 function onSquare(square){
  if(gameOver)return;
- if(thinking&&game.turn()==="b"){handlePremoveSquare(square);return;}
- if(thinking||game.turn()!=="w")return;
+ if(thinking&&game.turn()!==playerColor){handlePremoveSquare(square);return;}
+ if(thinking||game.turn()!==playerColor||!gameStarted)return;
  const piece=game.get(square);
  if(selected){
   const target=legal.find(m=>m.to===square);
@@ -69,7 +69,7 @@ function onSquare(square){
    if(move){lastMove={from:move.from,to:move.to};selected=null;legal=[];render();afterHumanMove();return;}
   }
  }
- if(piece&&piece.color==="w"){selected=square;legal=game.moves({square,verbose:true});}
+ if(piece&&piece.color===playerColor){selected=square;legal=game.moves({square,verbose:true});}
  else{selected=null;legal=[];}
  render();
 }
@@ -93,8 +93,14 @@ function replyDelay(){
  const [min,max]=ranges[currentDifficulty]||ranges.easy;
  return min+Math.random()*(max-min);
 }
-function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;newGame();}
-function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;clearPremove();$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
+function chooseOpponent(key){if(!levels[key])return;currentDifficulty=key;setDifficulty(key);$("opponentSelect").hidden=true;$("gameLayout").hidden=false;showStartChoice();}
+function showOpponentSelect(){if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;gameStarted=false;clearPremove();$("gameLayout").hidden=true;$("opponentSelect").hidden=false;updateMood("Choose your next questionable life decision.","SELECT ONE");}
+function setChoiceMode(mode){const overlay=$("sideChoiceOverlay");overlay.classList.remove("is-collapsed","is-result","is-start");overlay.classList.add(mode);$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;}
+function collapseChoice(){const overlay=$("sideChoiceOverlay");overlay.classList.add("is-collapsed");$("choiceCard").hidden=true;$("choiceReopenBtn").hidden=false;}
+function showStartChoice(){gameStarted=false;gameOver=false;$("sideChoiceStart").hidden=false;$("sideChoiceResult").hidden=true;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-start");}
+function showResultChoice(){gameStarted=true;$("sideChoiceStart").hidden=true;$("sideChoiceResult").hidden=false;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-result");}
+function beginWithSide(side){playerColor=side==="random"?(Math.random()<.5?"w":"b"):side;flipped=playerColor==="b";newGame();$("sideChoiceOverlay").hidden=true;status(playerColor==="w"?"You are White. Your move. Try not to donate the queen.":"You are Black. Stockfish moves first — good luck.");if(playerColor==="b")startEngineTurn();render();}
+function startEngineTurn(){if(gameOver||!gameStarted||game.turn()===playerColor)return;thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");$("undoBtn").disabled=true;if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";return;}askEngine();}
 function setDifficulty(key=currentDifficulty){
  if(!levels[key])return;currentDifficulty=key;
  const level=levels[currentDifficulty];$("difficultyNote").textContent=level.note;
@@ -111,7 +117,7 @@ function initEngine(){
  engine.onmessage=e=>{
   const line=String(e.data||"").trim();
   if(line==="uciok"){const level=levels[currentDifficulty];engine.postMessage("setoption name Skill Level value "+level.skill);engine.postMessage("isready");}
-  else if(line==="readyok"){engineReady=true;$("engineStatus").textContent="Stockfish is ready. Pick a difficulty and start causing problems.";}
+  else if(line==="readyok"){engineReady=true;$("engineStatus").textContent="Stockfish is ready. Pick a difficulty and start causing problems.";if(thinking&&gameStarted)askEngine();}
   else if(line.startsWith("bestmove ")){
    if(!thinking)return;
    const uci=line.split(/\s+/)[1];
@@ -151,10 +157,7 @@ function afterHumanMove(){
  if(game.game_over()){finishGame();return;}
  const history=game.history({verbose:true}),last=history[history.length-1];
  if(last)updateMood(moveReaction(last),"YOUR MOVE");
- thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");
- $("undoBtn").disabled=true;
- if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";const wait=setInterval(()=>{if(engineReady){clearInterval(wait);askEngine();}},150);}
- else askEngine();
+ startEngineTurn();
 }
 function askEngine(){
  const level=levels[currentDifficulty];
@@ -165,15 +168,16 @@ function askEngine(){
 function finishTurn(){
  $("undoBtn").disabled=false;
  if(game.game_over()){finishGame();return;}
- status(game.turn()==="w"?"Your turn. The engine has made its move.":"Engine is thinking…");
+ status(game.turn()===playerColor?"Your turn. The engine has made its move.":"Engine is thinking…");
  updateMood(window.__rookLastReaction||"Your move. The board is waiting.","YOUR TURN");window.__rookLastReaction=null;
 }
 function showGameOver(result,title){
- const panel=$("gameOverPanel");
  $("gameOverTitle").textContent=title;
- $("gameOverDetail").textContent=result==="1-0"?"White wins. The engine is filing an appeal.":result==="0-1"?"Black wins. Your pieces have requested a transfer.":"A draw. Nobody gets to brag.";
- panel.hidden=false;
- panel.dataset.result=result;
+ const humanWon=(result==="1-0"&&playerColor==="w")||(result==="0-1"&&playerColor==="b");
+ $("resultEyebrow").textContent=result==="1/2-1/2"?"THE BOARD CALLS IT EVEN":humanWon?"VICTORY LAP":"THE ENGINE GOT YOU";
+ $("gameOverDetail").textContent=result==="1/2-1/2"?"A draw. Nobody gets to brag.":humanWon?"You win. The engine is filing an appeal.":"The bot wins this round. The rematch button is right there.";
+ $("sideChoiceOverlay").dataset.result=result;
+ showResultChoice();
 }
 function gamePgn(){
  const result=$("gameOverPanel").dataset.result||(game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):game.in_draw()?"1/2-1/2":"*");
@@ -182,8 +186,8 @@ function gamePgn(){
  return '[Event "TheRook Play the Engine"]\n[White "You"]\n[Black "'+opponent+'"]\n[Result "'+result+'"]\n\n'+moves+' '+result;
 }
 function finishGame(){
- gameOver=true;thinking=false;$("undoBtn").disabled=false;
- if(game.in_checkmate())status(game.turn()==="w"?"CHECKMATE. Stockfish wins. The court is disappointed.":"YOU WIN! The engine is requesting a rematch.");
+ gameOver=true;thinking=false;gameStarted=true;$("undoBtn").disabled=false;
+ if(game.in_checkmate())status(game.turn()===playerColor?"YOU WIN! The engine is requesting a rematch.":"CHECKMATE. Stockfish wins. The court is disappointed.");
  else if(game.in_stalemate())status("STALEMATE. Nobody wins. Everybody is confused.");
  else if(game.in_draw())status("DRAW. A rare moment of peace.");
  else status("GAME OVER.");
@@ -193,34 +197,37 @@ function finishGame(){
 }
 function newGame(){
  if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;
- thinking=false;
- game.reset();selected=null;legal=[];lastMove=null;gameOver=false;clearPremove();$("gameOverPanel").hidden=true;render();
- status("New game. You have the white pieces. Please behave.");updateMood(pickLine(levels[currentDifficulty].lines),"READY");
+ thinking=false;game.reset();selected=null;legal=[];lastMove=null;gameOver=false;clearPremove();gameStarted=true;$("sideChoiceOverlay").hidden=true;render();
+ status(playerColor==="w"?"New game. You have White. Your move.":"New game. You have Black. Stockfish moves first.");updateMood(pickLine(levels[currentDifficulty].lines),"READY");
  $("undoBtn").disabled=false;
  if(engineReady){engine.postMessage("setoption name Skill Level value "+levels[currentDifficulty].skill);engine.postMessage("isready");}
  else initEngine();
+ if(playerColor==="b")startEngineTurn();
 }
 render();
 $("engineMood").textContent="Choose an opponent. They are all deeply unpleasant.";
 $("engineBadge").textContent="AWAITING VICTIM";
 document.addEventListener("click",event=>{const button=event.target.closest(".choose-opponent");if(!button)return;event.preventDefault();try{chooseOpponent(button.dataset.level);}catch(error){console.error("Opponent selection failed:",error);status("Opponent selection failed: "+error.message);$("engineStatus").textContent="Selection error: "+error.message;}});
-$("newGameBtn").addEventListener("click",newGame);
+$("newGameBtn").addEventListener("click",showStartChoice);
 $("changeOpponentBtn").addEventListener("click",showOpponentSelect);
 $("flipBtn").addEventListener("click",()=>{flipped=!flipped;render();});
 $("undoBtn").addEventListener("click",()=>{
  if(thinking)return;
- if(game.history().length){game.undo();if(game.turn()==="b"&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];gameOver=false;render();status("Took it back. We saw nothing.");updateMood("A suspicious rewind detected.","YOUR TURN");}
+ if(game.history().length){game.undo();if(game.turn()!==playerColor&&game.history().length)game.undo();lastMove=null;selected=null;legal=[];gameOver=false;gameStarted=true;$("sideChoiceOverlay").hidden=true;render();status("Took it back. We saw nothing.");updateMood("A suspicious rewind detected.","YOUR TURN");}
 });
 $("resignBtn").addEventListener("click",()=>{
  if(gameOver||!game.history().length)return;
  gameOver=true;if(thinking&&engine)engine.postMessage("stop");if(replyTimer)clearTimeout(replyTimer);replyTimer=null;thinking=false;clearPremove();
  status("You resigned. At least you know when to stop.");updateMood("Victory by paperwork.","YOU RESIGNED");
- showGameOver("0-1","YOU RESIGNED.");
+ showGameOver(playerColor==="w"?"0-1":"1-0","YOU RESIGNED.");
 });
 $("analyseGameBtn").addEventListener("click",()=>{
  const pgn=gamePgn();
  window.location.href="./analysis.html?pgn="+encodeURIComponent(pgn);
 });
 $("gameRematchBtn").addEventListener("click",newGame);
+$("choiceCloseBtn").addEventListener("click",collapseChoice);
+$("choiceReopenBtn").addEventListener("click",()=>{const overlay=$("sideChoiceOverlay");overlay.classList.remove("is-collapsed");$("choiceCard").hidden=false;$("choiceReopenBtn").hidden=true;});
+document.querySelectorAll("[data-side]").forEach(button=>button.addEventListener("click",()=>beginWithSide(button.dataset.side)));
 $("gameChangeOpponentBtn").addEventListener("click",showOpponentSelect);
 })();
