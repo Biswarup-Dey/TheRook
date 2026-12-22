@@ -169,6 +169,10 @@ button, a { font: inherit; }
   font: .7rem 'Luckiest Guy', Impact, sans-serif; transform: rotate(-7deg);
 }
 .footer { padding: 30px 0 10px; text-align: center; font: .8rem 'Luckiest Guy', Impact, sans-serif; }
+ .star-callout{margin:28px auto 0;padding:18px;text-align:center;background:var(--paper);border:3px dashed var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);max-width:680px}
+.star-callout p{margin:0 0 10px;font:1rem 'Luckiest Guy',Impact,sans-serif}
+.star-callout a{display:inline-block;padding:10px 15px;background:var(--green);border:2px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink);color:var(--ink);text-decoration:none;font:.9rem 'Luckiest Guy',Impact,sans-serif}
+.star-callout small{display:block;margin-top:9px;font-size:.8rem;font-weight:700;opacity:.75}
 @media (max-width: 560px) {
   .stage { height: 84vh; }
   .intro-caption { top: 8%; }
