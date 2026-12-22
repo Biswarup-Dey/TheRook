@@ -121,3 +121,71 @@ button,a,textarea,select{font:inherit}.bar{display:flex;align-items:center;justi
 .arrow-swatch.best{background:#159447}.arrow-swatch.played{background:#e33b45}
 
 .fetch-games{margin:0 0 18px;padding:14px;border:2px dashed var(--ink);border-radius:10px;background:#fff3bd}.fetch-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;font:1rem 'Luckiest Guy',Impact,sans-serif;margin-bottom:10px}.fetch-heading span{font-size:.65rem;background:var(--blue);border:1px solid var(--ink);padding:4px 7px}.fetch-controls{display:flex;gap:9px;flex-wrap:wrap}.fetch-controls select,.fetch-controls input{min-width:0;border:2px solid var(--ink);border-radius:7px;padding:10px;background:#fff;font-weight:700}.fetch-controls select{flex:0 0 130px}.fetch-controls input{flex:1 1 180px}.fetch-status{font-size:.9rem;font-weight:700;margin:10px 0 0}.fetched-games-list{display:grid;gap:7px;margin-top:12px;max-height:330px;overflow:auto}.fetched-game{display:grid;grid-template-columns:1fr auto;gap:3px 10px;text-align:left;padding:10px;border:2px solid var(--ink);border-radius:7px;background:#fff;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}.fetched-game strong{font-weight:800}.fetched-game span{font-size:.82rem;color:#51495a}.fetched-game small{grid-column:2;grid-row:1/3;align-self:center;font:.72rem 'Luckiest Guy',Impact,sans-serif;color:#9c2859}.fetched-game:hover{background:#e9f8ff;transform:translateY(-1px)}.fetch-controls button:disabled{opacity:.6;cursor:wait}@media(max-width:560px){.fetch-heading{align-items:flex-start;flex-direction:column}.fetch-controls select{flex-basis:100%}.fetched-game{grid-template-columns:1fr}.fetched-game small{grid-column:1;grid-row:auto}}
+
+
+/* Mobile layout pass: readable import controls, board and review panels. */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+.bar { flex-wrap: wrap; }
+.wrap, .workspace, .board-column, .side-column, .panel { min-width: 0; }
+button, .file-button { touch-action: manipulation; }
+@media (max-width: 800px) {
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .board-shell { width: 100%; max-width: 640px; }
+  .side-column { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .review-panel { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .bar { padding: 10px 14px; gap: 8px 12px; }
+  .brand { font-size: 1.05rem; }
+  .brand img { width: 38px; height: 38px; flex-basis: 38px; }
+  .back { margin-left: auto; font-size: .72rem; }
+  .wrap { width: calc(100% - 24px); }
+  .intro-copy { padding: 22px 0 16px; }
+  .intro-copy h1 { font-size: clamp(2.2rem, 10vw, 3.3rem); line-height: .98; overflow-wrap: anywhere; }
+  .intro-copy>p:last-child { font-size: .98rem; line-height: 1.35; }
+  .panel { padding: 11px; }
+  .panel-heading { align-items: flex-start; font-size: .88rem; line-height: 1.2; }
+  .tiny-stamp { font-size: .58rem; white-space: normal; text-align: center; }
+  .import-actions { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .file-button, .import-actions button, .import-bottom .primary { width: 100%; min-height: 44px; justify-content: center; }
+  .fetch-games { padding: 10px; }
+  .fetch-heading { align-items: flex-start; flex-direction: column; font-size: .88rem; }
+  .fetch-controls { display: grid; grid-template-columns: 1fr; }
+  .fetch-controls select, .fetch-controls input, .fetch-controls button { width: 100%; min-width: 0; min-height: 44px; }
+  .import-panel textarea { min-height: 150px; font-size: .82rem; }
+  .import-bottom { align-items: stretch; flex-direction: column; }
+  .import-bottom .primary { min-height: 46px; }
+  .workspace { margin-top: 16px; }
+  .game-meta strong { max-width: 38vw; overflow-wrap: anywhere; font-size: .9rem; }
+  .board-shell { grid-template-columns: 18px minmax(0,1fr); gap: 5px; }
+  .board { border-width: 2px; }
+  .square { font-size: clamp(1.3rem, 9.2vw, 2.8rem); }
+  .turn-line { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .turn-line span:last-child { max-width: 100%; width: 100%; }
+  .arrow-legend { justify-content: flex-start; font-size: .56rem; gap: 8px; }
+  .controls { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+  .controls button { min-height: 44px; padding: 8px 4px; font-size: .7rem; }
+  .controls #flipBtn { grid-column: 1 / -1; margin-left: 0; }
+  .move-hint { font-size: .8rem; line-height: 1.35; }
+  .side-column { grid-template-columns: 1fr; }
+  .move-list { max-height: 260px; }
+  .rating-row { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .rating-row label { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .rating-row input { width: 100%; min-height: 40px; }
+  .depth-row { gap: 8px; }
+  .depth-row select { min-height: 40px; max-width: 55%; }
+  .player-stats { grid-template-columns: 1fr; }
+  .review-card-head { align-items: flex-start; }
+  .review-card-logo { width: 32px; height: 32px; flex-basis: 32px; }
+  .live-commentary { align-items: center; }
+  .live-commentary img { align-self: center; }
+  .fetch-controls button { min-height: 44px; }
+  footer { padding: 22px 0 18px; font-size: .68rem; line-height: 1.4; }
+}
+@media (max-width: 380px) {
+  .rating-row { grid-template-columns: 1fr; }
+  .game-meta strong { max-width: 34vw; }
+  .controls { gap: 6px; }
+  .panel-heading { font-size: .82rem; }
+}
