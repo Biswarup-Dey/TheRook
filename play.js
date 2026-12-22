@@ -15,6 +15,8 @@ function render(){
  const board=$("board");board.innerHTML="";
  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
  const files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"];
+ $("board").parentElement.querySelector(".rank-labels").innerHTML=ranks.map(n=>"<span>"+n+"</span>").join("");
+ $("board").parentElement.querySelector(".file-labels").innerHTML=files.map(n=>"<span>"+n+"</span>").join("");
  ranks.forEach((rank,ri)=>files.forEach((file,fi)=>{
   const square=file+rank,piece=game.get(square),btn=document.createElement("button");
   btn.type="button";btn.className="square "+((ri+fi)%2===0?"light":"dark");
@@ -99,7 +101,7 @@ function setChoiceMode(mode){const overlay=$("sideChoiceOverlay");overlay.classL
 function collapseChoice(){const overlay=$("sideChoiceOverlay");overlay.classList.add("is-collapsed");$("choiceCard").hidden=true;$("choiceReopenBtn").hidden=false;}
 function showStartChoice(){gameStarted=false;gameOver=false;$("sideChoiceStart").hidden=false;$("sideChoiceResult").hidden=true;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-start");}
 function showResultChoice(){gameStarted=true;$("sideChoiceStart").hidden=true;$("sideChoiceResult").hidden=false;$("sideChoiceOverlay").hidden=false;setChoiceMode("is-result");}
-function beginWithSide(side){playerColor=side==="random"?(Math.random()<.5?"w":"b"):side;flipped=playerColor==="b";newGame();$("sideChoiceOverlay").hidden=true;status(playerColor==="w"?"You are White. Your move. Try not to donate the queen.":"You are Black. Stockfish moves first — good luck.");if(playerColor==="b")startEngineTurn();render();}
+function beginWithSide(side){playerColor=side==="random"?(Math.random()<.5?"w":"b"):side;flipped=playerColor==="b";newGame();$("sideChoiceOverlay").hidden=true;status(playerColor==="w"?"You are White. Your move. Try not to donate the queen.":"You are Black. Stockfish moves first — good luck.");render();}
 function startEngineTurn(){if(gameOver||!gameStarted||game.turn()===playerColor)return;thinking=true;status("Stockfish is thinking. It is doing maths about your mistakes…");$("undoBtn").disabled=true;if(!engineReady){$("engineStatus").textContent="Waiting for Stockfish to finish loading…";return;}askEngine();}
 function setDifficulty(key=currentDifficulty){
  if(!levels[key])return;currentDifficulty=key;
@@ -177,13 +179,15 @@ function showGameOver(result,title){
  $("resultEyebrow").textContent=result==="1/2-1/2"?"THE BOARD CALLS IT EVEN":humanWon?"VICTORY LAP":"THE ENGINE GOT YOU";
  $("gameOverDetail").textContent=result==="1/2-1/2"?"A draw. Nobody gets to brag.":humanWon?"You win. The engine is filing an appeal.":"The bot wins this round. The rematch button is right there.";
  $("sideChoiceOverlay").dataset.result=result;
+ $("sideChoiceOverlay").dataset.outcome=result==="1/2-1/2"?"draw":humanWon?"win":"loss";
  showResultChoice();
 }
 function gamePgn(){
- const result=$("gameOverPanel").dataset.result||(game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):game.in_draw()?"1/2-1/2":"*");
+ const result=$("sideChoiceOverlay").dataset.result||(game.in_checkmate()?(game.turn()==="w"?"0-1":"1-0"):game.in_draw()?"1/2-1/2":"*");
  const opponent=levels[currentDifficulty].name;
+ const white=playerColor==="w"?"You":opponent,black=playerColor==="b"?"You":opponent;
  const moves=game.pgn({max_width:80,newline:"\n"}).replace(/\s\*$/,"");
- return '[Event "TheRook Play the Engine"]\n[White "You"]\n[Black "'+opponent+'"]\n[Result "'+result+'"]\n\n'+moves+' '+result;
+ return '[Event "TheRook Play the Engine"]\n[White "'+white+'"]\n[Black "'+black+'"]\n[Result "'+result+'"]\n\n'+moves+' '+result;
 }
 function finishGame(){
  gameOver=true;thinking=false;gameStarted=true;$("undoBtn").disabled=false;
