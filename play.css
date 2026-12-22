@@ -318,3 +318,7 @@ button, .choice-reopen, .choice-close { touch-action: manipulation; }
   .opponent-line small { max-width: 175px; }
   .choice-card { padding: 12px 8px !important; }
 }
+
+.studio-credit{display:inline-block;margin-left:2px;font:.55rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.1em;opacity:.62;white-space:nowrap}
+footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
+@media(max-width:560px){.brand .studio-credit{font-size:.48rem}.brand{gap:6px}}
