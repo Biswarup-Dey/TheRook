@@ -249,7 +249,7 @@
         if(response.status===429)throw new Error("Lichess rate limit reached. Wait a moment and try again.");
         if(!response.ok)throw new Error("Lichess returned HTTP "+response.status+".");
         const pgnText=await response.text();
-        games=pgnText.split(/(?=\\[Event )/g).map(pgn=>pgn.trim()).filter(pgn=>pgn.includes("\\n\\n")&&pgn.includes("[White ")&&pgn.includes("[Black ")).map(pgn=>({pgn}));
+        games=pgnText.split(/(?=\[Event )/g).map(pgn=>pgn.trim()).filter(pgn=>pgn.includes("\n\n")&&pgn.includes("[White ")&&pgn.includes("[Black ")).map(pgn=>({pgn}));
       }else{
         const base="https://api.chess.com/pub/player/"+encodeURIComponent(username.toLowerCase());
         const archiveResponse=await fetch(base+"/games/archives");
@@ -276,9 +276,9 @@
       const fragment=document.createDocumentFragment();
       games.forEach((game,index)=>{
         const pgn=game.pgn||"";
-        const getHeader=(key)=>{const row=pgn.split("\\n").find(line=>line.startsWith("["+key+" "));return row?row.slice(key.length+2,-2):"Unknown";};
+        const getHeader=(key)=>{const row=pgn.split("\n").find(line=>line.startsWith("["+key+" "));return row?row.slice(key.length+2,-2):"Unknown";};
         const white=game.white?.username||getHeader("White"),black=game.black?.username||getHeader("Black");
-        const headerDate=getHeader("Date"),dateValue=game.end_time?new Date(game.end_time*1000):new Date(headerDate.replace(/\\./g,"-")+"T12:00:00");
+        const headerDate=getHeader("Date"),dateValue=game.end_time?new Date(game.end_time*1000):new Date(headerDate.replace(/\./g,"-")+"T12:00:00");
         const date=Number.isNaN(dateValue.getTime())?"Date unavailable":dateValue.toLocaleString(undefined,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
         const result=game.white?.result&&game.black?.result?(game.white.result==="win"?"1-0":game.black.result==="win"?"0-1":"½-½"):getHeader("Result");
         const row=document.createElement("button");row.type="button";row.className="fetched-game";
