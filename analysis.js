@@ -225,9 +225,69 @@
     }
     renderPosition();
   }
+  async function fetchRecentGames(){
+    const source=$("gameSource").value,username=$("gameUsername").value.trim();
+    const status=$("fetchGamesStatus"),list=$("fetchedGamesList"),button=$("fetchGamesBtn");
+    if(!username){status.textContent="Enter a username first.";return;}
+    if(!/^[a-zA-Z0-9_-]{2,30}$/.test(username)){status.textContent="That username format doesn't look right.";return;}
+    button.disabled=true;list.hidden=true;list.innerHTML="";
+    status.textContent="Contacting "+(source==="chesscom"?"Chess.com":"Lichess")+"…";
+    try{
+      let games=[];
+      if(source==="lichess"){
+        const url="https://lichess.org/api/games/user/"+encodeURIComponent(username)+"?max=20";
+        const response=await fetch(url,{headers:{Accept:"application/x-chess-pgn"}});
+        if(response.status===404)throw new Error("Lichess username not found, or the profile has no public games.");
+        if(response.status===429)throw new Error("Lichess rate limit reached. Wait a moment and try again.");
+        if(!response.ok)throw new Error("Lichess returned HTTP "+response.status+".");
+        const pgnText=await response.text();
+        games=pgnText.split(/(?=\[Event )/g).map(pgn=>pgn.trim()).filter(pgn=>pgn.includes("\n\n")&&pgn.includes("[White ")&&pgn.includes("[Black ")).map(pgn=>({pgn}));
+      }else{
+        const base="https://api.chess.com/pub/player/"+encodeURIComponent(username.toLowerCase());
+        const archiveResponse=await fetch(base+"/games/archives");
+        if(archiveResponse.status===404)throw new Error("Chess.com username not found.");
+        if(archiveResponse.status===429)throw new Error("Chess.com rate limit reached. Wait a moment and try again.");
+        if(!archiveResponse.ok)throw new Error("Chess.com returned HTTP "+archiveResponse.status+".");
+        const archiveData=await archiveResponse.json(),archives=(archiveData.archives||[]).slice().reverse();
+        if(!archives.length)throw new Error("No public game archives were found for this account.");
+        for(const archiveUrl of archives){
+          const response=await fetch(archiveUrl);
+          if(response.status===429)throw new Error("Chess.com rate limit reached. Please try again shortly.");
+          if(!response.ok)continue;
+          const data=await response.json();
+          const monthGames=(data.games||[]).filter(game=>game.pgn).reverse();
+          games.push(...monthGames);
+          if(games.length>=20)break;
+        }
+        games=games.slice(0,20);
+      }
+      if(!games.length)throw new Error("No public games with PGN were found for this username.");
+      status.textContent="Found "+games.length+" recent games. Choose one to load it into the analyser.";
+      list.hidden=false;
+      games.forEach((game,index)=>{
+        const pgn=game.pgn||"";
+        const getHeader=(key)=>{const row=pgn.split("\n").find(line=>line.startsWith("["+key+" "));return row?row.slice(key.length+2,-2):"Unknown";};
+        const white=game.white?.username||getHeader("White"),black=game.black?.username||getHeader("Black");
+        const headerDate=getHeader("Date"),dateValue=game.end_time?new Date(game.end_time*1000):new Date(headerDate.replace(/\./g,"-")+"T12:00:00");
+        const date=Number.isNaN(dateValue.getTime())?"Date unavailable":dateValue.toLocaleString(undefined,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+        const result=game.white?.result&&game.black?.result?(game.white.result==="win"?"1-0":game.black.result==="win"?"0-1":"½-½"):getHeader("Result");
+        const row=document.createElement("button");row.type="button";row.className="fetched-game";
+        const title=document.createElement("strong");title.textContent=white+" vs "+black;
+        const meta=document.createElement("span");meta.textContent=date+" · "+result+(game.time_class?" · "+game.time_class:"");
+        const number=document.createElement("small");number.textContent="GAME "+(index+1)+" →";
+        row.append(title,meta,number);
+        row.addEventListener("click",()=>{if(!pgn)return;$("pgnInput").value=pgn;loadText(pgn);status.textContent="Loaded "+white+" vs "+black+". Run Stockfish analysis when ready.";});
+        list.appendChild(row);
+      });
+    }catch(error){
+      status.textContent=error.message||"Could not fetch games. Check the username and try again.";
+    }finally{button.disabled=false;}
+  }
   async function loadText(text){try{message("Python is preparing the evidence…");await parsePGN(text);}catch(err){message(err.message,true);}}
   loadCommentary();
   $("loadBtn").addEventListener("click",()=>loadText($("pgnInput").value.trim()));
+  $("fetchGamesBtn").addEventListener("click",fetchRecentGames);
+  $("gameUsername").addEventListener("keydown",e=>{if(e.key==="Enter")fetchRecentGames();});
   $("sampleBtn").addEventListener("click",()=>{$("pgnInput").value=sample;loadText(sample);});
   $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
   const sharedPgn=new URLSearchParams(window.location.search).get("pgn");
