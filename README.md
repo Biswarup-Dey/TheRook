@@ -9,7 +9,7 @@ The entire app is hosted as static files on GitHub Pages. No paid backend or ser
 - **Python in the browser:** Pyodide runs `python/review.py` using WebAssembly. Python + python-chess parse PGNs, create FEN positions, and classify move-quality changes.
 - **Stockfish:** Stockfish 19 Lite single-threaded runs in a browser Web Worker using WebAssembly.
 - **HTML/CSS/JavaScript:** the interface, chessboard rendering, and browser engine-worker orchestration.
-- **Local browser storage:** intended for saved games and progress; no online account or cloud sync is required.
+- **No account or backend:** analysis runs on the visitor's device. Public game imports retrieve public PGNs from Chess.com or Lichess; no login token is requested.
 
 ## Analyse My Crimes
 
@@ -35,5 +35,6 @@ Enable GitHub Pages for the `main` branch (root). GitHub Pages serves the static
 
 - First use downloads Pyodide, python-chess and the Stockfish engine; an internet connection is required.
 - Analysis speed depends on the visitor's device.
-- Local saves are tied to the browser/device. Export/import can be added for moving games between devices.
+- Imported Chess.com and Lichess games must be publicly accessible; private games cannot be fetched by username.
 - GitHub Pages is static hosting, so online multiplayer, shared accounts and cross-device cloud sync are not included.
+- The project is free to use. If TheRook is useful to you, please consider starring the GitHub repository.
