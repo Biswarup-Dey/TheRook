@@ -1,0 +1,28 @@
+body.donation-page { min-height:100vh; overflow-x:hidden; background:var(--yellow); }
+.donation-wrap { width:min(760px,100%); margin:0 auto; padding:24px 18px 48px; }
+.donation-back { display:inline-block; margin:8px 0 20px; color:var(--ink); font:1rem 'Luckiest Guy',Impact,sans-serif; text-decoration:none; }
+.donation-card { background:var(--paper); border:4px solid var(--ink); border-radius:18px; box-shadow:9px 9px 0 var(--ink); padding:clamp(22px,5vw,42px); }
+.donation-mark { width:68px; height:68px; display:grid; place-items:center; border:3px solid var(--ink); border-radius:50%; background:var(--green); font-size:2.7rem; box-shadow:4px 4px 0 var(--ink); }
+.donation-kicker { margin:20px 0 8px; font: .85rem 'Luckiest Guy',Impact,sans-serif; letter-spacing:.08em; }
+.donation-card h1 { margin:0 0 12px; font:clamp(2.4rem,8vw,4.6rem)/.98 'Luckiest Guy',Impact,sans-serif; text-shadow:3px 3px var(--pink); }
+.donation-intro { font-size:1.08rem; font-weight:700; line-height:1.5; }
+.donation-india,.donation-international { margin-top:26px; padding:20px; border:3px solid var(--ink); border-radius:12px; }
+.donation-india { background:#fff; }
+.donation-international { background:#dff6ff; }
+.donation-card h2 { margin:0 0 15px; font:1.45rem 'Luckiest Guy',Impact,sans-serif; }
+.donation-india label { display:block; margin-bottom:8px; font-weight:800; }
+.amount-row { display:flex; align-items:center; gap:8px; max-width:360px; padding:10px 13px; border:2px solid var(--ink); border-radius:9px; background:#fff8d7; font-size:1.25rem; font-weight:900; }
+.amount-row input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--ink); font:700 1.1rem 'Comic Neue',sans-serif; }
+.qr-panel { display:flex; flex-direction:column; align-items:center; gap:8px; margin:20px auto 14px; text-align:center; }
+.qr-panel img { display:block; width:220px; height:220px; padding:8px; object-fit:contain; background:#fff; border:2px solid #ddd; border-radius:10px; }
+.qr-panel p,.donation-small { max-width:440px; margin:0; color:#514b5c; font-size:.9rem; line-height:1.4; text-align:center; }
+.upi-button { display:block; max-width:360px; margin:14px auto; padding:14px 18px; border:3px solid var(--ink); border-radius:10px; background:var(--green); color:var(--ink); box-shadow:4px 4px 0 var(--ink); text-align:center; text-decoration:none; font:1.15rem 'Luckiest Guy',Impact,sans-serif; }
+.upi-button:hover { transform:translateY(-2px); }
+.upi-details { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin:16px auto; }
+.upi-details span { color:#5a5362; font-size:.85rem; }
+.upi-details strong { font-size:1rem; }
+.upi-details button { padding:7px 11px; border:2px solid var(--ink); border-radius:7px; background:var(--blue); color:var(--ink); font-weight:900; cursor:pointer; }
+.donation-small { margin:12px auto 0; }
+.donation-international p { margin:0; font-weight:700; line-height:1.5; }
+.donation-footer { margin:25px 0 0; text-align:center; font: .9rem 'Luckiest Guy',Impact,sans-serif; line-height:1.5; }
+@media(max-width:480px) { .donation-wrap { padding:16px 13px 32px; } .donation-card { padding:20px 15px; } .donation-india,.donation-international { padding:15px 12px; } .qr-panel img { width:200px; height:200px; } }
