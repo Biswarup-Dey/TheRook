@@ -57,7 +57,7 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 .choice-overlay.is-collapsed .choice-reopen{display:none}
 
 
-/* Side selection and game result overlay */
+/* Side selection and game result overlay — cache-busted layout fix */
 .board-wrap .choice-overlay{
  position:absolute;
  inset:0 0 26px 28px;
