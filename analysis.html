@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261219-13">
+  <link rel="stylesheet" href="./analysis.css?v=20261222-1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
-  <script src="./analysis.js?v=20261222-1" defer></script>
+  <script src="./analysis.js?v=20261222-2" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -31,6 +31,16 @@
         <input id="pgnFile" type="file" accept=".pgn,.txt,text/plain">
         <button id="sampleBtn" class="secondary" type="button">LOAD A SAMPLE GAME</button>
       </div>
+      <section class="fetch-games" aria-labelledby="fetchGamesTitle">
+        <div class="fetch-heading"><strong id="fetchGamesTitle">OR FETCH FROM YOUR CHESS PROFILE</strong><span>PUBLIC GAMES ONLY</span></div>
+        <div class="fetch-controls">
+          <select id="gameSource" aria-label="Chess platform"><option value="chesscom">Chess.com</option><option value="lichess">Lichess</option></select>
+          <input id="gameUsername" type="text" autocomplete="off" spellcheck="false" placeholder="Enter username" aria-label="Chess username">
+          <button id="fetchGamesBtn" class="secondary" type="button">FETCH GAMES</button>
+        </div>
+        <p id="fetchGamesStatus" class="fetch-status" role="status">Fetch up to 20 recent public games, then choose one to analyse.</p>
+        <div id="fetchedGamesList" class="fetched-games-list" hidden></div>
+      </section>
       <label class="field-label" for="pgnInput">OR PASTE YOUR PGN HERE</label>
       <textarea id="pgnInput" spellcheck="false" placeholder='[Event "My questionable decisions"]&#10;[White "Me"]&#10;[Black "Opponent"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...'></textarea>
       <div class="import-bottom">
