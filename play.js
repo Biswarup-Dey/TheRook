@@ -212,7 +212,7 @@ render();
 $("engineMood").textContent="Choose an opponent. They are all deeply unpleasant.";
 $("engineBadge").textContent="AWAITING VICTIM";
 document.addEventListener("click",event=>{const button=event.target.closest(".choose-opponent");if(!button)return;event.preventDefault();try{chooseOpponent(button.dataset.level);}catch(error){console.error("Opponent selection failed:",error);status("Opponent selection failed: "+error.message);$("engineStatus").textContent="Selection error: "+error.message;}});
-$("newGameBtn").addEventListener("click",showStartChoice);
+$("newGameBtn").addEventListener("click",newGame);
 $("changeOpponentBtn").addEventListener("click",showOpponentSelect);
 $("flipBtn").addEventListener("click",()=>{flipped=!flipped;render();});
 $("undoBtn").addEventListener("click",()=>{
