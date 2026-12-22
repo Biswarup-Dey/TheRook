@@ -46,3 +46,12 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 @keyframes result-win{0%{opacity:0;transform:scale(.55) rotate(-8deg)}65%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes result-loss{0%{opacity:0;transform:translateY(-35px) rotate(5deg)}45%{opacity:1;transform:translateY(8px) rotate(-2deg)}70%{transform:translateY(-4px) rotate(1deg)}100%{transform:none}}
 @keyframes result-draw{0%{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+
+.choice-overlay.is-collapsed .choice-card{display:block;width:100%;padding:12px 9px 10px;border-width:2px;border-radius:10px;box-shadow:4px 4px 0 var(--pink);pointer-events:auto;animation:choice-slide .3s ease both}
+.choice-overlay.is-collapsed .choice-card h2{font-size:1.3rem;margin:5px 0}
+.choice-overlay.is-collapsed .choice-card .eyebrow{font-size:.65rem}
+.choice-overlay.is-collapsed .choice-copy{font-size:.78rem;margin:5px 0 9px}
+.choice-overlay.is-collapsed .choice-buttons{grid-template-columns:1fr;gap:5px}
+.choice-overlay.is-collapsed .choice-buttons button{min-height:34px;padding:6px;font-size:.7rem}
+.choice-overlay.is-collapsed .choice-close{width:28px;height:28px;font-size:1.5rem;right:5px;top:5px}
+.choice-overlay.is-collapsed .choice-reopen{display:none}
