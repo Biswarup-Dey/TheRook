@@ -55,3 +55,83 @@ button,a,select{font:inherit}.bar{display:flex;align-items:center;justify-conten
 .choice-overlay.is-collapsed .choice-buttons button{min-height:34px;padding:6px;font-size:.7rem}
 .choice-overlay.is-collapsed .choice-close{width:28px;height:28px;font-size:1.5rem;right:5px;top:5px}
 .choice-overlay.is-collapsed .choice-reopen{display:none}
+
+
+/* Side selection and game result overlay */
+.board-wrap .choice-overlay{
+ position:absolute;
+ inset:0 0 26px 28px;
+ z-index:20;
+ display:grid;
+ place-items:center;
+ padding:clamp(8px,3vw,24px);
+ background:rgba(23,19,35,.72);
+ border:3px solid var(--ink);
+ border-radius:8px;
+}
+.board-wrap .choice-card{
+ position:relative;
+ width:min(100%,520px);
+ max-height:100%;
+ overflow:auto;
+ padding:clamp(16px,3vw,26px);
+ background:var(--paper);
+ border:3px dashed var(--ink);
+ border-radius:12px;
+ box-shadow:7px 7px 0 var(--pink);
+ text-align:center;
+}
+.choice-card h2{
+ font:clamp(1.8rem,5vw,3rem)/1 'Luckiest Guy',Impact,sans-serif;
+ margin:10px 0;
+ text-shadow:3px 3px var(--pink);
+}
+.choice-copy{font-weight:900;margin:8px 0 16px}
+.choice-buttons{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:9px;
+}
+.choice-buttons button{min-width:0;min-height:44px;padding:9px 7px}
+.choice-close{
+ position:absolute;
+ z-index:2;
+ right:8px;
+ top:8px;
+ width:32px;
+ height:32px;
+ padding:0;
+ border:2px solid var(--ink);
+ border-radius:7px;
+ background:var(--blue);
+ color:var(--ink);
+ font:1.7rem/1 'Luckiest Guy',Impact,sans-serif;
+ cursor:pointer;
+}
+.choice-overlay.is-collapsed{
+ place-items:start end;
+ padding:8px;
+ background:transparent;
+ border:0;
+ pointer-events:none;
+}
+.choice-overlay.is-collapsed .choice-card{pointer-events:auto;width:min(230px,75%);text-align:left}
+.choice-reopen{
+ pointer-events:auto;
+ align-self:start;
+ justify-self:end;
+ padding:8px 11px;
+ border:2px solid var(--ink);
+ border-radius:7px;
+ background:var(--pink);
+ color:var(--ink);
+ font:.75rem 'Luckiest Guy',Impact,sans-serif;
+ cursor:pointer;
+}
+@media(max-width:560px){
+ .board-wrap .choice-overlay{inset:0 0 24px 22px;padding:7px}
+ .board-wrap .choice-card{padding:15px 10px}
+ .choice-buttons{grid-template-columns:1fr;gap:7px}
+ .choice-buttons button{min-height:38px}
+ .choice-card h2{font-size:1.8rem}
+}
