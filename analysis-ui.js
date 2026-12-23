@@ -50,14 +50,4 @@
     }
   });
 
-  const tabs=[...document.querySelectorAll(".analysis-tabs a")];
-  const targets=tabs.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
-  if("IntersectionObserver" in window){
-    const observer=new IntersectionObserver(entries=>{
-      const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-      if(!visible)return;
-      tabs.forEach(a=>a.classList.toggle("active",a.hash==="#"+visible.target.id));
-    },{rootMargin:"-15% 0px -65% 0px",threshold:[0,.2,.5]});
-    targets.forEach(el=>observer.observe(el));
-  }
 })();
