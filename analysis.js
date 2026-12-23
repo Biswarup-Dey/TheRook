@@ -435,6 +435,75 @@ await micropip.install("python-chess==1.999")`);
     });
     return base;
   }
+  const shareLines=[
+    "A move so clean, the board needs a replay.",
+    "Calculated? Absolutely. Lucky? Let's not discuss it.",
+    "The opponent is still looking for the receipt.",
+    "One move. Maximum disrespect.",
+    "The position changed. So did the mood.",
+    "No screenshot needed. The evidence speaks.",
+    "Chess is 99% tactics and 1% pretending it was planned.",
+    "Please allow the opponent a moment to recover."
+  ];
+  const shareColors={brilliant:"#29b7ad",great:"#3d9d8b",good:"#65a95b",best:"#65a95b",book:"#9b8a68",miss:"#e7a33d",mistake:"#e9c34b",inaccuracy:"#e9c34b",blunder:"#ed5365"};
+  function makeMoveShareImage(item){
+    const width=1200,height=1040,canvas=document.createElement("canvas");
+    canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d");
+    const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,"#fff8d7");bg.addColorStop(1,"#f2e9bd");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+    ctx.strokeStyle="#171323";ctx.lineWidth=14;ctx.strokeRect(12,12,width-24,height-24);
+    const kind=(item.kind||"good").toLowerCase(),color=shareColors[kind]||"#65a95b";
+    const player=item.color==="w"?"WHITE":"BLACK",moveNumber=Math.ceil(item.ply/2);
+    ctx.fillStyle="#211c2c";ctx.font="bold 35px Arial";ctx.fillText("THE ROOK  /  MOVE HIGHLIGHT",58,82);
+    ctx.fillStyle=color;ctx.fillRect(58,112,300,12);
+    ctx.fillStyle="#171323";ctx.font="bold 76px Arial";ctx.fillText((item.label||kind).toUpperCase(),58,218);
+    ctx.font="bold 48px Arial";ctx.fillText(player+"  ·  MOVE "+moveNumber,60,285);
+    ctx.font="bold 112px Georgia";ctx.fillStyle=color;ctx.fillText(item.san||"—",58,415);
+    const boardSize=500,bx=640,by=190,square=boardSize/8;
+    const afterFen=positions[item.ply]||positions[Math.max(0,item.ply-1)]||"";
+    const rows=(afterFen.split(" ")[0]||"").split("/");
+    const glyphs={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+    const played=moves[item.ply-1]||{};
+    for(let rank=0;rank<8;rank++){
+      let cells=[];
+      for(const ch of (rows[rank]||"")){if(/[1-8]/.test(ch))cells.push(...Array(Number(ch)).fill(""));else cells.push(ch);}
+      while(cells.length<8)cells.push("");
+      for(let file=0;file<8;file++){
+        const x=bx+file*square,y=by+rank*square,algebraic=String.fromCharCode(97+file)+(8-rank);
+        const isMove=algebraic===played.from||algebraic===played.to;
+        ctx.fillStyle=isMove?"#f5cf70":((rank+file)%2===0?"#f5e9c5":"#a9bd91");
+        ctx.fillRect(x,y,square,square);
+        const piece=cells[file];
+        if(piece){ctx.font="54px 'DejaVu Sans', 'Arial Unicode MS', serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=piece===piece.toUpperCase()?"#fffdf3":"#211c2c";ctx.shadowColor=piece===piece.toUpperCase()?"#211c2c":"#fffdf3";ctx.shadowBlur=2;ctx.fillText(glyphs[piece]||"",x+square/2,y+square/2+2);ctx.shadowBlur=0;}
+      }
+    }
+    ctx.strokeStyle="#171323";ctx.lineWidth=7;ctx.strokeRect(bx,by,boardSize,boardSize);
+    ctx.textAlign="left";ctx.textBaseline="alphabetic";
+    const quote=shareLines[Math.floor(Math.random()*shareLines.length)];
+    ctx.fillStyle="#211c2c";ctx.font="bold 34px Arial";ctx.fillText(quote,58,820,{maxWidth:1080});
+    ctx.font="bold 24px Arial";ctx.fillStyle="#655b6b";ctx.fillText("THE ROOK  ·  ANALYSE MY CRIMES",58,956);
+    ctx.font="bold 23px Arial";ctx.fillStyle="#171323";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,1000);
+    return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  }
+  async function shareReviewMove(item,button){
+    const old=button.textContent;button.disabled=true;button.textContent="MAKING CARD…";
+    try{
+      const blob=await makeMoveShareImage(item);
+      if(!blob)throw new Error("Could not create the image.");
+      const file=new File([blob],"therook-"+(item.kind||"move")+"-"+item.ply+".png",{type:"image/png"});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"TheRook move highlight",text:"My "+(item.label||item.kind)+" move on TheRook."});
+      }else{
+        const url=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1500);
+        button.textContent="IMAGE SAVED";
+      }
+    }catch(error){
+      if(error.name!=="AbortError"){$("moveHint").textContent="Share card failed: "+(error.message||"try again");}
+    }finally{button.disabled=false;if(button.textContent==="MAKING CARD…")button.textContent=old;}
+  }
   function renderReviews(reviews,preserveCurrent=false){
     reviews=cleanReviews(reviews);
     const panel=$("reviewPanel"),list=$("reviewList");list.innerHTML="";panel.hidden=false;
@@ -460,6 +529,9 @@ await micropip.install("python-chess==1.999")`);
       const detail=document.createElement("small");detail.className="review-detail";
       detail.textContent="Expected points lost: "+(Number(item.ep_loss||0)*100).toFixed(1)+"% · Rating model: "+item.rating_used+" · Eval change: "+(item.loss_cp/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==moves[item.ply-1]?.uci?" · Engine preferred "+item.bestmove:"");
       card.append(cardHead,label,quote,detail);
+      const shareButton=document.createElement("button");shareButton.type="button";shareButton.className="share-move-btn";shareButton.textContent="↗ SHARE MOVE";
+      shareButton.addEventListener("click",event=>{event.stopPropagation();shareReviewMove(item,shareButton);});
+      card.appendChild(shareButton);
       card.tabIndex=0;card.setAttribute("role","button");card.title="Show this move on the board";
       card.addEventListener("click",()=>{current=item.ply;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="Showing "+item.label+" move "+item.san+" on the board.";});
       list.appendChild(card);
