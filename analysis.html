@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
-  <link rel="stylesheet" href="./analysis.css?v=20261223-1">
+  <link rel="stylesheet" href="./analysis.css?v=rook-analysis-20261223-2">
   <link rel="stylesheet" href="./settings.css?v=5">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
   <script src="./analysis.js?v=20261223-1" defer></script>
+  <script src="./analysis-ui.js?v=1" defer></script>
 </head>
 <body>
   <button class="settings-trigger settings-floating" id="settingsOpen" type="button" style="position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;">⚙ SETTINGS</button>
@@ -54,7 +55,13 @@
     </section>
 
     <section id="workspace" class="workspace" hidden>
-      <div class="board-column panel">
+      <nav class="analysis-tabs" aria-label="Analysis sections">
+        <a href="#analysisBoard" class="active">♟ BOARD</a>
+        <a href="#movesPanel">☷ MOVES</a>
+        <a href="#enginePanel">⌁ ENGINE</a>
+        <a href="#reviewPanel">✦ REVIEW</a>
+      </nav>
+      <div class="board-column panel" id="analysisBoard">
         <div class="game-meta"><div><span class="muted">WHITE</span><strong id="whiteName">White</strong></div><div class="vs">VS</div><div><span class="muted">BLACK</span><strong id="blackName">Black</strong></div></div>
         <section class="live-commentary" aria-live="polite" aria-atomic="true">
           <img id="commentatorAvatar" src="Assets/charecter.jpg?v=2" alt="TheRook commentator" onerror="this.style.display='none'">
@@ -73,16 +80,17 @@
           <button id="firstBtn" title="First move">|◀</button><button id="prevBtn" title="Previous move">◀</button>
           <button id="nextBtn" title="Next move">▶</button><button id="lastBtn" title="Last move">▶|</button>
           <button id="flipBtn" title="Flip board">⇅ FLIP</button>
+          <button id="copyFenBtn" title="Copy current position FEN">COPY FEN</button>
         </div>
         <div class="move-hint" id="moveHint">Click a piece to explore legal moves. Play a different move from the loaded game to create a branch; the original stays intact.</div>
       </div>
 
       <aside class="side-column">
-        <section class="panel moves-panel">
+        <section class="panel moves-panel" id="movesPanel">
           <div class="panel-heading"><span>02 / THE CRIME SCENE</span><span class="live-dot">● LOADED</span></div>
           <div class="move-list" id="moveList"><p class="empty">Your moves will appear here.</p></div>
         </section>
-        <section class="panel verdict-panel">
+        <section class="panel verdict-panel" id="enginePanel">
           <div class="panel-heading"><span>03 / ENGINE VERDICT</span><span class="tiny-stamp">STOCKFISH</span></div>
           <div class="engine-status" id="engineStatus">Engine is waiting for evidence.</div>
           <div class="verdict" id="verdict">NO VERDICT YET</div>
