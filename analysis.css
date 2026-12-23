@@ -303,3 +303,9 @@ footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 .phase-accuracy-item small{display:block;font:.55rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.02em;line-height:1.1}
 .phase-accuracy-item:hover{background:#fff0b9;transform:translateY(-1px)}
 @media(max-width:420px){.phase-accuracy{gap:4px}.phase-accuracy-item{gap:4px;padding:6px 3px}.phase-accuracy-item img{width:21px;height:21px}.phase-accuracy-item small{font-size:.48rem}}
+
+
+/* Clean, UI-free share cards: only visible inside the exported PNG. */
+.share-move-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:8px 13px;border:2px solid var(--ink);border-radius:7px;background:var(--pink);color:var(--ink);font: .78rem 'Luckiest Guy',Impact,sans-serif;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.share-move-btn:hover{transform:translateY(-1px);background:#ff8bc1}
+.share-move-btn:disabled{opacity:.65;cursor:wait;transform:none}
