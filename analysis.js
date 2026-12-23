@@ -447,7 +447,7 @@ await micropip.install("python-chess==1.999")`);
   ];
   const shareColors={brilliant:"#29b7ad",great:"#3d9d8b",good:"#65a95b",best:"#65a95b",book:"#9b8a68",miss:"#e7a33d",mistake:"#e9c34b",inaccuracy:"#e9c34b",blunder:"#ed5365"};
   function makeMoveShareImage(item){
-    const width=1200,height=1040,canvas=document.createElement("canvas");
+    const width=1200,height=1240,canvas=document.createElement("canvas");
     canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext("2d");
     const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,"#fff8d7");bg.addColorStop(1,"#f2e9bd");
@@ -479,20 +479,46 @@ await micropip.install("python-chess==1.999")`);
       }
     }
     ctx.strokeStyle="#171323";ctx.lineWidth=7;ctx.strokeRect(bx,by,boardSize,boardSize);
-    ctx.textAlign="left";ctx.textBaseline="alphabetic";
-    const quote=shareLines[Math.floor(Math.random()*shareLines.length)];
-    ctx.fillStyle="#211c2c";ctx.font="bold 34px Arial";ctx.fillText(quote,58,820,{maxWidth:1080});
-    ctx.font="bold 23px Arial";ctx.fillStyle="#655b6b";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,982,{maxWidth:820});
-    // Simple text signature only — no image logos.
-    ctx.textAlign="right";
-    ctx.fillStyle="#211c2c";
-    ctx.font="900 22px Arial";
-    ctx.fillText("The Rook",1142,956);
-    ctx.fillStyle="#655b6b";
-    ctx.font="bold 15px Arial";
-    ctx.fillText("by LOKOU Studios",1142,982);
-    ctx.textAlign="left";
-    return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    const logoFiles={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+    const loadIcon=()=>new Promise(resolve=>{
+      const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=logoFiles[kind]||logoFiles.good;
+    });
+    const wrapText=(text,x,y,maxWidth,lineHeight,font,colorValue,maxLines=3)=>{
+      ctx.font=font;ctx.fillStyle=colorValue;const words=String(text||"").split(/\s+/);let line="",lineY=y,lines=0;
+      for(const word of words){
+        const test=line?line+" "+word:word;
+        if(ctx.measureText(test).width>maxWidth&&line){
+          ctx.fillText(line,x,lineY);line=word;lineY+=lineHeight;lines++;
+          if(lines>=maxLines-1)break;
+        }else line=test;
+      }
+      if(line&&lines<maxLines)ctx.fillText(line,x,lineY);
+      return lineY+lineHeight;
+    };
+    return loadIcon().then(moveLogo=>{
+      // The move-type badge is pinned to the destination square, above the piece that moved.
+      if(moveLogo&&played.to){
+        const file=played.to.charCodeAt(0)-97,rank=8-Number(played.to[1]);
+        if(file>=0&&file<8&&rank>=0&&rank<8){
+          const cx=bx+file*square+square-5,cy=by+rank*square+5;
+          ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#171323";ctx.stroke();
+          ctx.drawImage(moveLogo,cx-18,cy-18,36,36);
+        }
+      }
+      ctx.textAlign="left";ctx.textBaseline="alphabetic";
+      const quote=shareLines[Math.floor(Math.random()*shareLines.length)];
+      ctx.fillStyle="#211c2c";ctx.font="bold 30px Arial";ctx.fillText("THE COMMENTARY",58,770);
+      ctx.fillStyle=color;ctx.fillRect(58,785,250,7);
+      let nextY=wrapText(item.comment||"A move worth remembering.",58,830,1080,39,"bold 29px Arial","#211c2c",2);
+      const detail="Expected points lost: "+(Number(item.ep_loss||0)*100).toFixed(1)+"%  ·  Rating model: "+(item.rating_used??"—")+"  ·  Eval change: "+(Number(item.loss_cp||0)/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==played.uci?"  ·  Engine preferred "+item.bestmove:"");
+      nextY=wrapText(detail,58,nextY+8,1080,30,"20px Arial","#655b6b",2);
+      ctx.font="bold 27px Arial";ctx.fillStyle="#211c2c";ctx.fillText(quote,58,1055,{maxWidth:1080});
+      ctx.font="bold 21px Arial";ctx.fillStyle="#655b6b";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,1130,{maxWidth:820});
+      ctx.textAlign="right";ctx.fillStyle="#211c2c";ctx.font="900 22px Arial";ctx.fillText("The Rook",1142,1165);
+      ctx.fillStyle="#655b6b";ctx.font="bold 15px Arial";ctx.fillText("by LOKOU Studios",1142,1192);
+      ctx.textAlign="left";
+      return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    });
   }
   async function shareReviewMove(item,button){
     const old=button.textContent;button.disabled=true;button.textContent="MAKING CARD…";
