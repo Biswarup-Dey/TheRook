@@ -481,10 +481,12 @@ await micropip.install("python-chess==1.999")`);
     ctx.strokeStyle="#171323";ctx.lineWidth=7;ctx.strokeRect(bx,by,boardSize,boardSize);
     const logoFiles={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
     const loadIcon=()=>new Promise(resolve=>{
-      const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=logoFiles[kind]||logoFiles.good;
+      const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
+      img.src=new URL(logoFiles[kind]||logoFiles.good,document.baseURI).href;
     });
     const wrapText=(text,x,y,maxWidth,lineHeight,font,colorValue,maxLines=3)=>{
-      ctx.font=font;ctx.fillStyle=colorValue;const words=String(text||"").split(/\s+/);let line="",lineY=y,lines=0;
+      ctx.font=font;ctx.fillStyle=colorValue;
+      const words=String(text||"").trim().split(/\s+/);let line="",lineY=y,lines=0;
       for(const word of words){
         const test=line?line+" "+word:word;
         if(ctx.measureText(test).width>maxWidth&&line){
@@ -497,22 +499,25 @@ await micropip.install("python-chess==1.999")`);
     };
     return loadIcon().then(moveLogo=>{
       // The move-type badge is pinned to the destination square, above the piece that moved.
-      if(moveLogo&&played.to){
+      if(played.to){
         const file=played.to.charCodeAt(0)-97,rank=8-Number(played.to[1]);
         if(file>=0&&file<8&&rank>=0&&rank<8){
-          const cx=bx+file*square+square-5,cy=by+rank*square+5;
-          ctx.beginPath();ctx.arc(cx,cy,23,0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#171323";ctx.stroke();
-          ctx.drawImage(moveLogo,cx-18,cy-18,36,36);
+          const cx=bx+file*square+square-3,cy=by+rank*square+3;
+          ctx.beginPath();ctx.arc(cx,cy,25,0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#171323";ctx.stroke();
+          if(moveLogo)ctx.drawImage(moveLogo,cx-20,cy-20,40,40);
+          else{ctx.fillStyle=color;ctx.font="bold 22px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((item.label||kind).slice(0,1).toUpperCase(),cx,cy);}
         }
       }
       ctx.textAlign="left";ctx.textBaseline="alphabetic";
       const quote=shareLines[Math.floor(Math.random()*shareLines.length)];
-      ctx.fillStyle="#211c2c";ctx.font="bold 30px Arial";ctx.fillText("THE COMMENTARY",58,770);
-      ctx.fillStyle=color;ctx.fillRect(58,785,250,7);
-      let nextY=wrapText(item.comment||"A move worth remembering.",58,830,1080,39,"bold 29px Arial","#211c2c",2);
+      ctx.fillStyle="#fffdf3";ctx.strokeStyle="#171323";ctx.lineWidth=4;
+      ctx.beginPath();ctx.roundRect(48,740,1104,285,18);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#211c2c";ctx.font="bold 30px Arial";ctx.fillText("THE COMMENTARY",76,790);
+      ctx.fillStyle=color;ctx.fillRect(76,805,250,7);
+      let nextY=wrapText(item.comment||"A move worth remembering.",76,855,1048,42,"bold 30px Arial","#211c2c",3);
       const detail="Expected points lost: "+(Number(item.ep_loss||0)*100).toFixed(1)+"%  ·  Rating model: "+(item.rating_used??"—")+"  ·  Eval change: "+(Number(item.loss_cp||0)/100).toFixed(2)+" pawns"+(item.bestmove&&item.bestmove!==played.uci?"  ·  Engine preferred "+item.bestmove:"");
-      nextY=wrapText(detail,58,nextY+8,1080,30,"20px Arial","#655b6b",2);
-      ctx.font="bold 27px Arial";ctx.fillStyle="#211c2c";ctx.fillText(quote,58,1055,{maxWidth:1080});
+      nextY=wrapText(detail,76,Math.max(nextY+4,965),1048,28,"19px Arial","#655b6b",2);
+      ctx.font="bold 23px Arial";ctx.fillStyle="#211c2c";ctx.fillText(quote,58,1080,{maxWidth:1080});
       ctx.font="bold 21px Arial";ctx.fillStyle="#655b6b";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,1130,{maxWidth:820});
       ctx.textAlign="right";ctx.fillStyle="#211c2c";ctx.font="900 22px Arial";ctx.fillText("The Rook",1142,1165);
       ctx.fillStyle="#655b6b";ctx.font="bold 15px Arial";ctx.fillText("by LOKOU Studios",1142,1192);
