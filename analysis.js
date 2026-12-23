@@ -455,7 +455,7 @@ await micropip.install("python-chess==1.999")`);
     ctx.strokeStyle="#171323";ctx.lineWidth=14;ctx.strokeRect(12,12,width-24,height-24);
     const kind=(item.kind||"good").toLowerCase(),color=shareColors[kind]||"#65a95b";
     const player=item.color==="w"?"WHITE":"BLACK",moveNumber=Math.ceil(item.ply/2);
-    ctx.fillStyle="#211c2c";ctx.font="bold 35px Arial";ctx.fillText("THE ROOK  /  MOVE HIGHLIGHT",58,82);
+    ctx.fillStyle="#211c2c";ctx.font="bold 35px Arial";ctx.fillText("YOUR MOVE",58,82);
     ctx.fillStyle=color;ctx.fillRect(58,112,300,12);
     ctx.fillStyle="#171323";ctx.font="bold 76px Arial";ctx.fillText((item.label||kind).toUpperCase(),58,218);
     ctx.font="bold 48px Arial";ctx.fillText(player+"  ·  MOVE "+moveNumber,60,285);
@@ -482,8 +482,7 @@ await micropip.install("python-chess==1.999")`);
     ctx.textAlign="left";ctx.textBaseline="alphabetic";
     const quote=shareLines[Math.floor(Math.random()*shareLines.length)];
     ctx.fillStyle="#211c2c";ctx.font="bold 34px Arial";ctx.fillText(quote,58,820,{maxWidth:1080});
-    ctx.font="bold 24px Arial";ctx.fillStyle="#655b6b";ctx.fillText("THE ROOK  ·  ANALYSE MY CRIMES",58,956);
-    ctx.font="bold 23px Arial";ctx.fillStyle="#171323";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,1000);
+    ctx.font="bold 23px Arial";ctx.fillStyle="#655b6b";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,982);
     return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
   }
   async function shareReviewMove(item,button){
