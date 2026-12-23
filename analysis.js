@@ -387,6 +387,30 @@ await micropip.install("python-chess==1.999")`);
       const acc=document.createElement("div");acc.innerHTML='<span>ACCURACY</span><strong>'+(accuracy===null?"—":accuracy.toFixed(1)+"%")+'</strong>';
       const elo=document.createElement("div");elo.innerHTML='<span>PERFORMANCE EST.*</span><strong>'+(gameElo===null?"—":gameElo)+'</strong>';
       metrics.append(acc,elo);card.appendChild(metrics);
+      const phaseRow=document.createElement("div");phaseRow.className="phase-accuracy";
+      const phases=[["OPENING",1,10],["MIDDLEGAME",11,30],["ENDGAME",31,Infinity]];
+      const phaseLogo=value=>value<20?["blunder","Assets/blunder.png"]:value<40?["mistake","Assets/mistake.png"]:value<60?["miss","Assets/miss.png"]:value<80?["good","Assets/good.png"]:value<90?["great","Assets/Great.png"]:["brilliant","Assets/Brilliant.png"];
+      phases.forEach(([phaseName,firstMove,lastMove])=>{
+        const phaseMoves=own.filter(item=>{const moveNumber=Math.ceil(Number(item.ply)/2);return moveNumber>=firstMove&&moveNumber<=lastMove;});
+        const cell=document.createElement("div");cell.className="phase-accuracy-item";
+        const label=document.createElement("small");label.textContent=phaseName;
+        if(!phaseMoves.length){
+          const dash=document.createElement("span");dash.className="phase-dash";dash.textContent="—";
+          cell.append(dash,label);cell.title=phaseName+" accuracy: not reached";
+          cell.setAttribute("aria-label",phaseName+" accuracy not reached");
+        }else{
+          const phaseLoss=phaseMoves.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/phaseMoves.length;
+          const phaseAccuracy=Math.max(0,Math.min(100,100*Math.exp(-4.4*phaseLoss)));
+          const [kind,path]=phaseLogo(phaseAccuracy);
+          const icon=document.createElement("img");icon.src=path;icon.alt=kind+" accuracy";
+          icon.draggable=false;
+          cell.append(icon,label);
+          cell.title=phaseName+" accuracy: "+phaseAccuracy.toFixed(1)+"% · "+kind.toUpperCase();
+          cell.setAttribute("aria-label",cell.title);
+        }
+        phaseRow.appendChild(cell);
+      });
+      card.appendChild(phaseRow);
       const counts=document.createElement("div");counts.className="player-type-counts";
       categories.forEach(kind=>{
         const count=own.filter(item=>item.kind===kind).length;if(!count)return;
