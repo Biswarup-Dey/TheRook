@@ -482,8 +482,28 @@ await micropip.install("python-chess==1.999")`);
     ctx.textAlign="left";ctx.textBaseline="alphabetic";
     const quote=shareLines[Math.floor(Math.random()*shareLines.length)];
     ctx.fillStyle="#211c2c";ctx.font="bold 34px Arial";ctx.fillText(quote,58,820,{maxWidth:1080});
-    ctx.font="bold 23px Arial";ctx.fillStyle="#655b6b";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,982);
-    return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    ctx.font="bold 23px Arial";ctx.fillStyle="#655b6b";ctx.fillText("MOVE "+(played.san||item.san)+"  ·  "+(item.label||kind).toUpperCase(),58,982,{maxWidth:820});
+    // Brand marks sit quietly in the bottom-right corner of the exported card.
+    const loadBrandImage=src=>new Promise(resolve=>{
+      const img=new Image();img.crossOrigin="anonymous";
+      img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=src;
+    });
+    return Promise.all([
+      loadBrandImage("Assets/Logo.png"),
+      loadBrandImage("https://raw.githubusercontent.com/Biswarup-Dey/LokouStudios/main/assets/icons/LOKOU.png")
+    ]).then(([rookLogo,lokouLogo])=>{
+      const drawContain=(img,x,y,maxW,maxH)=>{
+        if(!img)return;
+        const scale=Math.min(maxW/img.width,maxH/img.height);
+        const w=img.width*scale,h=img.height*scale;
+        ctx.drawImage(img,x+(maxW-w)/2,y+(maxH-h)/2,w,h);
+      };
+      drawContain(rookLogo,940,930,64,64);
+      ctx.fillStyle="#655b6b";ctx.font="bold 18px Arial";ctx.textAlign="center";ctx.fillText("×",1015,968);
+      drawContain(lokouLogo,1032,930,112,64);
+      ctx.textAlign="left";
+      return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    });
   }
   async function shareReviewMove(item,button){
     const old=button.textContent;button.disabled=true;button.textContent="MAKING CARD…";
