@@ -223,3 +223,9 @@ img { max-width: 100%; }
 
 .studio-credit{display:block;margin-top:4px;font: .58rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.13em;opacity:.58;text-align:center}
 .top>.studio-credit{margin:0 auto 0 -8px}
+
+/* Puzzle Torture home tile — same loud sticker-book language as the other tiles. */
+.tile-puzzles{background:var(--green);transform:rotate(-.5deg)}
+.tile-puzzles:hover{transform:translateY(-7px) rotate(0)}
+.puzzle-tile-icon{width:70px;height:70px;display:grid;place-items:center;margin:0 0 10px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-size:3.1rem;transform:rotate(-5deg)}
+@media(max-width:560px){.tile-puzzles{transform:none}.tile-puzzles:hover{transform:translateY(-3px)}}
