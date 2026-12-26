@@ -9,3 +9,18 @@
 .puzzle-bar .back{color:var(--ink);font: .8rem 'Luckiest Guy',Impact,sans-serif;text-decoration:none}
 body{overflow-x:hidden;overflow-y:auto}
 @media(max-width:560px){.puzzle-bar{gap:9px}.puzzle-bar .brand img{width:38px!important;height:38px!important;min-width:38px;max-width:38px;max-height:38px;flex-basis:38px}.puzzle-bar .bar-tag{order:3;width:100%;text-align:left}}
+
+
+/* Puzzle board now shares the exact board hooks used by Play and Analyse. */
+.puzzle-board-frame{grid-template-columns:20px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 20px}
+.puzzle-board{width:100%;height:auto}
+body[data-rook-theme] #puzzleBoard > .puzzle-square.light{background:var(--preview-light)!important}
+body[data-rook-theme] #puzzleBoard > .puzzle-square.dark{background:var(--preview-dark)!important}
+body[data-rook-theme] #puzzleBoard > .puzzle-square > .piece-glyph.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px #0005!important}
+body[data-rook-theme] #puzzleBoard > .puzzle-square > .piece-glyph.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px #0008!important}
+body.settings-no-coordinates .puzzle-ranks,body.settings-no-coordinates .puzzle-files{display:none!important}
+body.settings-no-coordinates .puzzle-board-frame{grid-template-columns:0 minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 0!important}
+body.settings-no-legal-hints #puzzleBoard > .puzzle-square.legal:after,body.settings-no-legal-hints #puzzleBoard > .puzzle-square.capture:after{display:none!important}
+body.settings-no-last-move #puzzleBoard > .puzzle-square.last{background-image:none!important}
+.puzzle-controls select:focus-visible,.puzzle-actions button:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+@media(max-width:560px){body.settings-no-coordinates .puzzle-board-frame{grid-template-columns:0 minmax(0,1fr)!important}}
