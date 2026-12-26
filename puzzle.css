@@ -40,3 +40,8 @@ body.settings-no-last-move #puzzleBoard > .puzzle-square.last{background-image:n
  min-width:0;
  min-height:0;
 }
+
+.puzzle-feedback.bad{background:#ffd9df;border-color:#a92743}
+.puzzle-feedback.bad strong{display:block}
+#continueBtn:not(:disabled){animation:puzzleRetryPulse 1.5s ease-in-out infinite}
+@keyframes puzzleRetryPulse{50%{transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}}
