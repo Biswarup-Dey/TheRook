@@ -36,7 +36,7 @@ function runWrongMoveReview(){
    if(line==="uciok"){wrongEngine.postMessage("isready");return;}
    if(line==="readyok"&&!ready){ready=true;wrongEngine.postMessage("position fen "+game.fen());wrongEngine.postMessage("go depth 13");return;}
    if(line.startsWith("bestmove ")){
-    const uci=line.split(/\\s+/)[1];
+    const uci=line.split(/\s+/)[1];
     if(!uci||uci==="(none)"){finishWrongMoveReview("Stockfish found no legal reply. The position is over.");return;}
     const from=uci.slice(0,2),to=uci.slice(2,4),promotion=uci[4]||"q";
     const before=game.get(to),reply=game.move({from,to,promotion});
