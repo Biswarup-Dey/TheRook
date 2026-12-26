@@ -24,3 +24,19 @@ body.settings-no-legal-hints #puzzleBoard > .puzzle-square.legal:after,body.sett
 body.settings-no-last-move #puzzleBoard > .puzzle-square.last{background-image:none!important}
 .puzzle-controls select:focus-visible,.puzzle-actions button:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 @media(max-width:560px){body.settings-no-coordinates .puzzle-board-frame{grid-template-columns:0 minmax(0,1fr)!important}}
+
+
+/* Keep puzzle ranks fixed at eight equal-height rows, matching Play and Analyse. */
+.puzzle-board{
+ display:grid!important;
+ grid-template-columns:repeat(8,minmax(0,1fr))!important;
+ grid-template-rows:repeat(8,minmax(0,1fr))!important;
+ width:100%;
+ aspect-ratio:1/1;
+ min-width:0;
+ min-height:0;
+}
+.puzzle-board > .puzzle-square{
+ min-width:0;
+ min-height:0;
+}
