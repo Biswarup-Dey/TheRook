@@ -45,3 +45,7 @@ body.settings-no-last-move #puzzleBoard > .puzzle-square.last{background-image:n
 .puzzle-feedback.bad strong{display:block}
 #continueBtn:not(:disabled){animation:puzzleRetryPulse 1.5s ease-in-out infinite}
 @keyframes puzzleRetryPulse{50%{transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}}
+
+/* Stockfish reply: persistent graphical arrow overlay on the board. */
+.puzzle-board{position:relative}
+.engine-best-arrow{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px #0008)}
