@@ -322,3 +322,7 @@ button, .choice-reopen, .choice-close { touch-action: manipulation; }
 .studio-credit{display:inline-block;margin-left:2px;font:.55rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.1em;opacity:.62;white-space:nowrap}
 footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 @media(max-width:560px){.brand .studio-credit{font-size:.48rem}.brand{gap:6px}}
+
+/* End-of-game result badges anchored to the kings. */
+.square{position:relative}
+.king-result-badge{position:absolute;width:58%;height:58%;right:0;top:0;z-index:5;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0008)}
