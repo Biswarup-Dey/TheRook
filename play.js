@@ -11,6 +11,12 @@ const levels={
 };
 let game=new Chess(),engine=null,engineReady=false,thinking=false,selected=null,legal=[],flipped=false,lastMove=null,gameOver=false,uciStarted=false,currentDifficulty="easy",replyTimer=null,premove=null,premoveFrom=null,playerColor="w",gameStarted=false;
 function status(message){$("gameStatus").textContent=message;}
+function terminalBadge(color){
+ if(!game.game_over())return "";
+ if(game.in_draw()||game.in_stalemate()||game.in_threefold_repetition()||game.insufficient_material())return "draw";
+ if(game.in_checkmate())return color===game.turn()?"loss":"win";
+ return "";
+}
 function render(){
  const board=$("board");board.innerHTML="";
  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
@@ -24,7 +30,7 @@ function render(){
   if(premoveFrom===square||premove&&(premove.from===square||premove.to===square))btn.classList.add("premove-mark");
   if(lastMove&&(lastMove.from===square||lastMove.to===square))btn.classList.add("last");
   if(legal.some(m=>m.to===square))btn.classList.add(piece?"capture":"legal");
-  if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=pieces[piece.color+piece.type];btn.appendChild(span);}
+  if(piece){const span=document.createElement("span");span.className="piece "+(piece.color==="w"?"white":"black");span.textContent=pieces[piece.color+piece.type];btn.appendChild(span);if(piece.type==="k"){const outcome=terminalBadge(piece.color);if(outcome){const badge=document.createElement("img");badge.className="king-result-badge";badge.src="Assets/"+outcome+".png";badge.alt=outcome.toUpperCase();btn.appendChild(badge);}}}
   btn.draggable=!!piece&&piece.color===playerColor&&gameStarted&&!thinking&&!gameOver;
   btn.setAttribute("aria-label",square+(piece?" "+piece.color+" "+piece.type:" empty"));
   btn.addEventListener("click",()=>onSquare(square));
