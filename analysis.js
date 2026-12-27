@@ -1,5 +1,26 @@
 (() => {
   const $ = id => document.getElementById(id);
+function choosePromotion(color){
+ return new Promise(resolve=>{
+  const glyphs=color==="w"?{q:"♕",r:"♖",b:"♗",n:"♘"}:{q:"♛",r:"♜",b:"♝",n:"♞"};
+  const overlay=document.createElement("div");overlay.className="promotion-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Choose promotion piece");
+  const panel=document.createElement("div");panel.className="promotion-picker";
+  const heading=document.createElement("div");heading.className="promotion-picker-title";heading.textContent="PROMOTE YOUR PAWN";
+  const subtitle=document.createElement("p");subtitle.className="promotion-picker-subtitle";subtitle.textContent="Choose the piece you want.";
+  const choices=document.createElement("div");choices.className="promotion-choices";
+  const finish=value=>{overlay.remove();document.removeEventListener("keydown",onKey);resolve(value);};
+  const onKey=e=>{if(e.key==="Escape")finish(null);};
+  [["q","QUEEN"],["r","ROOK"],["b","BISHOP"],["n","KNIGHT"]].forEach(([type,label])=>{
+   const button=document.createElement("button");button.type="button";button.className="promotion-choice";button.setAttribute("aria-label",label);
+   const piece=document.createElement("span");piece.className="promotion-piece "+(color==="w"?"white":"black");piece.textContent=glyphs[type];
+   const name=document.createElement("span");name.className="promotion-name";name.textContent=label;
+   button.append(piece,name);button.addEventListener("click",()=>finish(type));choices.appendChild(button);
+  });
+  panel.append(heading,subtitle,choices);overlay.appendChild(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null);});
+  document.addEventListener("keydown",onKey);document.body.appendChild(overlay);choices.querySelector("button")?.focus();
+ });
+}
+
   let moves = [], positions = [], current = 0, flipped = false, selected = null, legalTargets = [], engine = null, engineObjectUrl = null, analysisRunning = false;
   let lines = [], activeLineId = 0, nextLineId = 1;
   let pythonPromise = null, analysedEvals = [], moveReviews = [], bestMoveSuggestions = [], commentaryData = null;
@@ -187,10 +208,10 @@
     document.querySelectorAll(".move-btn").forEach(b=>b.classList.toggle("active",Number(b.dataset.ply)===current));
     updateCommentary();
   }
-  function onSquare(square){
+  async function onSquare(square){
     if(analysisRunning){$("moveHint").textContent="Let Stockfish finish this pass first. You can branch as soon as the verdict is ready.";return;}
     const position=new Chess(fenAt(current));
-    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){let promotion="q";if(candidate.flags&&candidate.flags.includes("p")){const choice=prompt("Promote pawn to:\nQ = Queen · R = Rook · B = Bishop · N = Knight","q");if(choice===null)return;promotion=choice.trim().toLowerCase();if(!["q","r","b","n"].includes(promotion)){$("moveHint").textContent="Choose q, r, b or n to promote.";return;}}const move={from:selected,to:square,promotion};const made=position.move(move);if(made){
+    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){let promotion="q";if(candidate.flags&&candidate.flags.includes("p")){const choice=await choosePromotion(position.turn());if(choice===null)return;promotion=choice;}const move={from:selected,to:square,promotion};const made=position.move(move);if(made){
           const originalNext=moves[current];
           const same=originalNext&&originalNext.from===made.from&&originalNext.to===made.to&&(originalNext.promotion||"q")===(made.promotion||"q");
           if(same){current++;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="You followed the game. Try a different move to create a new branch.";return;}
