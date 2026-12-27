@@ -309,3 +309,5 @@ footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 .share-move-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:8px 13px;border:2px solid var(--ink);border-radius:7px;background:var(--pink);color:var(--ink);font: .78rem 'Luckiest Guy',Impact,sans-serif;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
 .share-move-btn:hover{transform:translateY(-1px);background:#ff8bc1}
 .share-move-btn:disabled{opacity:.65;cursor:wait;transform:none}
+
+.resume-main-btn{display:block;width:min(100%,760px);margin:12px auto 0;padding:11px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--green);color:var(--ink);font:.9rem 'Luckiest Guy',Impact,sans-serif;box-shadow:3px 3px 0 var(--ink);cursor:pointer}.resume-main-btn:hover{filter:brightness(1.04);transform:translateY(-2px)}.resume-main-btn[hidden]{display:none}
