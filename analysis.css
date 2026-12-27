@@ -311,3 +311,18 @@ footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 .share-move-btn:disabled{opacity:.65;cursor:wait;transform:none}
 
 .resume-main-btn{display:block;width:min(100%,760px);margin:12px auto 0;padding:11px 14px;border:2px solid var(--ink);border-radius:8px;background:var(--green);color:var(--ink);font:.9rem 'Luckiest Guy',Impact,sans-serif;box-shadow:3px 3px 0 var(--ink);cursor:pointer}.resume-main-btn:hover{filter:brightness(1.04);transform:translateY(-2px)}.resume-main-btn[hidden]{display:none}
+
+
+/* Chess.com-style in-board promotion picker. */
+.promotion-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(12,12,20,.72);backdrop-filter:blur(5px)}
+.promotion-picker{width:min(440px,100%);padding:22px;background:var(--paper,#f3edb8);color:var(--ink,#171323);border:3px solid var(--ink,#171323);border-radius:14px;box-shadow:8px 8px 0 var(--ink,#171323);text-align:center}
+.promotion-picker-title{font:1.45rem 'Luckiest Guy',Impact,sans-serif;letter-spacing:.03em}
+.promotion-picker-subtitle{margin:6px 0 18px;font-weight:800;opacity:.72}
+.promotion-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.promotion-choice{display:grid;justify-items:center;align-content:center;gap:8px;min-width:0;min-height:112px;padding:10px 4px;background:#fff8d9;color:#171323;border:2px solid #171323;border-radius:10px;box-shadow:3px 3px 0 #171323;cursor:pointer;transition:transform .12s,background .12s}
+.promotion-choice:hover,.promotion-choice:focus-visible{transform:translateY(-4px);background:#ffd0df;outline:3px solid #a43c70;outline-offset:2px}
+.promotion-piece{font:clamp(2.8rem,9vw,4rem)/1 'Segoe UI Symbol','DejaVu Sans',serif}
+.promotion-piece.white{color:#fffdf4;-webkit-text-stroke:1px #25202a;text-shadow:1px 2px 1px #25202a}
+.promotion-piece.black{color:#171323;text-shadow:0 1px 1px #fff}
+.promotion-name{font:.72rem 'Luckiest Guy',Impact,sans-serif}
+@media(max-width:420px){.promotion-picker{padding:16px}.promotion-choices{gap:6px}.promotion-choice{min-height:94px}.promotion-name{font-size:.62rem}}
