@@ -190,7 +190,7 @@
   function onSquare(square){
     if(analysisRunning){$("moveHint").textContent="Let Stockfish finish this pass first. You can branch as soon as the verdict is ready.";return;}
     const position=new Chess(fenAt(current));
-    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){const move={from:selected,to:square,promotion:"q"};const made=position.move(move);if(made){
+    if(selected){const candidate=legalTargets.find(m=>m.to===square);if(candidate){let promotion="q";if(candidate.flags&&candidate.flags.includes("p")){const choice=prompt("Promote pawn to:\nQ = Queen · R = Rook · B = Bishop · N = Knight","q");if(choice===null)return;promotion=choice.trim().toLowerCase();if(!["q","r","b","n"].includes(promotion)){$("moveHint").textContent="Choose q, r, b or n to promote.";return;}}const move={from:selected,to:square,promotion};const made=position.move(move);if(made){
           const originalNext=moves[current];
           const same=originalNext&&originalNext.from===made.from&&originalNext.to===made.to&&(originalNext.promotion||"q")===(made.promotion||"q");
           if(same){current++;selected=null;legalTargets=[];renderPosition();$("moveHint").textContent="You followed the game. Try a different move to create a new branch.";return;}
