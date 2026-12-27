@@ -84,7 +84,7 @@ function attemptHumanMove(from,to){
  const target=game.moves({square:from,verbose:true}).find(m=>m.to===to);
  if(!target)return false;
  let promotion="q";
- if(target.flags.includes("p")){const choice=prompt("Promote to (q, r, b, n)?","q");promotion=/^[qrbn]$/i.test(choice||"q")?(choice||"q").toLowerCase():"q";}
+ if(target.flags.includes("p")){const choice=prompt("Promote pawn to:\nQ = Queen · R = Rook · B = Bishop · N = Knight","q");if(choice===null)return false;promotion=choice.trim().toLowerCase();if(!["q","r","b","n"].includes(promotion)){status("Choose q, r, b or n to promote.");return false;}}
  const move=game.move({from,to,promotion});
  if(!move)return false;
  lastMove={from:move.from,to:move.to};selected=null;legal=[];render();afterHumanMove();return true;
@@ -158,7 +158,7 @@ function initEngine(){
      let premoveCancelled=false;
      clearPremove();
      if(move&&queued){
-      const premoveMove=game.move({from:queued.from,to:queued.to,promotion:queued.promotion||"q"});
+      let premovePromotion=queued.promotion||"q";const queuedTarget=game.moves({square:queued.from,verbose:true}).find(m=>m.to===queued.to);if(queuedTarget&&queuedTarget.flags.includes("p")){const choice=prompt("Your premove promotes. Choose: Q = Queen · R = Rook · B = Bishop · N = Knight","q");if(choice===null||!["q","r","b","n"].includes(choice.trim().toLowerCase())){premovePromotion=null;}else premovePromotion=choice.trim().toLowerCase();}const premoveMove=premovePromotion?game.move({from:queued.from,to:queued.to,promotion:premovePromotion}):null;
       if(premoveMove){
        lastMove={from:premoveMove.from,to:premoveMove.to};
        window.__rookLastReaction=moveReaction(premoveMove);
