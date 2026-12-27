@@ -102,6 +102,7 @@
   }
   function renderBranches(){
     $("analyseBtn").textContent=activeLineId===0?"ANALYSE THIS GAME":"ANALYSE THIS VARIATION";
+    const resumeButton=$("resumeMainBtn");if(resumeButton)resumeButton.hidden=activeLineId===0;
     let nav=$("branchNav");
     if(!nav){nav=document.createElement("div");nav.id="branchNav";nav.className="branch-nav";$("moveList").parentNode.insertBefore(nav,$("moveList"));}
     nav.innerHTML="";
@@ -331,6 +332,7 @@
   $("pgnFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{$("pgnInput").value=await file.text();loadText($("pgnInput").value);}catch{message("Could not read that file.",true);}});
   const sharedPgn=new URLSearchParams(window.location.search).get("pgn");
   if(sharedPgn){$("pgnInput").value=sharedPgn;loadText(sharedPgn);}
+  $("resumeMainBtn").addEventListener("click",()=>{if(activeLineId===0)return;let branch=activeLine();while(branch.parentId!==0){branch=lines.find(line=>line.id===branch.parentId)||lines[0];if(branch.id===0)break;}const main=lines[0];current=Math.min(branch.branchAt,main.moves.length);useLine(main);$("moveHint").textContent="Back on the original game at the point where this variation began. Continue the main line.";});
   $("firstBtn").addEventListener("click",()=>{current=0;selected=null;legalTargets=[];renderPosition();});
   $("prevBtn").addEventListener("click",()=>{current=Math.max(0,current-1);selected=null;legalTargets=[];renderPosition();});
   $("nextBtn").addEventListener("click",()=>{current=Math.min(moves.length,current+1);selected=null;legalTargets=[];renderPosition();});
