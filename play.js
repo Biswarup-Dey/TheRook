@@ -1,6 +1,27 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
+function choosePromotion(color){
+ return new Promise(resolve=>{
+  const glyphs=color==="w"?{q:"♕",r:"♖",b:"♗",n:"♘"}:{q:"♛",r:"♜",b:"♝",n:"♞"};
+  const overlay=document.createElement("div");overlay.className="promotion-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Choose promotion piece");
+  const panel=document.createElement("div");panel.className="promotion-picker";
+  const heading=document.createElement("div");heading.className="promotion-picker-title";heading.textContent="PROMOTE YOUR PAWN";
+  const subtitle=document.createElement("p");subtitle.className="promotion-picker-subtitle";subtitle.textContent="Choose the piece you want.";
+  const choices=document.createElement("div");choices.className="promotion-choices";
+  const finish=value=>{overlay.remove();document.removeEventListener("keydown",onKey);resolve(value);};
+  const onKey=e=>{if(e.key==="Escape")finish(null);};
+  [["q","QUEEN"],["r","ROOK"],["b","BISHOP"],["n","KNIGHT"]].forEach(([type,label])=>{
+   const button=document.createElement("button");button.type="button";button.className="promotion-choice";button.setAttribute("aria-label",label);
+   const piece=document.createElement("span");piece.className="promotion-piece "+(color==="w"?"white":"black");piece.textContent=glyphs[type];
+   const name=document.createElement("span");name.className="promotion-name";name.textContent=label;
+   button.append(piece,name);button.addEventListener("click",()=>finish(type));choices.appendChild(button);
+  });
+  panel.append(heading,subtitle,choices);overlay.appendChild(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)finish(null);});
+  document.addEventListener("keydown",onKey);document.body.appendChild(overlay);choices.querySelector("button")?.focus();
+ });
+}
+
 const pieces={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 const levels={
  beginner:{skill:0,depth:8,name:"DYING ANT",image:"Assets/DyingAnt.jpg",tag:"BARELY FUNCTIONAL",note:"Training wheels. Even the ant is having a rough day.",lines:["I have calculated your position. I need a nap.","That move was almost legal in spirit.","Please stop attacking me. I am literally an ant.","I blundered. Let us never speak of this."]},
@@ -79,12 +100,12 @@ function handlePremoveSquare(square){
  if(premoveFrom){premove={from:premoveFrom,to:square,promotion:"q"};premoveFrom=null;updatePremoveHint();render();return;}
  status("Premove: select one of your white pieces first.");
 }
-function attemptHumanMove(from,to){
+async function attemptHumanMove(from,to){
  if(gameOver||thinking||!gameStarted||game.turn()!==playerColor)return false;
  const target=game.moves({square:from,verbose:true}).find(m=>m.to===to);
  if(!target)return false;
  let promotion="q";
- if(target.flags.includes("p")){const choice=prompt("Promote pawn to:\nQ = Queen · R = Rook · B = Bishop · N = Knight","q");if(choice===null)return false;promotion=choice.trim().toLowerCase();if(!["q","r","b","n"].includes(promotion)){status("Choose q, r, b or n to promote.");return false;}}
+ if(target.flags.includes("p")){const choice=await choosePromotion(game.turn());if(choice===null)return false;promotion=choice;}
  const move=game.move({from,to,promotion});
  if(!move)return false;
  lastMove={from:move.from,to:move.to};selected=null;legal=[];render();afterHumanMove();return true;
