@@ -170,7 +170,7 @@ function initEngine(){
    const uci=line.split(/\s+/)[1];
    if(uci&&uci!=="(none)"&&thinking){
     updateMood("I have a move. Let me make a dramatic entrance…","THINKING");
-    replyTimer=setTimeout(()=>{
+    replyTimer=setTimeout(async()=>{
      if(!thinking||gameOver)return;
      const move=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:"q"});
      if(move){lastMove={from:move.from,to:move.to};window.__rookLastReaction=moveReaction(move);}
@@ -179,7 +179,7 @@ function initEngine(){
      let premoveCancelled=false;
      clearPremove();
      if(move&&queued){
-      let premovePromotion=queued.promotion||"q";const queuedTarget=game.moves({square:queued.from,verbose:true}).find(m=>m.to===queued.to);if(queuedTarget&&queuedTarget.flags.includes("p")){const choice=prompt("Your premove promotes. Choose: Q = Queen · R = Rook · B = Bishop · N = Knight","q");if(choice===null||!["q","r","b","n"].includes(choice.trim().toLowerCase())){premovePromotion=null;}else premovePromotion=choice.trim().toLowerCase();}const premoveMove=premovePromotion?game.move({from:queued.from,to:queued.to,promotion:premovePromotion}):null;
+      let premovePromotion=queued.promotion||"q";const queuedTarget=game.moves({square:queued.from,verbose:true}).find(m=>m.to===queued.to);if(queuedTarget&&queuedTarget.flags.includes("p")){const choice=await choosePromotion(game.turn());if(choice===null){premovePromotion=null;}else premovePromotion=choice;}const premoveMove=premovePromotion?game.move({from:queued.from,to:queued.to,promotion:premovePromotion}):null;
       if(premoveMove){
        lastMove={from:premoveMove.from,to:premoveMove.to};
        window.__rookLastReaction=moveReaction(premoveMove);
