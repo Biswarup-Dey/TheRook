@@ -397,8 +397,8 @@ await micropip.install("python-chess==1.999")`);
   }
   function renderPlayerStats(reviews){
     const panel=$("playerStats");panel.innerHTML="";panel.hidden=false;
-    const logos={book:"Assets/book.png",brilliant:"Assets/Brilliant.png",great:"Assets/Great.png",best:"Assets/good.png",excellent:"Assets/good.png",good:"Assets/good.png",inaccuracy:"Assets/mistake.png",mistake:"Assets/mistake.png",miss:"Assets/mistake.png",blunder:"Assets/blunder.png"};
-    const categories=["book","brilliant","great","best","excellent","good","inaccuracy","mistake","miss","blunder"];
+    const logos={book:"Assets/book.png",brilliant:"Assets/Brilliant.png",great:"Assets/Great.png",best:"Assets/good.png",excellent:"Assets/good.png",good:"Assets/good.png",inaccuracy:"Assets/mistake.png",mistake:"Assets/mistake.png",miss:"Assets/mistake.png",blunder:"Assets/blunder.png",checkmate:"Assets/win.png"};
+    const categories=["book","brilliant","great","best","excellent","good","inaccuracy","mistake","miss","blunder","checkmate"];
     [["w","WHITE","whiteRating"],["b","BLACK","blackRating"]].forEach(([color,label,ratingId])=>{
       const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
       const heading=document.createElement("h3");heading.textContent=label;card.appendChild(heading);
