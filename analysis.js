@@ -174,7 +174,7 @@ function choosePromotion(color){
     const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const lastMove=current?moves[current-1]:null;
     const moveReview=current?moveReviews[current-1]:null;
-    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
+    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",mistake:"Assets/miss.png",miss:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
     rows.forEach((rankIndex,row)=>{
       let expanded=[];
       for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
@@ -397,7 +397,7 @@ await micropip.install("python-chess==1.999")`);
   }
   function renderPlayerStats(reviews){
     const panel=$("playerStats");panel.innerHTML="";panel.hidden=false;
-    const logos={book:"Assets/book.png",brilliant:"Assets/Brilliant.png",great:"Assets/Great.png",best:"Assets/good.png",excellent:"Assets/good.png",good:"Assets/good.png",inaccuracy:"Assets/mistake.png",mistake:"Assets/mistake.png",miss:"Assets/miss.png",blunder:"Assets/blunder.png",checkmate:"Assets/win.png"};
+    const logos={book:"Assets/book.png",brilliant:"Assets/Brilliant.png",great:"Assets/Great.png",best:"Assets/good.png",excellent:"Assets/good.png",good:"Assets/good.png",inaccuracy:"Assets/mistake.png",miss:"Assets/mistake.png",mistake:"Assets/miss.png",blunder:"Assets/blunder.png",checkmate:"Assets/win.png"};
     const categories=["book","brilliant","great","best","excellent","good","inaccuracy","mistake","miss","blunder","checkmate"];
     [["w","WHITE","whiteRating"],["b","BLACK","blackRating"]].forEach(([color,label,ratingId])=>{
       const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
@@ -504,7 +504,7 @@ await micropip.install("python-chess==1.999")`);
       }
     }
     ctx.strokeStyle="#171323";ctx.lineWidth=7;ctx.strokeRect(bx,by,boardSize,boardSize);
-    const logoFiles={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
+    const logoFiles={book:"Assets/book.png",blunder:"Assets/blunder.png",mistake:"Assets/miss.png",miss:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
     const loadIcon=()=>new Promise(resolve=>{
       const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
       img.src=new URL(logoFiles[kind]||logoFiles.good,document.baseURI).href;
@@ -585,7 +585,7 @@ await micropip.install("python-chess==1.999")`);
       meta.textContent="MOVE "+Math.ceil(item.ply/2)+"."+ (item.color==="w"?"":"..")+" "+player+" · "+item.san;
       const cardHead=document.createElement("div");cardHead.className="review-card-head";
       cardHead.appendChild(meta);
-      const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+      const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",mistake:"Assets/miss.png",miss:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
       const logoPath=reviewLogos[item.kind];
       if(logoPath){const logo=document.createElement("img");logo.className="review-card-logo";logo.src=logoPath;logo.alt=(item.label||item.kind)+" logo";logo.loading="lazy";logo.draggable=false;cardHead.appendChild(logo);}
       const label=document.createElement("span");label.className="review-label";label.textContent=item.label||item.kind.toUpperCase();
