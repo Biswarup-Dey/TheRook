@@ -84,9 +84,9 @@ for idx, fen in enumerate(fens):
         if not raw:
             raise RuntimeError("Stockfish ended during position " + str(idx))
         line = raw.strip()
-        if line.startswith("info ") and " score " in line and not re.search(r"\\b(lowerbound|upperbound)\\b", line):
-            depth_match = re.search(r"\\bdepth (\\d+)", line)
-            score_match = re.search(r"score (cp|mate) (-?\\d+)", line)
+        if line.startswith("info ") and " score " in line and not re.search(r"\b(lowerbound|upperbound)\b", line):
+            depth_match = re.search(r"\bdepth (\d+)", line)
+            score_match = re.search(r"score (cp|mate) (-?\d+)", line)
             depth = int(depth_match.group(1)) if depth_match else -1
             if score_match and depth >= best_depth:
                 best_depth = depth
