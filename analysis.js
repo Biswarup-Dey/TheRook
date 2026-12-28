@@ -585,7 +585,7 @@ await micropip.install("python-chess==1.999")`);
       meta.textContent="MOVE "+Math.ceil(item.ply/2)+"."+ (item.color==="w"?"":"..")+" "+player+" · "+item.san;
       const cardHead=document.createElement("div");cardHead.className="review-card-head";
       cardHead.appendChild(meta);
-      const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",mistake:"Assets/miss.png",miss:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+      const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",mistake:"Assets/miss.png",miss:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
       const logoPath=reviewLogos[item.kind];
       if(logoPath){const logo=document.createElement("img");logo.className="review-card-logo";logo.src=logoPath;logo.alt=(item.label||item.kind)+" logo";logo.loading="lazy";logo.draggable=false;cardHead.appendChild(logo);}
       const label=document.createElement("span");label.className="review-label";label.textContent=item.label||item.kind.toUpperCase();
