@@ -74,7 +74,7 @@ position_depths = []
 for idx, fen in enumerate(fens):
     send("setoption name Clear Hash")
     send("position fen " + fen)
-    send("go depth 14")
+    send("go depth 18")
     best_depth = -1
     chosen_score = None
     chosen_mate = False
@@ -113,7 +113,7 @@ reviews = json.loads(rook.review_game(
     json.dumps(moves), json.dumps(evals), json.dumps(bestmoves),
     json.dumps(mates), json.dumps({"white": 812, "black": 842})
 ))
-print("ENGINE=Stockfish 19 bundled TheRook build; depth=14; positions=" + str(len(fens)))
+print("ENGINE=Stockfish 19 bundled TheRook build; depth=18; positions=" + str(len(fens)))
 print("PGN moves=" + str(len(moves)) + "; result=" + str(game.headers.get("Result")))
 print("ply | move | White eval before→after (cp) | mover EP loss | kind | best move")
 for i, item in enumerate(reviews):
