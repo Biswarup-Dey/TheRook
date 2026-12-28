@@ -4,7 +4,7 @@
     book:"Assets/book.png", brilliant:"Assets/Brilliant.png", great:"Assets/Great.png",
     best:"Assets/good.png", excellent:"Assets/good.png", good:"Assets/good.png",
     inaccuracy:"Assets/mistake.png", miss:"Assets/mistake.png",
-    mistake:"Assets/miss.png", blunder:"Assets/blunder.png"
+    mistake:"Assets/miss.png", blunder:"Assets/blunder.png", checkmate:"Assets/win.png"
   };
   function decorateMoveList(){
     const reviewCards=[...document.querySelectorAll("#reviewList .review-item")];
