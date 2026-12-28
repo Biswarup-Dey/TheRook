@@ -39,3 +39,9 @@ jobs:
 
       - name: Validate commentary JSON
         run: python -m json.tool Assets/commentary.json > /dev/null
+
+      - name: Install chess PGN parser for the diagnostic replay
+        run: python -m pip install python-chess==1.999
+
+      - name: Replay the supplied game with TheRook Stockfish 19
+        run: python tools/stockfish_diagnostic.py
