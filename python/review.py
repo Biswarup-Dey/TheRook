@@ -146,7 +146,11 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         after_cp = float(after) * sign if after is not None else None
         before_ep = _expected_points(before_cp, rating) if before_cp is not None else 0.5
         after_ep = _expected_points(after_cp, rating) if after_cp is not None else before_ep
-        ep_loss = max(0.0, before_ep - after_ep)
+        # A mating move ends the game immediately. No hypothetical reply or
+        # material loss after this point can count against the player.
+        if is_checkmate:
+            after_ep = 1.0
+        ep_loss = 0.0 if is_checkmate else max(0.0, before_ep - after_ep)
         loss_cp = int(round(before_cp - after_cp)) if before_cp is not None and after_cp is not None else 0
 
         piece_type = board.piece_type_at(chess.parse_square(move["from"]))
@@ -160,6 +164,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
 
         legal_count_before = board.legal_moves.count()
         board.push_uci(played_uci)
+        is_checkmate = board.is_checkmate()
         enemy = board.turn
         own = not enemy
         is_book = i < 12 and _is_book(played_prefix)
@@ -185,27 +190,31 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
             and after_ep >= 0.48 and not opponent_takes_offer
         )
 
-        kind = _base_classification(ep_loss)
+        kind = "checkmate" if is_checkmate else _base_classification(ep_loss)
         # "Miss" belongs to the player who had a winning chance after the
         # opponent's error but failed to retain that advantage.
-        if previous_ep_loss >= 0.10 and before_ep >= 0.65 and after_ep < 0.58:
+        if not is_checkmate and previous_ep_loss >= 0.10 and before_ep >= 0.65 and after_ep < 0.58:
             kind = "miss"
 
         # Great is intentionally rare: a best move that demonstrably rescues
         # a clearly worse position, rather than simply any engine-best move.
         if (
-            kind not in ("miss", "blunder", "mistake")
+            not is_checkmate and kind not in ("miss", "blunder", "mistake")
             and best == played_uci and ep_loss <= 0.02
             and before_ep <= 0.30 and after_ep >= 0.45
         ):
             kind = "great"
 
-        if is_book:
+        if is_checkmate:
+            kind = "checkmate"
+        elif is_book:
             kind = "book"
         elif is_brilliant:
             kind = "brilliant"
 
-        if kind == "brilliant" and piece_type == chess.ROOK:
+        if kind == "checkmate":
+            comment = "CHECKMATE. The game is over. No piece can be captured afterwards."
+        elif kind == "brilliant" and piece_type == chess.ROOK:
             comment = "AND... AND HE SACRIFICED... THE ROOOOOOOOOOKKKKK!!!!!!!!!!!!"
         elif kind == "blunder" and piece_type == chess.QUEEN:
             comment = "You dumb piece of pawn. Even if you ever reach the back rank, I will keep you as a pawn."
@@ -218,7 +227,7 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
             "book": "BOOK", "brilliant": "BRILLIANT", "great": "GREAT",
             "best": "BEST", "excellent": "EXCELLENT", "good": "GOOD",
             "inaccuracy": "INACCURACY", "mistake": "MISTAKE",
-            "miss": "MISS", "blunder": "BLUNDER",
+            "miss": "MISS", "blunder": "BLUNDER", "checkmate": "CHECKMATE",
         }
         reviews.append({
             "ply": i + 1, "san": move.get("san", "?"), "color": color,
