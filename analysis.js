@@ -378,7 +378,7 @@ function choosePromotion(color){
         await py.loadPackage("micropip");
         await py.runPythonAsync(`import micropip
 await micropip.install("python-chess==1.999")`);
-        const source=await fetch("./python/review.py?v=20261221-1").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
+        const source=await fetch("./python/review.py?v=20261228-2").then(r=>{if(!r.ok)throw new Error("Could not load Python review module.");return r.text();});
         await py.runPythonAsync(source);
         return py;
       })();
@@ -504,7 +504,7 @@ await micropip.install("python-chess==1.999")`);
       }
     }
     ctx.strokeStyle="#171323";ctx.lineWidth=7;ctx.strokeRect(bx,by,boardSize,boardSize);
-    const logoFiles={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+    const logoFiles={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
     const loadIcon=()=>new Promise(resolve=>{
       const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
       img.src=new URL(logoFiles[kind]||logoFiles.good,document.baseURI).href;
