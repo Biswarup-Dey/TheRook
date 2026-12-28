@@ -174,7 +174,7 @@ function choosePromotion(color){
     const cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
     const lastMove=current?moves[current-1]:null;
     const moveReview=current?moveReviews[current-1]:null;
-    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png"};
+    const reviewLogos={book:"Assets/book.png",blunder:"Assets/blunder.png",miss:"Assets/miss.png",mistake:"Assets/mistake.png",inaccuracy:"Assets/mistake.png",good:"Assets/good.png",excellent:"Assets/good.png",best:"Assets/good.png",great:"Assets/Great.png",brilliant:"Assets/Brilliant.png",checkmate:"Assets/win.png"};
     rows.forEach((rankIndex,row)=>{
       let expanded=[];
       for(const ch of boardFen[rankIndex]){if(/[1-8]/.test(ch)) expanded.push(...Array(Number(ch)).fill(""));else expanded.push(ch);}
@@ -403,7 +403,9 @@ await micropip.install("python-chess==1.999")`);
       const own=reviews.filter(item=>item.color===color),card=document.createElement("article");card.className="player-stat-card";
       const heading=document.createElement("h3");heading.textContent=label;card.appendChild(heading);
       const meanLoss=own.length?own.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/own.length:0;
-      const accuracy=own.length?Math.max(0,Math.min(100,100*Math.exp(-4.4*meanLoss))):null;
+      // Calibrated TheRook estimate: the previous 4.4 multiplier over-penalised
+      // ordinary evaluation swings and produced systematically depressed scores.
+      const accuracy=own.length?Math.max(0,Math.min(100,100*Math.exp(-2.4*meanLoss))):null;
       const base=Math.max(400,Math.min(3000,Number($(ratingId).value)||1200));
       const gameElo=accuracy===null?null:Math.max(400,Math.min(3000,Math.round(base+(accuracy-75)*5)));
       const metrics=document.createElement("div");metrics.className="player-stat-metrics";
@@ -423,7 +425,7 @@ await micropip.install("python-chess==1.999")`);
           cell.setAttribute("aria-label",phaseName+" accuracy not reached");
         }else{
           const phaseLoss=phaseMoves.reduce((sum,item)=>sum+Number(item.ep_loss||0),0)/phaseMoves.length;
-          const phaseAccuracy=Math.max(0,Math.min(100,100*Math.exp(-4.4*phaseLoss)));
+          const phaseAccuracy=Math.max(0,Math.min(100,100*Math.exp(-2.4*phaseLoss)));
           const [kind,path]=phaseLogo(phaseAccuracy);
           const icon=document.createElement("img");icon.src=path;icon.alt=kind+" accuracy";
           icon.draggable=false;
@@ -446,7 +448,7 @@ await micropip.install("python-chess==1.999")`);
       if(!own.length){const empty=document.createElement("small");empty.textContent="No classified moves yet.";counts.appendChild(empty);}
       card.appendChild(counts);panel.appendChild(card);
     });
-    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy uses a smooth expected-points-loss curve and is a TheRook estimate, not Chess.com CAPS2. *Performance estimate is a conservative rating-context estimate, not an official Chess.com Game Rating.";
+    const note=document.createElement("p");note.className="player-stat-note";note.textContent="Accuracy uses TheRook's recalibrated expected-points-loss estimate; it is not Chess.com CAPS2. *Performance estimate is a conservative rating-context estimate, not an official Chess.com Game Rating.";
     panel.appendChild(note);
   }
   function cleanReviews(reviews){
@@ -620,7 +622,8 @@ await micropip.install("python-chess==1.999")`);
         if(scoreMatch&&infoDepth>=bestSeenDepth){
           bestSeenDepth=infoDepth;
           const isMate=scoreMatch[1]==="mate", value=Number(scoreMatch[2]);
-          const sideScore=isMate?(value===0?30000:(value>0?1:-1)*(30000-Math.min(299,Math.abs(value))*100)):value;
+          // UCI mate 0 means the side to move is already checkmated (a loss).
+          const sideScore=isMate?(value===0?-30000:(value>0?1:-1)*(30000-Math.min(299,Math.abs(value))*100)):value;
           results[ply]=(ply%2===0)?sideScore:-sideScore;
           mateResults[ply]=isMate;
         }
