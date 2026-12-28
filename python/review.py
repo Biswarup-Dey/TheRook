@@ -146,11 +146,8 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         after_cp = float(after) * sign if after is not None else None
         before_ep = _expected_points(before_cp, rating) if before_cp is not None else 0.5
         after_ep = _expected_points(after_cp, rating) if after_cp is not None else before_ep
-        # A mating move ends the game immediately. No hypothetical reply or
-        # material loss after this point can count against the player.
-        if is_checkmate:
-            after_ep = 1.0
-        ep_loss = 0.0 if is_checkmate else max(0.0, before_ep - after_ep)
+        is_checkmate = False
+        ep_loss = max(0.0, before_ep - after_ep)
         loss_cp = int(round(before_cp - after_cp)) if before_cp is not None and after_cp is not None else 0
 
         piece_type = board.piece_type_at(chess.parse_square(move["from"]))
@@ -165,6 +162,11 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         legal_count_before = board.legal_moves.count()
         board.push_uci(played_uci)
         is_checkmate = board.is_checkmate()
+        # The game ends on this move: the mover has secured the point.
+        if is_checkmate:
+            after_ep = 1.0
+            ep_loss = 0.0
+            loss_cp = 0
         enemy = board.turn
         own = not enemy
         is_book = i < 12 and _is_book(played_prefix)
