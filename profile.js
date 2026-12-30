@@ -67,42 +67,57 @@ if (!session) {
   }
   await listAccounts();
 
+  const saveButton = $('saveProfile');
   $('profileForm').addEventListener('submit', async event => {
     event.preventDefault();
-    const file = $('avatarFile').files[0];
-    let nextPath = avatarPath;
-    if (file) {
-      if (file.size > 1048576) {
-        $('status').textContent = 'Photo is over the 1 MB limit.';
-        return;
-      }
-      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-      nextPath = userId + '/avatar.' + ext;
-      const { error } = await supabase.storage.from('profile-photos')
-        .upload(nextPath, file, { upsert: true, contentType: file.type });
-      if (error) {
-        $('status').textContent = error.message;
-        return;
-      }
-      const { data } = await supabase.storage.from('profile-photos').createSignedUrl(nextPath, 3600);
-      if (data?.signedUrl) avatar.src = data.signedUrl;
-    }
+    const originalLabel = saveButton.textContent;
+    saveButton.disabled = true;
+    saveButton.textContent = 'SAVING…';
+    $('status').textContent = 'Saving your profile…';
 
-    const { error } = await supabase.from('player_profiles').upsert({
-      user_id: userId,
-      bio: $('bio').value,
-      avatar_path: nextPath
-    });
-    if (error) {
-      $('status').textContent = error.message;
-      return;
+    try {
+      const file = $('avatarFile').files[0];
+      let nextPath = avatarPath;
+      if (file) {
+        if (file.size > 1048576) {
+          $('status').textContent = 'Photo is over the 1 MB limit.';
+          return;
+        }
+        const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+        nextPath = userId + '/avatar.' + ext;
+        const { error } = await supabase.storage.from('profile-photos')
+          .upload(nextPath, file, { upsert: true, contentType: file.type });
+        if (error) {
+          $('status').textContent = 'Photo upload failed: ' + error.message;
+          return;
+        }
+        const { data } = await supabase.storage.from('profile-photos').createSignedUrl(nextPath, 3600);
+        if (data?.signedUrl) avatar.src = data.signedUrl;
+      }
+
+      const { error } = await supabase.from('player_profiles').upsert({
+        user_id: userId,
+        bio: $('bio').value,
+        avatar_path: nextPath
+      });
+      if (error) {
+        $('status').textContent = 'Profile could not be saved: ' + error.message;
+        return;
+      }
+      if (avatarPath && avatarPath !== nextPath) {
+        await supabase.storage.from('profile-photos').remove([avatarPath]);
+      }
+      avatarPath = nextPath;
+      $('status').textContent = 'Profile saved. A bio is not a chess strategy, but it helps.';
+    } catch (error) {
+      $('status').textContent = 'Save failed. Check your connection and try again.';
+      console.error('Profile save failed:', error);
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = originalLabel;
     }
-    if (avatarPath && avatarPath !== nextPath) {
-      await supabase.storage.from('profile-photos').remove([avatarPath]);
-    }
-    avatarPath = nextPath;
-    $('status').textContent = 'Profile saved. A bio is not a chess strategy, but it helps.';
   });
+  saveButton.disabled = false;
 
   $('removeAvatar').addEventListener('click', async () => {
     if (!avatarPath) {
