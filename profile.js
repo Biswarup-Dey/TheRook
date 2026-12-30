@@ -7,11 +7,14 @@ const avatar = $('avatarPreview');
 let avatarPath = null;
 
 function showDefaultAvatar() {
+  avatar.dataset.fallbackApplied = 'true';
   avatar.src = DEFAULT_AVATAR;
 }
 avatar.onerror = () => {
-  if (!avatar.dataset.fallbackApplied) {
-    avatar.dataset.fallbackApplied = 'true';
+  if (avatar.dataset.fallbackApplied === 'true') {
+    avatar.onerror = null;
+    avatar.src = 'Assets/Logo.png';
+  } else {
     showDefaultAvatar();
   }
 };
