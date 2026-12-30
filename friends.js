@@ -27,7 +27,7 @@ async function renderSocial(){
  for(const friend of social.friends||[]){
   const row=document.createElement('div');row.className='friend-row';
   const identity=document.createElement('div');identity.className='friend-identity';
-  const avatar=document.createElement('img');avatar.className='friend-avatar';avatar.alt=friend.username+' profile photo';avatar.src=await getAvatar(friend.id);avatar.onerror=()=>{avatar.onerror=null;avatar.src='./Assets/Default.jpg'};
+  const avatar=document.createElement('img');avatar.className='friend-avatar';avatar.alt=friend.username+' profile photo';avatar.src=await getAvatar(friend.id);avatar.onerror=()=>{if(avatar.dataset.fallbackApplied==='true'){avatar.onerror=null;avatar.src='./Assets/Logo.png'}else{avatar.dataset.fallbackApplied='true';avatar.src='./Assets/Default.jpg'}};
   const name=document.createElement('strong');name.textContent='♟ '+friend.username;identity.append(avatar,name);
   const actions=document.createElement('div');actions.className='row-actions';
   actions.append(makeButton('CHAT',()=>openChat(friend),true),makeButton('CHALLENGE',()=>challenge(friend)));
