@@ -89,7 +89,10 @@ async function renderConversations() {
     image.className = 'conversation-avatar';
     image.alt = friend.username + ' profile photo';
     image.src = await avatarFor(friend.id);
-    image.onerror = () => { image.onerror = null; image.src = DEFAULT_AVATAR; };
+    image.onerror = () => {
+      if (image.dataset.fallbackApplied === 'true') { image.onerror = null; image.src = './Assets/Logo.png'; }
+      else { image.dataset.fallbackApplied = 'true'; image.src = DEFAULT_AVATAR; }
+    };
     const copy = document.createElement('span');
     copy.className = 'conversation-copy';
     const name = document.createElement('span');
