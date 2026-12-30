@@ -9,14 +9,14 @@
 <main class="auth-card">
 <a class="back" href="./">← Back to TheRook</a>
 <div class="eyebrow">THE ROOK CLUB</div><h1>Your next move<br><span>starts here.</span></h1>
-<p class="intro">Sign in to your chess corner, or create an account to get started.</p>
+<p class="intro">Pick a chess name and password. Your account is ready for the next game.</p>
 <form id="auth-form">
-<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="username">What does this blunderer like to call themself?</label><input id="username" type="text" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" title="Use 3–20 letters, numbers, or underscores" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
 <button id="submit" type="submit">Sign in</button>
 </form>
 <button id="toggle" class="text-button" type="button">New here? Create an account</button>
 <p id="status" role="status" aria-live="polite"></p>
 <section id="account" hidden><p>Signed in as <strong id="user-email"></strong></p><button id="signout" class="secondary" type="button">Sign out</button></section>
-<p class="fine">Email confirmation may be required before your first sign in.</p>
+<p class="fine">Choose 3–20 letters, numbers, or underscores for your username.</p>
 </main></body></html>
