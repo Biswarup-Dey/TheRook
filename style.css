@@ -340,3 +340,49 @@ img { max-width: 100%; }
 .magnus{bottom:30%}
 .intro-logo{bottom:22%;width:56px;height:56px}
 @media(max-width:560px){.magnus{bottom:30%}.intro-logo{bottom:22%;width:52px;height:52px}}
+
+/* Reduced-motion users still get a clear, short entrance with safe travel distance. */
+@keyframes reduced-rook-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes reduced-brilliant-in {
+  from { opacity: 0; transform: translateY(10px) scale(.55) rotate(-6deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes reduced-fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes reduced-button-in {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes reduced-count-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro.play .rook {
+    animation: reduced-rook-in .7s ease-out .05s both !important;
+  }
+  .intro.play .brilliant {
+    animation: reduced-brilliant-in .55s ease-out .15s both !important;
+  }
+  .intro.play .magnus {
+    animation: reduced-fade-in .5s ease-out .25s both !important;
+  }
+  .intro.play .intro-logo {
+    animation: reduced-fade-in .45s ease-out .35s both !important;
+  }
+  .intro.play .intro-roast {
+    animation: reduced-fade-in .4s ease-out .4s both !important;
+  }
+  .intro.play .continue {
+    animation: reduced-button-in .5s ease-out .45s both !important;
+  }
+  .intro.play .intro-user-count {
+    animation: reduced-count-in .45s ease-out .5s both !important;
+  }
+  .menu.visible { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+}
