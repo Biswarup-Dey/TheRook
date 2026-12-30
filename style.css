@@ -308,10 +308,32 @@ img { max-width: 100%; }
   .intro-roast { bottom:-1%; }
   .tile-chat,.tile-chat:hover { transform:none; }
 }
+/* Keep the intro perceptibly animated for reduced-motion users, with a short,
+   gentle stagger and only a small vertical movement. */
+@keyframes reduced-intro-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
 @media(prefers-reduced-motion:reduce) {
-  .intro-user-count,.rook,.brilliant,.magnus,.intro-logo,.intro-roast,.continue,.menu.visible {
-    animation-duration:.01ms!important; animation-delay:0ms!important;
+  .intro.play .rook,
+  .intro.play .brilliant,
+  .intro.play .magnus,
+  .intro.play .intro-logo,
+  .intro.play .intro-roast,
+  .intro.play .continue,
+  .intro.play .intro-user-count {
+    animation-name:reduced-intro-in!important;
+    animation-duration:.42s!important;
+    animation-timing-function:ease-out!important;
   }
+  .intro.play .rook { animation-delay:0ms!important; }
+  .intro.play .brilliant { animation-delay:50ms!important; }
+  .intro.play .magnus { animation-delay:100ms!important; }
+  .intro.play .intro-logo { animation-delay:150ms!important; }
+  .intro.play .intro-roast { animation-delay:200ms!important; }
+  .intro.play .continue { animation-delay:250ms!important; }
+  .intro.play .intro-user-count { animation-delay:300ms!important; }
+  .menu.visible { animation-duration:.01ms!important; animation-delay:0ms!important; }
 }
 
 /* Leave clean vertical lanes for the rook, logo, button, count, and roast. */
