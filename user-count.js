@@ -7,6 +7,6 @@ if(count){
     if(error)throw error;
     count.textContent=new Intl.NumberFormat().format(Number(data));
   }catch{
-    count.textContent='many';
+    count.textContent='—';
   }
 }
