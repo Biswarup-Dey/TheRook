@@ -14,8 +14,7 @@ function renderAccounts(selectedId=''){
   if(selectedId)picker.value=selectedId;
   removeButton.disabled=!picker.value;
 }
-async function loadAccounts(){
-  const {data:{session}}=await supabase.auth.getSession();
+async function loadAccounts(session){
   if(!session){accounts=[];renderAccounts();showStatus('Sign in to save your accounts. You can still review any public Chess.com or Lichess username above.');return;}
   const {data,error}=await supabase.from('player_chess_accounts').select('id,provider,username,created_at').order('provider').order('username');
   if(error){showStatus('Could not load saved accounts: '+error.message,true);return;}
@@ -50,5 +49,5 @@ removeButton.addEventListener('click',async()=>{
   accounts=accounts.filter(item=>item.id!==id);renderAccounts();
   showStatus('Removed saved account '+account.username+'.');
 });
-supabase.auth.onAuthStateChange(()=>{loadAccounts();});
-loadAccounts();
+supabase.auth.onAuthStateChange((_event,session)=>{loadAccounts(session);});
+supabase.auth.getSession().then(({data:{session}})=>loadAccounts(session));
