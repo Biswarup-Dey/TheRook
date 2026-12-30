@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
   <script src="./analysis.js?v=20261228-12" defer></script>
   <script src="./analysis-ui.js?v=7" defer></script>
+  <script type="module" src="./analysis-accounts.js?v=1"></script>
 </head>
 <body>
   <button class="settings-trigger settings-floating" id="settingsOpen" type="button" style="position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;">⚙ SETTINGS</button>
@@ -43,6 +44,13 @@
           <input id="gameUsername" type="text" autocomplete="off" spellcheck="false" placeholder="Enter username" aria-label="Chess username">
           <button id="fetchGamesBtn" class="secondary" type="button">FETCH GAMES</button>
         </div>
+        <div class="saved-accounts-controls">
+          <label for="savedChessAccount">SAVED ACCOUNTS</label>
+          <select id="savedChessAccount"><option value="">Choose a saved account</option></select>
+          <button id="saveChessAccountBtn" class="secondary" type="button">SAVE THIS ACCOUNT</button>
+          <button id="removeChessAccountBtn" class="secondary" type="button" disabled>REMOVE</button>
+        </div>
+        <p class="saved-account-hint">Save your own Chess.com or Lichess accounts here. To review a friend, enter their public username above and fetch games.</p>
         <p id="fetchGamesStatus" class="fetch-status" role="status">Your last account is remembered on this device. Latest public games refresh every 5 minutes and when you return.</p>
         <div id="fetchedGamesList" class="fetched-games-list" hidden></div>
       </section>
