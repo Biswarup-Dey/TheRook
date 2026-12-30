@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3edb8">
+<title>Player Profile — TheRook</title>
+<link rel="stylesheet" href="./player.css">
+<script type="module" src="./player.js"></script>
+</head>
+<body>
+<header class="topbar"><a href="./index.html">♜ THE ROOK</a><span>FRIENDSHIP REQUIRES A LITTLE RECONNAISSANCE.</span><a href="./friends.html">BACK TO FRIENDS</a></header>
+<main class="page">
+<a class="back-link" href="./friends.html">← BACK TO FRIEND SEARCH</a>
+<section id="signedOut" class="panel message-panel" hidden><h1>Members only, mysterious blunderer.</h1><p>Sign in to visit player profiles and make new rivals.</p><a class="button" href="./login.html">SIGN IN →</a></section>
+<section id="profileLoading" class="panel message-panel"><p>Checking the archives. The horse is looking for the right file.</p></section>
+<section id="profileMissing" class="panel message-panel" hidden><h1>Profile not found.</h1><p>That username may have moved to a different square.</p><a class="button" href="./friends.html">SEARCH AGAIN →</a></section>
+<article id="profileCard" class="panel profile-card" hidden>
+<div class="profile-head"><img id="profileAvatar" class="avatar" src="./Assets/Default.jpg" alt="Default profile picture"><div><span class="label">PLAYER DOSSIER</span><h1 id="profileName"></h1><p class="subtitle">Known to the board. Possibly known to the blunders.</p></div></div>
+<section class="bio-section"><h2>ABOUT THIS BLUNDERER</h2><p id="profileBio" class="bio"></p></section>
+<div class="profile-actions"><p id="profileNote" class="status" role="status" aria-live="polite"></p><button id="friendRequest" class="button" type="button">SEND FRIEND REQUEST</button><a class="button secondary" href="./friends.html">BACK TO FRIENDS</a></div>
+</article>
+</main>
+</body></html>

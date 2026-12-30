@@ -46,7 +46,29 @@ async function renderSocial(){
  }
 }
 async function respond(id,accept){try{const {error}=await supabase.rpc('respond_friend_request',{p_request_id:id,p_accept:accept});if(error)throw error;note(accept?'Friend accepted. Your future blunders are now a group project.':'Request declined. A rare defensive masterclass.');await getSnapshot()}catch(e){note(e.message,true)}}
-$('friendForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('friendUsername').value.trim();try{const {error}=await supabase.rpc('send_friend_request',{p_username:name});if(error)throw error;$('friendUsername').value='';note('Friend request sent. Prepare a compliment for when they hang your queen.');await getSnapshot()}catch(err){note(err.message,true)}});
+let searchTimer=null,searchVersion=0;
+function renderPlayerSuggestions(rows){
+ const box=$('searchResults');box.replaceChildren();
+ if(!rows?.length){const p=document.createElement('p');p.className='empty';p.textContent='No close matches. Chess has many usernames and even more ways to disappoint.';box.append(p);return}
+ for(const player of rows){
+  const row=document.createElement('div');row.className='search-result';
+  const name=document.createElement('strong');name.textContent='♟ '+player.username;
+  const link=document.createElement('a');link.className='small-button';link.href='./player.html?id='+encodeURIComponent(player.user_id);link.textContent='VIEW PROFILE';
+  row.append(name,link);box.append(row)
+ }
+}
+async function searchPlayers(){
+ const query=$('friendUsername').value.trim(),version=++searchVersion;
+ if(query.length<2){$('searchResults').replaceChildren();const p=document.createElement('p');p.className='empty';p.textContent='Type at least 2 letters to summon likely blunderers.';$('searchResults').append(p);return}
+ if(!/^[A-Za-z0-9_]{2,20}$/.test(query)){note('Usernames use letters, numbers, or underscores. The board is complicated enough.',true);return}
+ $('searchResults').replaceChildren();const loading=document.createElement('p');loading.className='empty';loading.textContent='Checking the username archives…';$('searchResults').append(loading);
+ const {data,error}=await supabase.rpc('search_public_players',{p_query:query});
+ if(version!==searchVersion)return;
+ if(error){note(error.message,true);return}
+ renderPlayerSuggestions(data||[])
+}
+$('friendForm').addEventListener('submit',async e=>{e.preventDefault();clearTimeout(searchTimer);await searchPlayers()});
+$('friendUsername').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPlayers,250)});
 function openChat(friend){chatFriend=friend;$('chatTarget').textContent='CHAT WITH '+friend.username.toUpperCase();$('chatInput').disabled=false;$('chatForm').querySelector('button').disabled=false;loadChat()}
 async function loadChat(){
  if(!chatFriend)return;
