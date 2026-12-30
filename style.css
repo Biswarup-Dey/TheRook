@@ -313,3 +313,8 @@ img { max-width: 100%; }
     animation-duration:.01ms!important; animation-delay:0ms!important;
   }
 }
+
+/* Leave clean vertical lanes for the rook, logo, button, count, and roast. */
+.magnus{bottom:30%}
+.intro-logo{bottom:22%;width:56px;height:56px}
+@media(max-width:560px){.magnus{bottom:30%}.intro-logo{bottom:22%;width:52px;height:52px}}
