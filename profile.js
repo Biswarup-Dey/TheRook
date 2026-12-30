@@ -1,1 +1,138 @@
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';const s=createClient('https://gztecqttasakdareljqa.supabase.co','sb_publishable_RHF-JXy9EkEwsutVJVhfIw_fZNUHDSN');const $=id=>document.getElementById(id);const {data:{session}}=await s.auth.getSession();if(!session){$('signedOut').hidden=false}else{$('profile').hidden=false;const uid=session.user.id;let path=null;const {data:p}=await s.from('player_profiles').select('*').eq('user_id',uid).maybeSingle();if(p){$('bio').value=p.bio||'';path=p.avatar_path;if(path){const {data}=await s.storage.from('profile-photos').createSignedUrl(path,3600);if(data)$('avatarPreview').src=data.signedUrl}}async function list(){const {data,error}=await s.from('player_chess_accounts').select('id,provider,username').order('provider');const box=$('accounts');box.replaceChildren();if(error){$('status').textContent=error.message;return}for(const a of data||[]){const row=document.createElement('div');row.className='account-row';const t=document.createElement('span');t.textContent=(a.provider==='chesscom'?'Chess.com':'Lichess')+' · '+a.username;const b=document.createElement('button');b.type='button';b.textContent='REMOVE';b.onclick=async()=>{await s.from('player_chess_accounts').delete().eq('id',a.id);list()};row.append(t,b);box.append(row)}}await list();$('profileForm').onsubmit=async e=>{e.preventDefault();const f=$('avatarFile').files[0];if(f){if(f.size>1048576){$('status').textContent='Photo is over the 1 MB limit.';return}const ext=f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg';path=uid+'/avatar.'+ext;const {error}=await s.storage.from('profile-photos').upload(path,f,{upsert:true,contentType:f.type});if(error){$('status').textContent=error.message;return}const {data}=await s.storage.from('profile-photos').createSignedUrl(path,3600);$('avatarPreview').src=data.signedUrl}const {error}=await s.from('player_profiles').upsert({user_id:uid,bio:$('bio').value,avatar_path:path});$('status').textContent=error?error.message:'Profile saved. A bio is not a chess strategy, but it helps.'};$('accountForm').onsubmit=async e=>{e.preventDefault();const {error}=await s.from('player_chess_accounts').insert({user_id:uid,provider:$('provider').value,username:$('chessUsername').value.trim()});$('status').textContent=error?error.message:'Account saved. Your future self owes you one.';if(!error){$('chessUsername').value='';list()}}}
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient('https://gztecqttasakdareljqa.supabase.co', 'sb_publishable_RHF-JXy9EkEwsutVJVhfIw_fZNUHDSN');
+const $ = id => document.getElementById(id);
+const DEFAULT_AVATAR = 'Assets/Default.jpg';
+const avatar = $('avatarPreview');
+let avatarPath = null;
+
+function showDefaultAvatar() {
+  avatar.src = DEFAULT_AVATAR;
+}
+avatar.onerror = () => {
+  if (!avatar.dataset.fallbackApplied) {
+    avatar.dataset.fallbackApplied = 'true';
+    showDefaultAvatar();
+  }
+};
+
+const { data: { session } } = await supabase.auth.getSession();
+if (!session) {
+  showDefaultAvatar();
+  $('signedOut').hidden = false;
+} else {
+  $('profile').hidden = false;
+  const userId = session.user.id;
+  const { data: profile } = await supabase.from('player_profiles')
+    .select('bio,avatar_path').eq('user_id', userId).maybeSingle();
+
+  if (profile) {
+    $('bio').value = profile.bio || '';
+    avatarPath = profile.avatar_path || null;
+    if (avatarPath) {
+      const { data } = await supabase.storage.from('profile-photos').createSignedUrl(avatarPath, 3600);
+      if (data?.signedUrl) avatar.src = data.signedUrl;
+      else showDefaultAvatar();
+    } else showDefaultAvatar();
+  } else showDefaultAvatar();
+
+  async function listAccounts() {
+    const { data, error } = await supabase.from('player_chess_accounts')
+      .select('id,provider,username').order('provider');
+    const box = $('accounts');
+    box.replaceChildren();
+    if (error) {
+      $('status').textContent = error.message;
+      return;
+    }
+    for (const account of data || []) {
+      const row = document.createElement('div');
+      row.className = 'account-row';
+      const text = document.createElement('span');
+      text.textContent = (account.provider === 'chesscom' ? 'Chess.com' : 'Lichess') + ' · ' + account.username;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'REMOVE';
+      remove.addEventListener('click', async () => {
+        const { error: deleteError } = await supabase.from('player_chess_accounts').delete().eq('id', account.id);
+        if (deleteError) $('status').textContent = deleteError.message;
+        else await listAccounts();
+      });
+      row.append(text, remove);
+      box.append(row);
+    }
+  }
+  await listAccounts();
+
+  $('profileForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const file = $('avatarFile').files[0];
+    let nextPath = avatarPath;
+    if (file) {
+      if (file.size > 1048576) {
+        $('status').textContent = 'Photo is over the 1 MB limit.';
+        return;
+      }
+      const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+      nextPath = userId + '/avatar.' + ext;
+      const { error } = await supabase.storage.from('profile-photos')
+        .upload(nextPath, file, { upsert: true, contentType: file.type });
+      if (error) {
+        $('status').textContent = error.message;
+        return;
+      }
+      const { data } = await supabase.storage.from('profile-photos').createSignedUrl(nextPath, 3600);
+      if (data?.signedUrl) avatar.src = data.signedUrl;
+    }
+
+    const { error } = await supabase.from('player_profiles').upsert({
+      user_id: userId,
+      bio: $('bio').value,
+      avatar_path: nextPath
+    });
+    if (error) {
+      $('status').textContent = error.message;
+      return;
+    }
+    if (avatarPath && avatarPath !== nextPath) {
+      await supabase.storage.from('profile-photos').remove([avatarPath]);
+    }
+    avatarPath = nextPath;
+    $('status').textContent = 'Profile saved. A bio is not a chess strategy, but it helps.';
+  });
+
+  $('removeAvatar').addEventListener('click', async () => {
+    if (!avatarPath) {
+      showDefaultAvatar();
+      $('status').textContent = 'The default mugshot is already on duty.';
+      return;
+    }
+    if (!window.confirm('Remove your profile photo and use the default?')) return;
+    const oldPath = avatarPath;
+    const { error } = await supabase.from('player_profiles')
+      .upsert({ user_id: userId, bio: $('bio').value, avatar_path: null });
+    if (error) {
+      $('status').textContent = error.message;
+      return;
+    }
+    await supabase.storage.from('profile-photos').remove([oldPath]);
+    avatarPath = null;
+    $('avatarFile').value = '';
+    showDefaultAvatar();
+    $('status').textContent = 'Photo removed. The default is ready to judge your opening.';
+  });
+
+  $('accountForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const { error } = await supabase.from('player_chess_accounts').insert({
+      user_id: userId,
+      provider: $('provider').value,
+      username: $('chessUsername').value.trim()
+    });
+    $('status').textContent = error ? error.message : 'Account saved. Your future self owes you one.';
+    if (!error) {
+      $('chessUsername').value = '';
+      await listAccounts();
+    }
+  });
+}
