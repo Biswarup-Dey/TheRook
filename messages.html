@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3edb8">
+<title>Inbox — TheRook</title>
+<link rel="stylesheet" href="./messages.css">
+<script type="module" src="./messages.js"></script>
+</head>
+<body>
+<header class="messages-topbar"><a href="./index.html">♜ THE ROOK</a><span>THE INBOX: WHERE “NICE MOVE” AND “WHAT WAS THAT” LIVE TOGETHER</span><a href="./friends.html">FRIENDS & FEUDS</a></header>
+<main class="messages-page">
+<div class="messages-heading"><div><p class="eyebrow">SOCIAL CHESS, UNSOCIAL COMMENTARY</p><h1>YOUR INBOX</h1><p>Every friend, every conversation, and a suspicious number of “ggs”.</p></div><a class="friends-link" href="./friends.html">MANAGE FRIENDS →</a></div>
+<section id="signedOut" class="signed-out" hidden><h2>First, identify this blunderer.</h2><p>Your chats are private. Sign in to see who is currently roasting your last move.</p><a class="button" href="./login.html">SIGN IN →</a></section>
+<section id="inbox" class="inbox" hidden>
+<aside class="conversation-panel">
+<div class="list-heading"><h2>CONVERSATIONS</h2><span id="conversationCount">0</span></div>
+<label class="search-label" for="conversationSearch">SEARCH FRIENDS</label>
+<input id="conversationSearch" class="conversation-search" type="search" placeholder="Find a rival…">
+<div id="conversationList" class="conversation-list"><p class="empty">Loading the receipts…</p></div>
+<p class="panel-foot">No new blunders? They may be preparing a reply.</p>
+</aside>
+<section class="thread-panel" aria-label="Chat conversation">
+<header id="threadHeader" class="thread-header">
+<img id="threadAvatar" src="./Assets/Default.jpg" alt="Friend profile photo">
+<div><h2 id="threadName">PICK A CONVERSATION</h2><p id="threadCaption">Choose a friend. The awkward silence is optional.</p></div>
+<a id="threadProfile" href="./friends.html" aria-label="Open friends page">♟</a>
+</header>
+<div id="messageList" class="message-list"><div class="thread-empty"><span aria-hidden="true">♟</span><p>Your chat is waiting. Like your opponent, it has no idea what you're planning.</p></div></div>
+<form id="messageForm" class="message-form">
+<label class="sr-only" for="messageInput">Message</label>
+<input id="messageInput" maxlength="500" autocomplete="off" placeholder="Say something kind. Or legally roast their opening." disabled>
+<button class="button" type="submit" disabled>SEND</button>
+</form>
+<p id="messageStatus" class="message-status" role="status" aria-live="polite"></p>
+</section>
+</section>
+</main>
+</body>
+</html>
