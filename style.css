@@ -386,3 +386,16 @@ img { max-width: 100%; }
   }
   .menu.visible { animation-duration: .01ms !important; animation-delay: 0ms !important; }
 }
+
+/* Give the Brilliant badge enough room to read at a glance. */
+.brilliant {
+  width: min(18vw, 128px);
+  height: min(18vw, 128px);
+}
+@media (max-width: 560px) {
+  .brilliant {
+    left: calc(50% + 9vw);
+    width: min(25vw, 112px);
+    height: min(25vw, 112px);
+  }
+}

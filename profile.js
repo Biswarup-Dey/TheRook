@@ -25,6 +25,10 @@ if (!session) {
   $('signedOut').hidden = false;
 } else {
   $('profile').hidden = false;
+  const username = session.user.user_metadata?.username || session.user.email?.split('@')[0] || 'Unknown blunderer';
+  const usernameLine = $('profileUsername');
+  usernameLine.textContent = 'YOUR USERNAME · ' + username;
+  usernameLine.hidden = false;
   const userId = session.user.id;
   const { data: profile } = await supabase.from('player_profiles')
     .select('bio,avatar_path').eq('user_id', userId).maybeSingle();
