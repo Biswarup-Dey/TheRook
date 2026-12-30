@@ -273,3 +273,43 @@ img { max-width: 100%; }
     max-height:52px!important;
   }
 }
+
+
+/* Intro count joins the entrance and sits in the button-to-roast gap. */
+.intro-user-count {
+  position:absolute;
+  left:50%;
+  bottom:5%;
+  z-index:2;
+  margin:0;
+  transform:translateX(-50%) translateY(14px);
+  opacity:0;
+  white-space:nowrap;
+  text-align:center;
+  text-shadow:0 1px 0 var(--paper);
+}
+.continue { bottom:14%; }
+.intro-roast { bottom:-1%; }
+@keyframes count-in {
+  to { opacity:1; transform:translateX(-50%) translateY(0); }
+}
+.intro.play .intro-user-count { animation:count-in .45s cubic-bezier(.2,.8,.2,1) 3.75s both; }
+.intro.play .intro-roast { animation:roast-in .4s ease 3.25s both; }
+.tile-chat { background:var(--purple); transform:rotate(-.7deg); }
+.tile-chat:hover { transform:translateY(-7px) rotate(0); }
+.chat-tile-icon {
+  width:70px;height:70px;display:grid;place-items:center;margin:0 0 10px;
+  background:var(--paper);border:3px solid var(--ink);border-radius:12px;
+  box-shadow:3px 3px 0 var(--ink);font-size:2.8rem;transform:rotate(4deg);
+}
+@media(max-width:560px) {
+  .continue { bottom:15%; }
+  .intro-user-count { bottom:7%; }
+  .intro-roast { bottom:-1%; }
+  .tile-chat,.tile-chat:hover { transform:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .intro-user-count,.rook,.brilliant,.magnus,.intro-logo,.intro-roast,.continue,.menu.visible {
+    animation-duration:.01ms!important; animation-delay:0ms!important;
+  }
+}
