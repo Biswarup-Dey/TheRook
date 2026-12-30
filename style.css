@@ -266,3 +266,6 @@ img { max-width: 100%; }
     max-height:52px!important;
   }
 }
+
+.intro-user-count{position:absolute;bottom:30%;z-index:2;padding:7px 13px;background:var(--green);border:2px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);font:clamp(.72rem,2.2vw,.95rem) 'Luckiest Guy',Impact,sans-serif;transform:rotate(2deg)}
+.intro-user-count strong{font-size:1.18em}

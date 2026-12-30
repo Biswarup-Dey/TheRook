@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>TheRook — Chess, but with questionable decisions</title>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
   <link rel="stylesheet" href="settings.css?v=5">
   <link rel="stylesheet" href="donation.css?v=1">
   <script src="script.js?v=8" defer></script>
+  <script type="module" src="user-count.js?v=1"></script>
 </head>
 <body>
   <button class="settings-trigger settings-floating" id="settingsOpen" type="button" style="position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;">⚙ SETTINGS</button>
   <section class="intro" id="intro" aria-label="TheRook intro">
     <div class="stage">
       <div class="intro-caption">WELCOME, FUTURE BLUNDER MACHINE</div>
+      <div class="intro-user-count" aria-live="polite">Used by <strong id="activeUserCount">…</strong> blunderers</div>
       <img class="rook" src="Assets/WhiteRook.jpg" alt="White chess rook">
       <img class="brilliant" src="Assets/Brilliant.png" alt="Brilliant move">
       <img class="magnus" src="Assets/BrilliantMagnus.jpg" alt="Magnus meme reaction">
@@ -27,7 +29,7 @@
   <main class="menu" id="menu">
     <header class="top">
       <img class="brand-logo" src="Assets/Logo.png" alt="TheRook"><small class="studio-credit">BY LOKOU STUDIOS</small>
-      <a class="puzzle-nav" href="./puzzle.html">♞ PUZZLES</a><div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
+      <a class="puzzle-nav" href="./puzzle.html">♞ PUZZLES</a><a class="puzzle-nav" href="./login.html">♟ ACCOUNT</a><div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
     </header>
     <section class="hero">
       <div class="eyebrow">🚨 ATTENTION: A CHESS PLAYER HAS ENTERED THE BUILDING 🚨</div>

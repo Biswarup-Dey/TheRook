@@ -326,3 +326,10 @@ footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 .promotion-piece.black{color:#171323;text-shadow:0 1px 1px #fff}
 .promotion-name{font:.72rem 'Luckiest Guy',Impact,sans-serif}
 @media(max-width:420px){.promotion-picker{padding:16px}.promotion-choices{gap:6px}.promotion-choice{min-height:94px}.promotion-name{font-size:.62rem}}
+
+.saved-accounts-controls{display:grid;grid-template-columns:minmax(160px,1fr) auto auto;gap:8px;align-items:end;margin-top:14px}
+.saved-accounts-controls label{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.08em}
+.saved-accounts-controls select{min-width:0;padding:11px;border:1px solid var(--line,#c9c394);background:#fffdf0;color:inherit;font:inherit}
+.saved-accounts-controls button{padding:10px 12px;font-size:11px}
+.saved-account-hint{margin:8px 0;color:#647168;font-size:12px;line-height:1.45}
+@media(max-width:600px){.saved-accounts-controls{grid-template-columns:1fr 1fr}.saved-accounts-controls select{grid-column:1/-1}.saved-accounts-controls label{grid-column:1/-1}}
