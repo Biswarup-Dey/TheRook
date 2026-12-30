@@ -340,3 +340,29 @@ img { max-width: 100%; }
 .magnus{bottom:30%}
 .intro-logo{bottom:22%;width:56px;height:56px}
 @media(max-width:560px){.magnus{bottom:30%}.intro-logo{bottom:22%;width:52px;height:52px}}
+
+/* Keep the intro pieces visible when reduced-motion overrides the entrance transforms. */
+.brilliant {
+  width: min(18vw, 128px);
+  height: min(18vw, 128px);
+}
+@media (max-width: 560px) {
+  .rook { width: min(34vw, 150px); height: min(28vh, 180px); }
+  .brilliant {
+    left: calc(50% + 9vw);
+    width: min(25vw, 112px);
+    height: min(25vw, 112px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro.play .rook,
+  .intro.play .brilliant,
+  .intro.play .magnus,
+  .intro.play .intro-logo,
+  .intro.play .intro-roast {
+    transform: none !important;
+  }
+  .intro.play .continue {
+    transform: translate(-50%, 0) !important;
+  }
+}
