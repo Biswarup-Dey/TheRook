@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3edb8">
   <title>TheRook — Chess, but with questionable decisions</title>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="settings.css?v=5">
   <link rel="stylesheet" href="donation.css?v=1">
-  <script src="script.js?v=8" defer></script>
+  <script src="script.js?v=9" defer></script>
   <script type="module" src="user-count.js?v=2"></script>
 </head>
 <body>
@@ -16,20 +16,20 @@
   <section class="intro" id="intro" aria-label="TheRook intro">
     <div class="stage">
       <div class="intro-caption">WELCOME, FUTURE BLUNDER MACHINE</div>
-      <div class="intro-user-count" aria-live="polite">Used by <strong id="activeUserCount">…</strong> <span id="activeUserLabel">blunderers</span></div>
       <img class="rook" src="Assets/WhiteRook.jpg" alt="White chess rook">
       <img class="brilliant" src="Assets/Brilliant.png" alt="Brilliant move">
       <img class="magnus" src="Assets/BrilliantMagnus.jpg" alt="Magnus meme reaction">
       <img class="intro-logo" src="Assets/Logo.png" alt="TheRook logo">
       <div class="intro-roast">CALM DOWN. IT WAS PROBABLY A BLUNDER.</div>
       <button class="continue" id="continueBtn" type="button">I'M READY TO GET HUMBLED →</button>
+      <div class="intro-user-count" aria-live="polite">Used by <strong id="activeUserCount">…</strong> <span id="activeUserLabel">blunderers</span></div>
     </div>
   </section>
 
   <main class="menu" id="menu">
     <header class="top">
       <img class="brand-logo" src="Assets/Logo.png" alt="TheRook"><small class="studio-credit">BY LOKOU STUDIOS</small>
-      <a class="puzzle-nav" href="./puzzle.html">♞ PUZZLES</a><a class="puzzle-nav" href="./login.html">♟ ACCOUNT</a><a class="puzzle-nav" href="./profile.html">♜ PROFILE</a><a class="puzzle-nav" href="./friends.html">♜ FRIENDS & FEUDS</a><div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
+      <a class="puzzle-nav" href="./puzzle.html">♞ PUZZLES</a><a class="puzzle-nav" href="./login.html">♟ ACCOUNT</a><a class="puzzle-nav" href="./profile.html">♜ PROFILE</a><a class="puzzle-nav" href="./friends.html">♜ FRIENDS & FEUDS</a><a class="puzzle-nav" href="./messages.html">✉ CHAT</a><div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
     </header>
     <section class="hero">
       <div class="eyebrow">🚨 ATTENTION: A CHESS PLAYER HAS ENTERED THE BUILDING 🚨</div>
@@ -42,6 +42,7 @@
       <a class="tile tile-analysis" href="analysis.html"><img class="tile-image" src="Assets/Analyse.jpg" alt="Chess analysis illustration"><b>ANALYSE MY CRIMES</b><small>Let's find out exactly where your position filed a missing-person report.</small><span class="tile-stamp">EXPOSE ME</span></a>
       <a class="tile tile-puzzles" href="./puzzle.html"><img class="tile-image" src="Assets/puzzle.jpg" alt="Puzzle Torture chess puzzle"><b>PUZZLE TORTURE</b><small>Hundreds of ways to get humbled. Find the winning move, genius.</small><span class="tile-stamp">BRAIN DAMAGE*</span></a>
       <a class="tile tile-friends" href="./friends.html"><img class="tile-image" src="Assets/PlayWithFriends.jpg" alt="Play chess with a friend"><b>PLAY A FRIEND</b><small>Challenge your favorite rival. Win gracefully. Roast them responsibly.</small><span class="tile-stamp">FRIENDSHIP AT RISK</span></a>
+      <a class="tile tile-chat" href="./messages.html"><span class="chat-tile-icon" aria-hidden="true">✉</span><b>CHAT YOUR FRIENDS</b><small>All your conversations in one place. More organized than your opening prep.</small><span class="tile-stamp">OPEN INBOX</span></a>
     </section>
     <section class="support-home" aria-label="Support TheRook"><a href="donate.html"><span aria-hidden="true">♜</span><strong>SUPPORT THE DEVELOPER</strong><small>Enjoying TheRook? Every bit of support is optional and appreciated.</small><b>DONATE →</b></a></section>
     <footer class="footer">MADE FOR CHESS NERDS, BLUNDER ENJOYERS & PEOPLE WHO SAY "I HAD A PLAN".<small class="studio-credit">BY LOKOU STUDIOS</small></footer>

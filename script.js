@@ -1,24 +1,38 @@
 const intro = document.getElementById("intro");
 const menu = document.getElementById("menu");
 const continueButton = document.getElementById("continueBtn");
+const INTRO_KEY = "therookIntroSeen";
+
+function hasSeenIntro() {
+  try { return sessionStorage.getItem(INTRO_KEY) === "yes"; }
+  catch { return false; }
+}
+
+function showMenu() {
+  intro.classList.add("done");
+  menu.classList.add("visible");
+  document.body.style.overflow = "auto";
+}
 
 function replayIntro() {
+  if (hasSeenIntro()) {
+    showMenu();
+    return;
+  }
+
+  try { sessionStorage.setItem(INTRO_KEY, "yes"); } catch {}
   intro.classList.remove("play", "done");
   menu.classList.remove("visible");
   document.body.style.overflow = "hidden";
 
-  // Force the browser to commit the reset styles before starting again.
   void intro.offsetWidth;
   requestAnimationFrame(() => {
     requestAnimationFrame(() => intro.classList.add("play"));
   });
 }
 
-continueButton.addEventListener("click", () => {
-  intro.classList.add("done");
-  menu.classList.add("visible");
-  document.body.style.overflow = "auto";
+continueButton.addEventListener("click", showMenu);
+window.addEventListener("pageshow", event => {
+  if (event.persisted || hasSeenIntro()) showMenu();
+  else replayIntro();
 });
-
-// Also restart when the browser restores this page from its back/forward cache.
-window.addEventListener("pageshow", replayIntro);
