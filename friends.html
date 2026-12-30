@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3edb8">
+<title>Friends & Feuds — TheRook</title>
+<link rel="stylesheet" href="./friends.css?v=1">
+<script type="module" src="./friends.js?v=1"></script>
+</head>
+<body>
+<header class="topbar"><a href="./index.html">♜ THE ROOK</a><span>FRIENDSHIP IS TEMPORARY. BLUNDERS ARE FOREVER.</span><a href="./index.html">BACK TO MENU</a></header>
+<main class="page">
+<section class="hero"><p class="eyebrow">SOCIAL CHESS, UNSOCIAL COMMENTARY</p><h1>FRIENDS <em>& FEUDS</em></h1><p>Invite your favorite rival. Talk a little trash. Then prove it over the board. We will praise good moves and roast the rest equally.</p></section>
+<div id="signedOut" class="panel signed-out" hidden><h2>Hold up, anonymous blunderer.</h2><p>Sign in before we let you challenge people to chess crimes.</p><a class="button" href="./login.html">SIGN IN →</a></div>
+<div id="socialApp" hidden>
+<section class="panel add-friend"><div><span class="label">01 / FIND YOUR RIVAL</span><h2>ADD A FRIEND</h2><p>Enter their TheRook username. No username? No friendship. We have standards.</p></div><form id="friendForm"><label class="sr-only" for="friendUsername">Friend username</label><input id="friendUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Their chess name" required><button class="button" type="submit">SEND CHALLENGE TO THEIR INBOX</button></form><p id="globalStatus" class="status" role="status" aria-live="polite"></p></section>
+<div class="columns">
+<section class="panel"><div class="panel-head"><span class="label">02 / YOUR SOCIAL DAMAGE</span><span class="stamp">MUTUAL FRIENDS</span></div><div id="friendList" class="friend-list"><p class="empty">Your friend list is quieter than your opening prep.</p></div>
+<div class="panel-head requests-head"><span class="label">REQUESTS</span></div><div id="requestList" class="request-list"><p class="empty">No pending challenges. Suspiciously peaceful.</p></div></section>
+<section class="panel chat-panel"><div class="panel-head"><span class="label">03 / TRASH TALK, WITH A 50-MESSAGE MEMORY</span></div><div id="chatTarget" class="chat-target">Choose a friend to open the chat.</div><div id="chatMessages" class="messages"><p class="empty">Compliments accepted. Excuses will be archived for 7 seconds in your memory.</p></div><form id="chatForm" class="chat-form"><label class="sr-only" for="chatInput">Message</label><input id="chatInput" maxlength="500" placeholder="Say something brave…" disabled><button class="button" type="submit" disabled>SEND</button></form><p class="tiny">Only the latest 50 messages per friend are kept. Keep it friendly; the board is mean enough.</p></section>
+</div>
+<section class="panel games-panel"><div class="panel-head"><span class="label">04 / FRIENDLY FIRE</span><span class="stamp">LEGAL MOVES ONLY. YOUR EXCUSES REMAIN UNCHECKED.</span></div><div class="game-layout"><div id="matchList" class="match-list"><p class="empty">Challenge a friend to start a game.</p></div><div class="board-wrap"><div id="gameCaption" class="game-caption">Pick an active match, or challenge a friend above.</div><div id="friendBoard" class="friend-board" aria-label="Chess board"></div><p id="gameStatus" class="status" role="status" aria-live="polite"></p></div></div></section>
+</div>
+</main>
+</body></html>
