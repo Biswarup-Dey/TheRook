@@ -117,6 +117,7 @@ if (!session) {
       saveButton.textContent = originalLabel;
     }
   });
+  if ($('status').textContent === 'Loading your profile…') $('status').textContent = '';
   saveButton.disabled = false;
 
   $('removeAvatar').addEventListener('click', async () => {
