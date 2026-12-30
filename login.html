@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3edb8">
+<title>TheRook — Account</title><link rel="stylesheet" href="auth.css">
+<script type="module" src="auth.js"></script>
+</head>
+<body>
+<main class="auth-card">
+<a class="back" href="./">← Back to TheRook</a>
+<div class="eyebrow">THE ROOK CLUB</div><h1>Your next move<br><span>starts here.</span></h1>
+<p class="intro">Sign in to your chess corner, or create an account to get started.</p>
+<form id="auth-form">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+<button id="submit" type="submit">Sign in</button>
+</form>
+<button id="toggle" class="text-button" type="button">New here? Create an account</button>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="account" hidden><p>Signed in as <strong id="user-email"></strong></p><button id="signout" class="secondary" type="button">Sign out</button></section>
+<p class="fine">Email confirmation may be required before your first sign in.</p>
+</main></body></html>
