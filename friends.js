@@ -28,7 +28,7 @@ function renderSocial(){
  }
  if(!social.matches?.length){const p=document.createElement('p');p.className='empty';p.textContent='Challenge a friend to start a game.';matches.append(p)}
  for(const match of social.matches||[]){
-  const other=match.white===session.user.user_metadata?.username?match.black:match.white;
+  const other=match.white_id===session.user.id?match.black:match.white;
   const row=document.createElement('div');row.className='match-row';const title=document.createElement('strong');title.textContent='vs '+other+' · '+(match.turn_user_id===session.user.id?'YOUR TURN':'THEIR TURN');row.append(title,makeButton('OPEN BOARD',()=>openMatch(match.id)));matches.append(row)
  }
 }
@@ -87,5 +87,5 @@ if(session){
  .on('postgres_changes',{event:'*',schema:'public',table:'friend_messages'},()=>{if(chatFriend)loadChat()})
  .on('postgres_changes',{event:'*',schema:'public',table:'friend_matches'},async payload=>{if(activeMatch&&payload.new?.id===activeMatch.id){await openMatch(activeMatch.id);await getSnapshot()}})
  .subscribe();
- setInterval(()=>{if(activeMatch)openMatch(activeMatch.id);if(chatFriend)loadChat()},10000)
+ setInterval(()=>{getSnapshot();if(activeMatch)openMatch(activeMatch.id);if(chatFriend)loadChat()},10000)
 }
