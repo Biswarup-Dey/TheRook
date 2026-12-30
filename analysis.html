@@ -44,13 +44,8 @@
           <input id="gameUsername" type="text" autocomplete="off" spellcheck="false" placeholder="Enter username" aria-label="Chess username">
           <button id="fetchGamesBtn" class="secondary" type="button">FETCH GAMES</button>
         </div>
-        <div class="saved-accounts-controls">
-          <label for="savedChessAccount">SAVED ACCOUNTS</label>
-          <select id="savedChessAccount"><option value="">Choose a saved account</option></select>
-          <button id="saveChessAccountBtn" class="secondary" type="button">SAVE THIS ACCOUNT</button>
-          <button id="removeChessAccountBtn" class="secondary" type="button" disabled>REMOVE</button>
-        </div>
-        <p class="saved-account-hint">Save your own Chess.com or Lichess accounts here. To review a friend, enter their public username above and fetch games.</p>
+        <div class="saved-accounts-controls"><label for="savedChessAccount">YOUR SAVED ACCOUNTS</label><select id="savedChessAccount"><option value="">Choose a saved account</option></select><a class="secondary" href="./profile.html">MANAGE IN PROFILE</a></div>
+        <p class="saved-account-hint">To review a friend, enter their public username above and fetch games.</p>
         <p id="fetchGamesStatus" class="fetch-status" role="status">Your last account is remembered on this device. Latest public games refresh every 5 minutes and when you return.</p>
         <div id="fetchedGamesList" class="fetched-games-list" hidden></div>
       </section>
