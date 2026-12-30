@@ -636,7 +636,7 @@ await micropip.install("python-chess==1.999")`);
       }
     };
     worker.onerror=(e)=>{clearTimeout(timeout);analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Stockfish could not start."; $("verdict").textContent="ENGINE ERROR"; $("verdict").className="verdict bad"; $("engineDetail").textContent="Could not load the local engine at Assets/stockfish/stockfish-19-lite-single.js or its matching WASM file. "+(e.message||"The browser reported a worker loading error.")+(e.filename?" ("+e.filename+":"+e.lineno+")":"")+". Check that both files are published by GitHub Pages.";};
-    const uciHandshake=setTimeout(()=>{if(analysisRunning&&!ready){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Stockfish did not answer UCI."; $("engineDetail").textContent="The engine file loaded, but did not send uciok within 20 seconds. Check that the JavaScript and matching WASM files are both deployed."; }},20000);
+    const uciHandshake=setTimeout(()=>{if(analysisRunning&&!ready){analysisRunning=false;stopEngine(worker);$("analyseBtn").disabled=false;renderBranches();$("engineStatus").textContent="Stockfish did not answer UCI."; $("engineDetail").textContent="Stockfish is still starting. On slower mobile connections, its WebAssembly download may take longer. Wait up to 90 seconds, then check that the JavaScript and matching WASM files are reachable."; }},90000);
     worker.postMessage("uci");
     function runNext(){
       const fen=positions[ply];
