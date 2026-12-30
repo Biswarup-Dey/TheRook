@@ -1,0 +1,91 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { Chess } from 'https://esm.sh/chess.js@1.4.0';
+const supabase=createClient('https://gztecqttasakdareljqa.supabase.co','sb_publishable_RHF-JXy9EkEwsutVJVhfIw_fZNUHDSN');
+const $=id=>document.getElementById(id);
+let session=null,social={friends:[],requests:[],matches:[]},chatFriend=null,activeMatch=null,game=new Chess(),selectedSquare=null,busy=false;
+const pieces={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
+function note(text,bad=false){$('globalStatus').textContent=text;$('globalStatus').style.color=bad?'#b0225d':''}
+function handle(id){return String(id||'').slice(0,36)}
+function makeButton(label,action,alt=false){const b=document.createElement('button');b.type='button';b.className='small-button'+(alt?' alt':'');b.textContent=label;b.addEventListener('click',action);return b}
+async function getSnapshot(){
+ const {data,error}=await supabase.rpc('get_social_snapshot');
+ if(error)throw error;social=data||{friends:[],requests:[],matches:[]};renderSocial();
+}
+function renderSocial(){
+ const friends=$('friendList'),requests=$('requestList'),matches=$('matchList');
+ friends.replaceChildren();requests.replaceChildren();matches.replaceChildren();
+ if(!social.friends?.length){const p=document.createElement('p');p.className='empty';p.textContent='Your friend list is quieter than your opening prep.';friends.append(p)}
+ for(const friend of social.friends||[]){
+  const row=document.createElement('div');row.className='friend-row';const name=document.createElement('strong');name.textContent='♟ '+friend.username;const actions=document.createElement('div');actions.className='row-actions';
+  actions.append(makeButton('CHAT',()=>openChat(friend),true),makeButton('CHALLENGE',()=>challenge(friend)));
+  row.append(name,actions);friends.append(row)
+ }
+ const pending=social.requests||[];
+ if(!pending.length){const p=document.createElement('p');p.className='empty';p.textContent='No pending challenges. Suspiciously peaceful.';requests.append(p)}
+ for(const request of pending){
+  const row=document.createElement('div');row.className='request-row';const name=document.createElement('strong');name.textContent=(request.direction==='incoming'?'♞ '+request.username+' wants the smoke':'Waiting on '+request.username+'…');row.append(name);
+  if(request.direction==='incoming'){const actions=document.createElement('div');actions.className='row-actions';actions.append(makeButton('ACCEPT',()=>respond(request.id,true)),makeButton('DECLINE',()=>respond(request.id,false),true));row.append(actions)}requests.append(row)
+ }
+ if(!social.matches?.length){const p=document.createElement('p');p.className='empty';p.textContent='Challenge a friend to start a game.';matches.append(p)}
+ for(const match of social.matches||[]){
+  const other=match.white_id===session.user.id?match.black:match.white;
+  const row=document.createElement('div');row.className='match-row';const title=document.createElement('strong');title.textContent='vs '+other+' · '+(match.turn_user_id===session.user.id?'YOUR TURN':'THEIR TURN');row.append(title,makeButton('OPEN BOARD',()=>openMatch(match.id)));matches.append(row)
+ }
+}
+async function respond(id,accept){try{const {error}=await supabase.rpc('respond_friend_request',{p_request_id:id,p_accept:accept});if(error)throw error;note(accept?'Friend accepted. Your future blunders are now a group project.':'Request declined. A rare defensive masterclass.');await getSnapshot()}catch(e){note(e.message,true)}}
+$('friendForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('friendUsername').value.trim();try{const {error}=await supabase.rpc('send_friend_request',{p_username:name});if(error)throw error;$('friendUsername').value='';note('Friend request sent. Prepare a compliment for when they hang your queen.');await getSnapshot()}catch(err){note(err.message,true)}});
+function openChat(friend){chatFriend=friend;$('chatTarget').textContent='CHAT WITH '+friend.username.toUpperCase();$('chatInput').disabled=false;$('chatForm').querySelector('button').disabled=false;loadChat()}
+async function loadChat(){
+ if(!chatFriend)return;
+ const uid=session.user.id,fid=chatFriend.id;
+ const filter='and(sender_id.eq.'+uid+',receiver_id.eq.'+fid+'),and(sender_id.eq.'+fid+',receiver_id.eq.'+uid+')';
+ const {data,error}=await supabase.from('friend_messages').select('id,sender_id,receiver_id,body,created_at').or(filter).order('created_at',{ascending:false}).limit(50);
+ if(error){$('chatMessages').textContent='Chat loading failed. Even the database needs a breather.';return}
+ const box=$('chatMessages');box.replaceChildren();
+ const rows=(data||[]).reverse();
+ if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='No messages yet. Start with “nice move” and see if they believe you.';box.append(p)}
+ for(const message of rows){const bubble=document.createElement('div');bubble.className='bubble'+(message.sender_id===uid?' mine':'');const body=document.createElement('span');body.textContent=message.body;const meta=document.createElement('small');meta.textContent=(message.sender_id===uid?'YOU':'THEM')+' · '+new Date(message.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});bubble.append(body,meta);box.append(bubble)}
+ box.scrollTop=box.scrollHeight
+}
+$('chatForm').addEventListener('submit',async e=>{e.preventDefault();if(!chatFriend)return;const input=$('chatInput'),body=input.value.trim();if(!body)return;const button=e.currentTarget.querySelector('button');button.disabled=true;const {error}=await supabase.from('friend_messages').insert({sender_id:session.user.id,receiver_id:chatFriend.id,body});button.disabled=false;if(error){note(error.message,true);return}input.value='';await loadChat()});
+async function challenge(friend){try{const {data,error}=await supabase.rpc('create_friend_match',{p_friend_id:friend.id});if(error)throw error;note('Challenge sent. Your opening is strong; your confidence is the questionable part.');await getSnapshot();await openMatch(data)}catch(e){note(e.message,true)}}
+async function openMatch(id){
+ const {data,error}=await supabase.from('friend_matches').select('*').eq('id',id).single();
+ if(error){$('gameStatus').textContent='Could not open this match: '+error.message;return}
+ activeMatch=data;game=new Chess(data.fen);selectedSquare=null;renderBoard();
+ const iAmWhite=data.white_id===session.user.id,opponent=iAmWhite?data.black_id:data.white_id;
+ const friend=social.friends.find(f=>f.id===opponent);$('gameCaption').textContent='YOU ARE '+(iAmWhite?'WHITE':'BLACK')+' · VS '+(friend?.username||'YOUR FRIEND');
+ const myTurn=data.turn_user_id===session.user.id;
+ $('gameStatus').textContent=myTurn?'Your move. The engine of friendship awaits.':'Waiting for their move. Use this time to prepare a graceful loss.';
+}
+function renderBoard(){
+ const board=$('friendBoard');board.replaceChildren();if(!activeMatch)return;
+ const isWhite=activeMatch.white_id===session.user.id, ranks=isWhite?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8],files=isWhite?['a','b','c','d','e','f','g','h']:['h','g','f','e','d','c','b','a'];
+ const legal=selectedSquare?game.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];
+ const grid=game.board();
+ for(const rank of ranks)for(const file of files){const sq=file+rank,row=8-rank,col=file.charCodeAt(0)-97,piece=grid[row][col],cell=document.createElement('button');cell.type='button';cell.className='square '+((row+col)%2?'dark':'light')+(sq===selectedSquare?' selected':'')+(legal.includes(sq)?' legal':'');cell.setAttribute('aria-label',sq+(piece?' '+(piece.color==='w'?'white ':'black ')+piece.type:' empty'));cell.textContent=piece?pieces[piece.color][piece.type]:'';cell.addEventListener('click',()=>clickSquare(sq));board.append(cell)}
+}
+async function clickSquare(sq){
+ if(!activeMatch||busy||activeMatch.turn_user_id!==session.user.id)return;
+ if(selectedSquare){const preview=new Chess(game.fen());let move;try{move=preview.move({from:selectedSquare,to:sq,promotion:'q'})}catch{}if(move){await submitMove(preview,move);return}}
+ const piece=game.get(sq);selectedSquare=piece&&piece.color===game.turn()?sq:null;renderBoard()
+}
+async function submitMove(next,move){
+ busy=true;$('gameStatus').textContent='Checking that move… the board has a tiny bouncer.';
+ const {data,error}=await supabase.functions.invoke('friend-move',{body:{match_id:activeMatch.id,san:move.san}});
+ busy=false;
+ if(error){$('gameStatus').textContent=error.message||'Move could not be saved.';return}
+ game=next;selectedSquare=null;await openMatch(activeMatch.id);await getSnapshot();
+ if(data.game_over)$('gameStatus').textContent=data.winner_id?'Checkmate. A beautiful finish. Please remain unbearable for only 30 seconds.':'Draw. Nobody won, yet everyone will claim they did.';
+ else if(move.san.includes('+'))$('gameStatus').textContent='Check! That was sharp. Your opponent has entered the “I meant to do that” phase.';
+ else $('gameStatus').textContent='Good move. Annoyingly good. Your opponent is up.';
+}
+const {data:{session:initial}}=await supabase.auth.getSession();session=initial;
+if(!session){$('signedOut').hidden=false}else{$('socialApp').hidden=false;await getSnapshot()}
+if(session){
+ const channel=supabase.channel('friends-live-'+session.user.id)
+ .on('postgres_changes',{event:'*',schema:'public',table:'friend_messages'},()=>{if(chatFriend)loadChat()})
+ .on('postgres_changes',{event:'*',schema:'public',table:'friend_matches'},async payload=>{if(activeMatch&&payload.new?.id===activeMatch.id){await openMatch(activeMatch.id);await getSnapshot()}})
+ .subscribe();
+ setInterval(()=>{getSnapshot();if(activeMatch)openMatch(activeMatch.id);if(chatFriend)loadChat()},10000)
+}
