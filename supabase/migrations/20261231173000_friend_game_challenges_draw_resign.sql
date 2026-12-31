@@ -256,3 +256,53 @@ grant execute on function public.respond_friend_challenge(uuid, boolean) to auth
 grant execute on function public.resign_friend_match(uuid) to authenticated;
 grant execute on function public.offer_friend_draw(uuid) to authenticated;
 grant execute on function public.respond_friend_draw(uuid, boolean) to authenticated;
+
+-- A move after a draw offer declines it implicitly, so stale offers cannot remain open.
+create or replace function public.commit_friend_move(
+  p_match_id uuid,
+  p_actor uuid,
+  p_expected_ply integer,
+  p_fen text,
+  p_san text,
+  p_is_over boolean,
+  p_winner uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  current_match public.friend_matches%rowtype;
+  next_turn uuid;
+begin
+  select * into current_match
+  from public.friend_matches
+  where id = p_match_id
+  for update;
+
+  if not found or current_match.status <> 'active' then
+    raise exception 'This match is no longer active.';
+  end if;
+  if p_actor not in (current_match.white_id, current_match.black_id)
+    or p_actor <> current_match.turn_user_id then
+    raise exception 'It is not your turn.';
+  end if;
+  if jsonb_array_length(current_match.moves) <> p_expected_ply then
+    raise exception 'The board changed. Refresh the game and try again.';
+  end if;
+
+  next_turn := case when p_actor = current_match.white_id
+    then current_match.black_id else current_match.white_id end;
+
+  update public.friend_matches
+  set fen = p_fen,
+      moves = current_match.moves || jsonb_build_array(p_san),
+      turn_user_id = next_turn,
+      status = case when p_is_over then 'finished' else 'active' end,
+      winner_id = case when p_is_over then p_winner else null end,
+      draw_offer_by = null,
+      updated_at = now()
+  where id = p_match_id;
+end;
+$function$;
