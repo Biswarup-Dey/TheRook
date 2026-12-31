@@ -3,3 +3,55 @@
 .friend-identity{display:flex;align-items:center;gap:10px;min-width:0}.friend-avatar{width:44px;height:44px;flex:0 0 44px;object-fit:cover;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
 
 .add-friend{align-items:start}.search-results{grid-column:1/-1;display:grid;gap:8px}.search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#f5f0ce;border:1px dashed #9f986f}.search-result strong{overflow-wrap:anywhere}.search-result a{color:var(--ink);text-decoration:none;white-space:nowrap}@media(max-width:760px){.search-results{grid-column:auto}.search-result{align-items:flex-start;flex-direction:column}}
+/* Keep the friend board visually aligned with Play the Engine. */
+.friend-board{
+ width:min(100%,440px);
+ aspect-ratio:1/1;
+ display:grid;
+ grid-template-columns:repeat(8,minmax(0,1fr));
+ grid-template-rows:repeat(8,minmax(0,1fr));
+ min-width:0;
+ border:4px solid #171323;
+ overflow:hidden;
+ background:#171323;
+ box-shadow:0 0 0 3px #fff8d7,5px 5px 0 #171323;
+ touch-action:manipulation;
+}
+.friend-board .square{
+ min-width:0;
+ min-height:0;
+ border:1px solid #17132322;
+ border-radius:0;
+ box-shadow:none;
+ display:grid;
+ place-items:center;
+ position:relative;
+ padding:0;
+ cursor:pointer;
+ font-family:Arial,sans-serif;
+ font-size:clamp(1.5rem,5.8vw,3.8rem);
+ line-height:1;
+}
+.friend-board .square.light{background:#f7edcf}
+.friend-board .square.dark{background:#527d68}
+.friend-board .square .piece{position:relative;z-index:2;filter:drop-shadow(1px 2px 1px #17132355)}
+.friend-board .piece.white{color:#fffdf2;text-shadow:-1px -1px #171323,1px -1px #171323,-1px 1px #171323,1px 1px #171323}
+.friend-board .piece.black{color:#24202c;text-shadow:0 1px 1px #fff8d7}
+.friend-board .square.selected{background:#f7df59}
+.friend-board .square.legal:after{content:'';position:absolute;width:25%;height:25%;border-radius:50%;background:#17132366}
+.friend-board .square:focus-visible{outline:4px solid var(--pink);outline-offset:-4px;z-index:3}
+@media(max-width:760px){.friend-board{width:min(100%,420px);margin:auto}}
+
+/* Fixed tracks keep all 64 squares present, even when a whole file is empty. */
+.friend-board{
+ width:min(100%,440px)!important;
+ height:auto!important;
+ aspect-ratio:1/1!important;
+ flex:0 0 auto;
+ grid-template-columns:repeat(8,minmax(0,1fr))!important;
+ grid-template-rows:repeat(8,minmax(0,1fr))!important;
+}
+
+.match-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.match-actions[hidden]{display:none!important}
+.danger-button{background:#ff6da8}
