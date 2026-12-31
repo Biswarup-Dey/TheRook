@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3edb8">
 <title>Friends & Feuds — TheRook</title>
-<link rel="stylesheet" href="./friends.css?v=3">
+<link rel="stylesheet" href="./friends.css?v=4">
+<link rel="stylesheet" href="./settings.css?v=5">
 <script type="module" src="./friends.js?v=4"></script>
 </head>
 <body>
+<button class="settings-trigger settings-floating" id="settingsOpen" type="button">⚙ SETTINGS</button>
 <header class="topbar"><a href="./index.html">♜ THE ROOK</a><span>FRIENDSHIP IS TEMPORARY. BLUNDERS ARE FOREVER.</span><a href="./index.html">BACK TO MENU</a></header>
 <main class="page">
 <section class="hero"><p class="eyebrow">SOCIAL CHESS, UNSOCIAL COMMENTARY</p><h1>FRIENDS <em>& FEUDS</em></h1><p>Invite your favorite rival. Talk a little trash. Then prove it over the board. We will praise good moves and roast the rest equally.</p></section>
@@ -18,7 +20,18 @@
 <div class="panel-head requests-head"><span class="label">REQUESTS</span></div><div id="requestList" class="request-list"><p class="empty">No pending challenges. Suspiciously peaceful.</p></div></section>
 <section class="panel chat-panel"><div class="panel-head"><span class="label">03 / TRASH TALK, WITH A 50-MESSAGE MEMORY</span></div><div id="chatTarget" class="chat-target">Choose a friend to open the chat.</div><div id="chatMessages" class="messages"><p class="empty">Compliments accepted. Excuses will be archived for 7 seconds in your memory.</p></div><form id="chatForm" class="chat-form"><label class="sr-only" for="chatInput">Message</label><input id="chatInput" maxlength="500" placeholder="Say something brave…" disabled><button class="button" type="submit" disabled>SEND</button></form><p class="tiny">Only the latest 50 messages per friend are kept. Keep it friendly; the board is mean enough.</p></section>
 </div>
-<section class="panel games-panel"><div class="panel-head"><span class="label">04 / FRIENDLY FIRE</span><span class="stamp">LEGAL MOVES ONLY. YOUR EXCUSES REMAIN UNCHECKED.</span></div><div class="game-layout"><div id="matchList" class="match-list"><p class="empty">Challenge a friend to start a game.</p></div><div class="board-wrap"><div id="gameCaption" class="game-caption">Pick an active match, or challenge a friend above.</div><div id="friendBoard" class="friend-board" aria-label="Chess board"></div><p id="gameStatus" class="status" role="status" aria-live="polite"></p></div></div></section>
+<section class="panel games-panel"><div class="panel-head"><span class="label">04 / FRIENDLY FIRE</span><span class="stamp">LEGAL MOVES ONLY. YOUR EXCUSES REMAIN UNCHECKED.</span></div><div class="game-layout"><div id="matchList" class="match-list"><p class="empty">Challenge a friend to start a game.</p></div><div class="board-wrap"><div id="gameCaption" class="game-caption">Pick an active match, or challenge a friend above.</div><div id="friendBoard" class="friend-board board" aria-label="Chess board"></div><p id="gameStatus" class="status" role="status" aria-live="polite"></p></div></div></section>
 </div>
 </main>
+<div class="settings-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <section class="settings-dialog">
+    <div class="settings-dialog-head"><h2 id="settingsTitle">SETTINGS</h2><button class="settings-close" id="settingsClose" type="button" aria-label="Close settings">×</button></div>
+    <label class="settings-theme-label" for="settingTheme">BOARD & PIECE THEME</label>
+    <select class="settings-theme-select" id="settingTheme"><option value="classic">Classic Green</option><option value="emerald">Tournament Emerald</option><option value="ocean">Ocean Blue</option><option value="purple">Royal Purple</option><option value="sunset">Sunset</option><option value="midnight">Midnight</option></select>
+    <div class="settings-preview" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <button class="settings-reset" id="settingsReset" type="button">RESET SETTINGS</button>
+    <p class="settings-help">Board and piece themes are shared across TheRook pages and saved on this device.</p>
+  </section>
+</div>
+<script src="./settings.js?v=2" defer></script>
 </body></html>
