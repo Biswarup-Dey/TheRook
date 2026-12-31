@@ -34,7 +34,7 @@ async function renderSocial(){
   row.append(identity,actions);friends.append(row)
  }
  const pending=social.requests||[];
- if(!pending.length){const p=document.createElement('p');p.className='empty';p.textContent='No pending challenges. Suspiciously peaceful.';requests.append(p)}
+ if(!pending.length){const p=document.createElement('p');p.className='empty';p.textContent='No pending friend requests. Suspiciously peaceful.';requests.append(p)}
  for(const request of pending){
   const row=document.createElement('div');row.className='request-row';const name=document.createElement('strong');name.textContent=(request.direction==='incoming'?'♞ '+request.username+' wants the smoke':'Waiting on '+request.username+'…');row.append(name);
   if(request.direction==='incoming'){const actions=document.createElement('div');actions.className='row-actions';actions.append(makeButton('ACCEPT',()=>respond(request.id,true)),makeButton('DECLINE',()=>respond(request.id,false),true));row.append(actions)}requests.append(row)
