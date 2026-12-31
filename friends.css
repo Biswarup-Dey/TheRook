@@ -51,3 +51,7 @@
  grid-template-columns:repeat(8,minmax(0,1fr))!important;
  grid-template-rows:repeat(8,minmax(0,1fr))!important;
 }
+
+.match-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.match-actions[hidden]{display:none!important}
+.danger-button{background:#ff6da8}
