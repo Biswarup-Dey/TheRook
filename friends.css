@@ -41,3 +41,13 @@
 .friend-board .square.legal:after{content:'';position:absolute;width:25%;height:25%;border-radius:50%;background:#17132366}
 .friend-board .square:focus-visible{outline:4px solid var(--pink);outline-offset:-4px;z-index:3}
 @media(max-width:760px){.friend-board{width:min(100%,420px);margin:auto}}
+
+/* Fixed tracks keep all 64 squares present, even when a whole file is empty. */
+.friend-board{
+ width:min(100%,440px)!important;
+ height:auto!important;
+ aspect-ratio:1/1!important;
+ flex:0 0 auto;
+ grid-template-columns:repeat(8,minmax(0,1fr))!important;
+ grid-template-rows:repeat(8,minmax(0,1fr))!important;
+}
