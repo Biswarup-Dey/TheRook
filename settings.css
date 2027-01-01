@@ -22,8 +22,8 @@ body{background-color:var(--yellow)!important;color:var(--ink)!important}
 
 body[data-rook-theme] .board .square.light{background:var(--preview-light)!important}
 body[data-rook-theme] .board .square.dark{background:var(--preview-dark)!important}
-body[data-rook-theme] .board .piece.white,body[data-rook-theme] .board .piece-glyph.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px var(--shadow-medium)!important}
-body[data-rook-theme] .board .piece.black,body[data-rook-theme] .board .piece-glyph.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px var(--shadow-strong)!important}
+body[data-rook-theme] .board .piece.white,body[data-rook-theme] .board .piece-glyph.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px var(--board-piece-shadow)!important;filter:drop-shadow(1px 2px 1px var(--board-piece-shadow))!important}
+body[data-rook-theme] .board .piece.black,body[data-rook-theme] .board .piece-glyph.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px var(--board-piece-shadow)!important;filter:drop-shadow(1px 2px 1px var(--board-piece-shadow))!important}
 body.settings-no-coordinates .rank-labels,body.settings-no-coordinates .file-labels{display:none!important}
 body.settings-no-coordinates .board-wrap{grid-template-columns:0 minmax(0,1fr)!important}
 body.settings-no-legal-hints .square.legal:after,body.settings-no-legal-hints .square.capture:after{display:none!important}
@@ -39,8 +39,8 @@ body.settings-no-animations *,body.settings-no-animations *:before,body.settings
    selectors explicit so its own square styling cannot override themes. */
 body[data-rook-theme] #board > .square.light{background:var(--preview-light)!important}
 body[data-rook-theme] #board > .square.dark{background:var(--preview-dark)!important}
-body[data-rook-theme] #board > .square > .piece.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px var(--shadow-medium)!important}
-body[data-rook-theme] #board > .square > .piece.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px var(--shadow-strong)!important}
+body[data-rook-theme] #board > .square > .piece.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px var(--board-piece-shadow)!important;filter:drop-shadow(1px 2px 1px var(--board-piece-shadow))!important}
+body[data-rook-theme] #board > .square > .piece.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px var(--board-piece-shadow)!important;filter:drop-shadow(1px 2px 1px var(--board-piece-shadow))!important}
 
 /* Keep the global settings control pinned to the viewport's upper-right corner. */
 body > #settingsOpen.settings-floating{position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:2000!important;margin:0!important;transform:none;}
@@ -59,3 +59,13 @@ body[data-rook-theme] .square.last{box-shadow:inset 0 0 0 4px var(--board-last)!
 body[data-rook-theme] .puzzle-square.last{background-image:linear-gradient(var(--board-last),var(--board-last))!important}
 body[data-rook-theme] .eval{background:var(--board-eval-dark)!important}
 body[data-rook-theme] .eval>div{background:var(--board-eval-light)!important}
+body[data-rook-theme] .board,body[data-rook-theme] #board,body[data-rook-theme] .friend-board,body[data-rook-theme] .puzzle-board{border-color:var(--board-edge)!important;box-shadow:5px 5px 0 var(--board-edge)!important}
+body[data-rook-theme] #board{background-color:var(--board-edge)!important}
+body[data-rook-theme] .board .square,body[data-rook-theme] #board>.square{border-color:var(--board-square-seam)!important}
+body[data-rook-theme] .eval{border-color:var(--board-edge)!important}
+body[data-rook-theme] .eval span{color:var(--board-coordinate)!important;text-shadow:0 1px var(--board-edge)!important}
+body[data-rook-theme] .rank-labels,body[data-rook-theme] .file-labels,body[data-rook-theme] .puzzle-ranks,body[data-rook-theme] .puzzle-files{color:var(--board-coordinate)!important}
+body[data-rook-theme] .board .square:focus-visible,body[data-rook-theme] #board>.square:focus-visible{outline-color:var(--board-selected)!important}
+body[data-rook-theme] .friend-board>.square.selected{outline-color:var(--board-selected)!important}
+body[data-rook-theme] #puzzleBoard>.puzzle-square>.piece-glyph.white{color:var(--piece-white)!important;text-shadow:-1px -1px var(--piece-edge),1px -1px var(--piece-edge),-1px 1px var(--piece-edge),1px 1px var(--piece-edge),0 2px 2px var(--board-piece-shadow)!important;filter:drop-shadow(1px 2px 1px var(--board-piece-shadow))!important}
+body[data-rook-theme] #puzzleBoard>.puzzle-square>.piece-glyph.black{color:var(--piece-black)!important;text-shadow:0 1px 1px var(--piece-white),1px 1px 1px var(--board-piece-shadow)!important;filter:drop-shadow(1px 2px 1px var(--board-piece-shadow))!important}

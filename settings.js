@@ -18,8 +18,7 @@
     "--review-excellent-wash": "#75ad4555", "--review-inaccuracy-wash": "#e9a12b55",
     "--shadow-weak": "#17132318", "--shadow-soft": "#17132322", "--shadow-medium": "#17132355", "--shadow-strong": "#17132388", "--paper-overlay": "rgba(255,255,255,.53)",
     "--pattern-dot": "rgba(23,19,35,.28)", "--pattern-dot-strong": "rgba(23,19,35,.48)", "--overlay": "rgba(23,19,35,.72)",
-    "--success-overlay": "#267d48aa", "--danger-overlay": "#b52b45aa", "--warning-overlay": "#e9912b55", "--info-overlay": "#20aaa355",
-    "--board-eval-dark": "#292535", "--board-eval-light": "#fff8d7"
+    "--success-overlay": "#267d48aa", "--danger-overlay": "#b52b45aa", "--warning-overlay": "#e9912b55", "--info-overlay": "#20aaa355"
   };
   const WEBSITE_PALETTES = {
     classic: { ...sharedSitePalette },
@@ -41,8 +40,7 @@
       "--shadow-weak": "#00000018", "--shadow-soft": "#00000022", "--shadow-medium": "#00000055", "--shadow-strong": "#00000088",
       "--paper-overlay": "rgba(185,193,202,.18)",
       "--pattern-dot": "rgba(185,193,202,.10)", "--pattern-dot-strong": "rgba(185,193,202,.16)", "--overlay": "rgba(4,8,13,.78)",
-      "--success-overlay": "#71875c99", "--danger-overlay": "#a7606a99", "--warning-overlay": "#a6875599", "--info-overlay": "#5c899399",
-      "--board-eval-dark": "#171d27", "--board-eval-light": "#b9c1ca"
+      "--success-overlay": "#71875c99", "--danger-overlay": "#a7606a99", "--warning-overlay": "#a6875599", "--info-overlay": "#5c899399"
     },
     ocean: {
       ...sharedSitePalette,
@@ -61,8 +59,7 @@
       "--review-excellent-wash": "#91bd8344", "--review-inaccuracy-wash": "#d1a66d44",
       "--shadow-weak": "#031b2018", "--shadow-soft": "#031b2022", "--shadow-medium": "#031b2055", "--shadow-strong": "#031b2088",
       "--paper-overlay": "rgba(194,217,214,.16)", "--pattern-dot": "rgba(194,217,214,.12)", "--pattern-dot-strong": "rgba(194,217,214,.2)", "--overlay": "rgba(3,20,27,.8)",
-      "--success-overlay": "#62987599", "--danger-overlay": "#c56e6c99", "--warning-overlay": "#ac8a5a99", "--info-overlay": "#4b9ba199",
-      "--board-eval-dark": "#0b2c36", "--board-eval-light": "#c2d9d6"
+      "--success-overlay": "#62987599", "--danger-overlay": "#c56e6c99", "--warning-overlay": "#ac8a5a99", "--info-overlay": "#4b9ba199"
     },
     purple: {
       ...sharedSitePalette,
@@ -71,8 +68,7 @@
       "--line": "#b5a3d2", "--line-muted": "#c8b9df", "--muted": "#665b75", "--muted-strong": "#493d5b",
       "--success": "#3b7041", "--success-soft": "#d8f0d7", "--danger": "#a52c61", "--danger-soft": "#ffdfeb", "--warning": "#9c6a1c", "--warning-soft": "#ffe9bd",
       "--info": "#5e91b2", "--info-soft": "#d8e8f2", "--neutral": "#6549a1", "--neutral-soft": "#e7def3", "--focus": "#7653a8",
-      "--pattern-dot": "rgba(44,33,64,.22)", "--pattern-dot-strong": "rgba(44,33,64,.4)", "--overlay": "rgba(23,19,35,.72)",
-      "--board-eval-dark": "#2c2140", "--board-eval-light": "#f6f1fc"
+      "--pattern-dot": "rgba(44,33,64,.22)", "--pattern-dot-strong": "rgba(44,33,64,.4)", "--overlay": "rgba(23,19,35,.72)"
     },
     sunset: {
       ...sharedSitePalette,
@@ -91,17 +87,16 @@
       "--review-excellent-wash": "#9fac7844", "--review-inaccuracy-wash": "#d0a06c44",
       "--shadow-weak": "#1a102018", "--shadow-soft": "#1a102022", "--shadow-medium": "#1a102055", "--shadow-strong": "#1a102088",
       "--paper-overlay": "rgba(228,207,197,.16)", "--pattern-dot": "rgba(228,207,197,.12)", "--pattern-dot-strong": "rgba(228,207,197,.2)", "--overlay": "rgba(14,8,19,.8)",
-      "--success-overlay": "#77835e99", "--danger-overlay": "#bd686d99", "--warning-overlay": "#b58b6299", "--info-overlay": "#648c9a99",
-      "--board-eval-dark": "#2c2136", "--board-eval-light": "#e4cfc5"
+      "--success-overlay": "#77835e99", "--danger-overlay": "#bd686d99", "--warning-overlay": "#b58b6299", "--info-overlay": "#648c9a99"
     }
   };
   const BOARD_PALETTES = {
-    classic: { light: "#f7edcf", dark: "#527d68", white: "#fffdf2", black: "#24202c", edge: "#171323", selected: "#f7df59", legal: "#17132355", capture: "#17132366", last: "#f5e65b77" },
-    emerald: { light: "#eef0d2", dark: "#769656", white: "#ffffff", black: "#263321", edge: "#1b2a18", selected: "#f7df59", legal: "#1b2a1855", capture: "#1b2a1866", last: "#f5e65b77" },
-    ocean: { light: "#b2d5d0", dark: "#357d7a", white: "#d7e8dc", black: "#183c43", edge: "#0d2e36", selected: "#e7bd70", legal: "#0d2e3655", capture: "#0d2e3666", last: "#e7bd7077" },
-    purple: { light: "#eee5ff", dark: "#8064a8", white: "#fffaff", black: "#281b3b", edge: "#21152f", selected: "#c8a6ed", legal: "#21152f55", capture: "#21152f66", last: "#c8a6ed77" },
-    sunset: { light: "#dec2a2", dark: "#865c70", white: "#f1d9c2", black: "#372337", edge: "#241629", selected: "#d79a75", legal: "#24162955", capture: "#24162966", last: "#d79a7577" },
-    midnight: { light: "#858f9b", dark: "#3d4652", white: "#c6ced7", black: "#161c24", edge: "#10151c", selected: "#b7a875", legal: "#10151c66", capture: "#10151c88", last: "#b7a87577" }
+    classic: { light: "#f7edcf", dark: "#527d68", white: "#fffdf2", black: "#24202c", edge: "#171323", coordinate: "#171323", selected: "#f7df59", legal: "#17132355", capture: "#17132366", last: "#f5e65b77", evalDark: "#292535", evalLight: "#fff8d7", seam: "#17132322", shadow: "#17132355" },
+    emerald: { light: "#eef0d2", dark: "#769656", white: "#ffffff", black: "#263321", edge: "#1b2a18", coordinate: "#1b2a18", selected: "#f7df59", legal: "#1b2a1855", capture: "#1b2a1866", last: "#f5e65b77", evalDark: "#263321", evalLight: "#eef0d2", seam: "#1b2a1822", shadow: "#1b2a1855" },
+    ocean: { light: "#b2d5d0", dark: "#357d7a", white: "#d7e8dc", black: "#183c43", edge: "#0d2e36", coordinate: "#d7e8dc", selected: "#e7bd70", legal: "#0d2e3655", capture: "#0d2e3666", last: "#e7bd7077", evalDark: "#183c43", evalLight: "#b2d5d0", seam: "#0d2e3622", shadow: "#0d2e3655" },
+    purple: { light: "#eee5ff", dark: "#8064a8", white: "#fffaff", black: "#281b3b", edge: "#21152f", coordinate: "#fffaff", selected: "#c8a6ed", legal: "#21152f55", capture: "#21152f66", last: "#c8a6ed77", evalDark: "#281b3b", evalLight: "#eee5ff", seam: "#21152f22", shadow: "#21152f55" },
+    sunset: { light: "#dec2a2", dark: "#865c70", white: "#f1d9c2", black: "#372337", edge: "#241629", coordinate: "#f1d9c2", selected: "#d79a75", legal: "#24162955", capture: "#24162966", last: "#d79a7577", evalDark: "#372337", evalLight: "#dec2a2", seam: "#24162922", shadow: "#24162955" },
+    midnight: { light: "#858f9b", dark: "#3d4652", white: "#c6ced7", black: "#161c24", edge: "#10151c", coordinate: "#c6ced7", selected: "#b7a875", legal: "#10151c66", capture: "#10151c88", last: "#b7a87577", evalDark: "#161c24", evalLight: "#858f9b", seam: "#10151c33", shadow: "#10151c66" }
   };
   const themes = Object.keys(BOARD_PALETTES);
   const siteThemes = Object.keys(WEBSITE_PALETTES);
@@ -120,7 +115,7 @@
     const browserThemeColor = document.querySelector('meta[name="theme-color"]');
     if (browserThemeColor) browserThemeColor.content = WEBSITE_PALETTES[settings.siteTheme]["--yellow"];
     const boardPalette = BOARD_PALETTES[settings.theme];
-    Object.entries({ "--preview-light": boardPalette.light, "--preview-dark": boardPalette.dark, "--piece-white": boardPalette.white, "--piece-black": boardPalette.black, "--piece-edge": boardPalette.edge, "--board-selected": boardPalette.selected, "--board-legal": boardPalette.legal, "--board-capture": boardPalette.capture, "--board-last": boardPalette.last }).forEach(([property, color]) => {
+    Object.entries({ "--preview-light": boardPalette.light, "--preview-dark": boardPalette.dark, "--piece-white": boardPalette.white, "--piece-black": boardPalette.black, "--piece-edge": boardPalette.edge, "--board-edge": boardPalette.edge, "--board-coordinate": boardPalette.coordinate, "--board-selected": boardPalette.selected, "--board-legal": boardPalette.legal, "--board-capture": boardPalette.capture, "--board-last": boardPalette.last, "--board-eval-dark": boardPalette.evalDark, "--board-eval-light": boardPalette.evalLight, "--board-square-seam": boardPalette.seam, "--board-piece-shadow": boardPalette.shadow }).forEach(([property, color]) => {
       document.documentElement.style.setProperty(property, color);
     });
     document.body.classList.toggle("settings-no-coordinates", !settings.coordinates);
