@@ -386,3 +386,8 @@ img { max-width: 100%; }
   }
   .menu.visible { animation-duration: .01ms !important; animation-delay: 0ms !important; }
 }
+@media(max-width:560px){
+ .intro-copy h1{font-size:clamp(2.15rem,10vw,3.2rem);line-height:1.02;text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink);overflow-wrap:anywhere}
+ .intro-copy h1 em{-webkit-text-stroke:.5px var(--ink)}
+ .intro-copy{padding-top:14px}
+}

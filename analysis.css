@@ -333,3 +333,4 @@ footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 .saved-accounts-controls button{padding:10px 12px;font-size:11px}
 .saved-account-hint{margin:8px 0;color:#647168;font-size:12px;line-height:1.45}
 @media(max-width:600px){.saved-accounts-controls{grid-template-columns:1fr 1fr}.saved-accounts-controls select{grid-column:1/-1}.saved-accounts-controls label{grid-column:1/-1}}
+@media(max-width:560px){.intro-copy h1{font-size:clamp(2rem,9.5vw,3.2rem);line-height:1.02;text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink);overflow-wrap:anywhere}.intro-copy h1 em{-webkit-text-stroke:.5px var(--ink)}}

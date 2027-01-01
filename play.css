@@ -341,3 +341,4 @@ footer .studio-credit{display:block;margin:5px 0 0;text-align:center}
 .promotion-piece.black{color:#171323;text-shadow:0 1px 1px #fff}
 .promotion-name{font:.72rem 'Luckiest Guy',Impact,sans-serif}
 @media(max-width:420px){.promotion-picker{padding:16px}.promotion-choices{gap:6px}.promotion-choice{min-height:94px}.promotion-name{font-size:.62rem}}
+@media(max-width:560px){.intro-copy h1{font-size:clamp(2rem,9.5vw,3.2rem);line-height:1.02;text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink);overflow-wrap:anywhere}.intro-copy h1 em{-webkit-text-stroke:.5px var(--ink)}}
