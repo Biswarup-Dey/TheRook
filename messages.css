@@ -7,46 +7,46 @@ body{margin:0;min-height:100vh;background:var(--yellow);color:var(--ink);font-fa
 .messages-topbar span{color:var(--blue);text-align:center}
 .messages-page{width:min(1160px,94vw);margin:30px auto 64px}
 .messages-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:20px}
-.eyebrow{margin:0;color:#246b50;font:13px 'Luckiest Guy',Impact,sans-serif;letter-spacing:.08em}
+.eyebrow{margin:0;color:var(--success);font:13px 'Luckiest Guy',Impact,sans-serif;letter-spacing:.08em}
 .messages-heading h1{font:clamp(40px,7vw,68px)/.95 'Luckiest Guy',Impact,sans-serif;margin:9px 0;text-shadow:3px 3px var(--pink)}
 .messages-heading p:last-child{margin:0;font-size:17px}
 .friends-link,.button{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--green);color:var(--ink);padding:10px 14px;box-shadow:3px 3px 0 var(--ink);text-decoration:none;font:14px 'Luckiest Guy',Impact,sans-serif}
-.inbox{height:min(720px,calc(100vh - 220px));min-height:470px;display:grid;grid-template-columns:minmax(245px, .78fr) minmax(0,1.7fr);background:#fffdf0;border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
-.conversation-panel{display:flex;flex-direction:column;min-width:0;border-right:2px solid var(--ink);background:#fffdf0}
+.inbox{height:min(720px,calc(100vh - 220px));min-height:470px;display:grid;grid-template-columns:minmax(245px, .78fr) minmax(0,1.7fr);background:var(--surface);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
+.conversation-panel{display:flex;flex-direction:column;min-width:0;border-right:2px solid var(--ink);background:var(--surface)}
 .list-heading{display:flex;align-items:center;justify-content:space-between;padding:17px 16px 10px}
 .list-heading h2{margin:0;font:21px 'Luckiest Guy',Impact,sans-serif}
 .list-heading span{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border:2px solid var(--ink);border-radius:50%;background:var(--pink);font-weight:700}
-.search-label{padding:0 16px;color:#50604d;font:11px 'Luckiest Guy',Impact,sans-serif;letter-spacing:.06em}
+.search-label{padding:0 16px;color:var(--muted);font:11px 'Luckiest Guy',Impact,sans-serif;letter-spacing:.06em}
 .conversation-search{margin:5px 14px 10px;padding:10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--paper);font:16px 'Comic Neue',sans-serif}
 .conversation-list{overflow-y:auto;min-height:0}
-.conversation{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 13px;border:0;border-top:1px solid #dcd5af;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
-.conversation:hover,.conversation.active{background:#e9f8d9}
+.conversation{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 13px;border:0;border-top:1px solid var(--surface-muted);background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.conversation:hover,.conversation.active{background:var(--success-soft)}
 .conversation.active{box-shadow:inset 4px 0 var(--green)}
 .conversation-avatar,.thread-header img{width:46px;height:46px;object-fit:cover;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
 .conversation-copy{min-width:0}
 .conversation-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.conversation-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:#687064;font-size:13px}
-.conversation-time{align-self:start;padding-top:3px;color:#687064;font-size:11px;white-space:nowrap}
-.panel-foot{margin:auto 14px 12px;color:#687064;font-size:12px}
+.conversation-preview{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;color:var(--muted);font-size:13px}
+.conversation-time{align-self:start;padding-top:3px;color:var(--muted);font-size:11px;white-space:nowrap}
+.panel-foot{margin:auto 14px 12px;color:var(--muted);font-size:12px}
 .thread-panel{display:flex;flex-direction:column;min-width:0}
 .thread-header{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:2px solid var(--ink);background:var(--blue)}
 .thread-header h2{margin:0;font:21px 'Luckiest Guy',Impact,sans-serif}
 .thread-header p{margin:3px 0 0;font-size:13px}
 .thread-header #threadProfile{display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);text-decoration:none;font-size:19px}
-.message-list{display:flex;flex:1;flex-direction:column;gap:10px;overflow-y:auto;padding:18px;background-color:#f7f2d8;background-image:radial-gradient(#17132318 1px,transparent 1px);background-size:17px 17px}
-.thread-empty{margin:auto;max-width:360px;text-align:center;color:#5f695d}
+.message-list{display:flex;flex:1;flex-direction:column;gap:10px;overflow-y:auto;padding:18px;background-color:var(--surface-muted);background-image:radial-gradient(var(--shadow-weak) 1px,transparent 1px);background-size:17px 17px}
+.thread-empty{margin:auto;max-width:360px;text-align:center;color:var(--muted)}
 .thread-empty span{display:inline-grid;place-items:center;width:58px;height:58px;border:2px solid var(--ink);border-radius:50%;background:var(--purple);font-size:30px}
-.bubble{width:fit-content;max-width:min(78%,520px);padding:9px 12px;border:1.5px solid var(--ink);background:white;box-shadow:2px 2px var(--ink);overflow-wrap:anywhere}
-.bubble.mine{align-self:flex-end;background:#dcffbf}
-.bubble small{display:block;margin-top:4px;color:#687064;font-size:11px}
-.message-form{display:flex;gap:9px;padding:12px 14px 5px;background:#fffdf0}
+.bubble{width:fit-content;max-width:min(78%,520px);padding:9px 12px;border:1.5px solid var(--ink);background:var(--paper);box-shadow:2px 2px var(--ink);overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-end;background:var(--success-soft)}
+.bubble small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.message-form{display:flex;gap:9px;padding:12px 14px 5px;background:var(--surface)}
 .message-form input{flex:1;min-width:0;padding:12px;border:1.5px solid var(--ink);border-radius:8px;font:16px 'Comic Neue',sans-serif}
 .message-form button:disabled,.message-form input:disabled{opacity:.55;cursor:not-allowed}
-.message-status{min-height:19px;margin:0;padding:0 14px 9px;color:#9c2453;font-size:13px}
-.signed-out{max-width:600px;margin:40px auto;padding:24px;text-align:center;background:#fffdf0;border:2px solid var(--ink);box-shadow:6px 6px var(--ink)}
+.message-status{min-height:19px;margin:0;padding:0 14px 9px;color:var(--danger);font-size:13px}
+.signed-out{max-width:600px;margin:40px auto;padding:24px;text-align:center;background:var(--surface);border:2px solid var(--ink);box-shadow:6px 6px var(--ink)}
 .signed-out h2{font:26px 'Luckiest Guy',Impact,sans-serif}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.empty{padding:12px;color:#687064;font-style:italic}
+.empty{padding:12px;color:var(--muted);font-style:italic}
 @media(max-width:700px){
  .messages-topbar span{display:none}
  .messages-page{margin-top:20px}
@@ -69,5 +69,5 @@ body{margin:0;min-height:100vh;background:var(--yellow);color:var(--ink);font-fa
  .message-form{gap:6px;padding:9px 8px 4px}
  .message-form input{padding:10px;font-size:14px}
  .message-form .button{padding:8px;font-size:12px}
- .panel-foot{margin:8px;color:#687064}
+ .panel-foot{margin:8px;color:var(--muted)}
 }

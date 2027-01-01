@@ -21,7 +21,7 @@ button, a { font: inherit; }
   position: fixed; inset: 0; z-index: 5; display: grid; place-items: center;
   overflow: hidden; color: var(--ink);
   background-color: var(--yellow);
-  background-image: radial-gradient(rgba(23,19,35,.48) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(var(--pattern-dot-strong) 1.2px, transparent 1.2px);
   background-size: 22px 22px;
   transition: opacity .55s ease, visibility .55s ease;
 }
@@ -57,16 +57,16 @@ button, a { font: inherit; }
   font: clamp(.64rem,1.8vw,.78rem) 'Luckiest Guy', Impact, sans-serif;
   letter-spacing: .04em;
 }
-.intro-user-count strong { color: #135c3c; font-size: 1.15em; }
+.intro-user-count strong { color: var(--success); font-size: 1.15em; }
 .rook {
   position: absolute; top: 16%; width: min(25vw, 155px); height: min(31vh, 220px);
   object-fit: contain; opacity: 0; transform: translateY(115vh);
-  filter: drop-shadow(7px 8px 0 #171323);
+  filter: drop-shadow(7px 8px 0 var(--ink));
 }
 .brilliant {
   position: absolute; top: 17%; left: calc(50% + 48px); width: 64px; height: 64px;
   object-fit: contain; transform: translateY(18px) scale(.2);
-  opacity: 0; filter: drop-shadow(4px 5px 0 #171323);
+  opacity: 0; filter: drop-shadow(4px 5px 0 var(--ink));
 }
 .magnus {
   position: absolute; bottom: 22%; width: min(44vw, 245px); max-height: 27vh;
