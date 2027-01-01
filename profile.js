@@ -21,8 +21,10 @@ avatar.onerror = () => {
 
 const { data: { session } } = await supabase.auth.getSession();
 if (!session) {
-  showDefaultAvatar();
-  $('signedOut').hidden = false;
+  // Profile customization is private: send signed-out visitors to authentication,
+  // then return them here after they sign in.
+  const returnTo = encodeURIComponent('./profile.html');
+  location.replace('./login.html?next=' + returnTo);
 } else {
   $('profile').hidden = false;
   const userId = session.user.id;
