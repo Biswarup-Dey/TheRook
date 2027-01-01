@@ -52,3 +52,7 @@ body > #settingsOpen.settings-floating{position:fixed!important;top:12px!importa
 
 /* Final viewport pin: keep Settings at the upper-right on every page. */
 html body > button#settingsOpen.settings-trigger.settings-floating{position:fixed!important;inset:12px 12px auto auto!important;left:auto!important;right:12px!important;top:12px!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;}
+body[data-rook-theme] .friend-board > .square.light{background:var(--preview-light)!important}
+body[data-rook-theme] .friend-board > .square.dark{background:var(--preview-dark)!important}
+body[data-rook-theme] .friend-board > .square.white{color:var(--piece-white)!important}
+body[data-rook-theme] .friend-board > .square.black{color:var(--piece-black)!important}

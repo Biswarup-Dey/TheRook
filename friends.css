@@ -3,3 +3,5 @@
 .friend-identity{display:flex;align-items:center;gap:10px;min-width:0}.friend-avatar{width:44px;height:44px;flex:0 0 44px;object-fit:cover;border:2px solid var(--ink);border-radius:50%;background:var(--paper)}
 
 .add-friend{align-items:start}.search-results{grid-column:1/-1;display:grid;gap:8px}.search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#f5f0ce;border:1px dashed #9f986f}.search-result strong{overflow-wrap:anywhere}.search-result a{color:var(--ink);text-decoration:none;white-space:nowrap}@media(max-width:760px){.search-results{grid-column:auto}.search-result{align-items:flex-start;flex-direction:column}}
+/* Keep all eight chess ranks visible, including empty ones. */
+.friend-board{grid-template-rows:repeat(8,minmax(0,1fr));min-height:0}

@@ -98,7 +98,7 @@ function renderBoard(){
  const isWhite=activeMatch.white_id===session.user.id, ranks=isWhite?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8],files=isWhite?['a','b','c','d','e','f','g','h']:['h','g','f','e','d','c','b','a'];
  const legal=selectedSquare?game.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];
  const grid=game.board();
- for(const rank of ranks)for(const file of files){const sq=file+rank,row=8-rank,col=file.charCodeAt(0)-97,piece=grid[row][col],cell=document.createElement('button');cell.type='button';cell.className='square '+((row+col)%2?'dark':'light')+(sq===selectedSquare?' selected':'')+(legal.includes(sq)?' legal':'');cell.setAttribute('aria-label',sq+(piece?' '+(piece.color==='w'?'white ':'black ')+piece.type:' empty'));cell.textContent=piece?pieces[piece.color][piece.type]:'';cell.addEventListener('click',()=>clickSquare(sq));board.append(cell)}
+ for(const rank of ranks)for(const file of files){const sq=file+rank,row=8-rank,col=file.charCodeAt(0)-97,piece=grid[row][col],cell=document.createElement('button');cell.type='button';cell.className='square '+((row+col)%2?'dark':'light')+(piece?' '+(piece.color==='w'?'white':'black'):'')+(sq===selectedSquare?' selected':'')+(legal.includes(sq)?' legal':'');cell.setAttribute('aria-label',sq+(piece?' '+(piece.color==='w'?'white ':'black ')+piece.type:' empty'));cell.textContent=piece?pieces[piece.color][piece.type]:'';cell.addEventListener('click',()=>clickSquare(sq));board.append(cell)}
 }
 async function clickSquare(sq){
  if(!activeMatch||busy||activeMatch.turn_user_id!==session.user.id)return;
