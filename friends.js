@@ -87,11 +87,20 @@ async function challenge(friend){try{const {data,error}=await supabase.rpc('crea
 async function openMatch(id){
  const {data,error}=await supabase.from('friend_matches').select('*').eq('id',id).single();
  if(error){$('gameStatus').textContent='Could not open this match: '+error.message;return}
- activeMatch=data;game=new Chess(data.fen);selectedSquare=null;renderBoard();
+ activeMatch=data;game=new Chess(data.fen);selectedSquare=null;renderBoard();$('gameActions').hidden=Boolean(data.status&&data.status!=='active');
  const iAmWhite=data.white_id===session.user.id,opponent=iAmWhite?data.black_id:data.white_id;
  const friend=social.friends.find(f=>f.id===opponent);$('gameCaption').textContent='YOU ARE '+(iAmWhite?'WHITE':'BLACK')+' · VS '+(friend?.username||'YOUR FRIEND');
  const myTurn=data.turn_user_id===session.user.id;
  $('gameStatus').textContent=myTurn?'Your move. The engine of friendship awaits.':'Waiting for their move. Use this time to prepare a graceful loss.';
+}
+async function finishMatch(action){
+ if(!activeMatch||busy)return;
+ if(!window.confirm(action==='resign'?'Resign this game?':'Agree to a draw?'))return;
+ busy=true;$('gameStatus').textContent='Updating the match…';
+ const {error}=await supabase.rpc(action==='resign'?'resign_friend_match':'draw_friend_match',{p_match_id:activeMatch.id});
+ busy=false;
+ if(error){$('gameStatus').textContent=error.message||'That match action could not be saved.';return}
+ $('gameActions').hidden=true;await openMatch(activeMatch.id);await getSnapshot();
 }
 function renderBoard(){
  const board=$('friendBoard');board.replaceChildren();if(!activeMatch)return;
@@ -115,6 +124,8 @@ async function submitMove(next,move){
  else if(move.san.includes('+'))$('gameStatus').textContent='Check! That was sharp. Your opponent has entered the “I meant to do that” phase.';
  else $('gameStatus').textContent='Good move. Annoyingly good. Your opponent is up.';
 }
+$('resignBtn').addEventListener('click',()=>finishMatch('resign'));
+$('drawBtn').addEventListener('click',()=>finishMatch('draw'));
 const {data:{session:initial}}=await supabase.auth.getSession();session=initial;
 if(!session){$('signedOut').hidden=false}else{$('socialApp').hidden=false;await getSnapshot()}
 if(session){
