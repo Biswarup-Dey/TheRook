@@ -24,7 +24,15 @@ async function loadProfile(){
  }
  avatar.onerror=()=>{avatar.onerror=null;avatar.src='./Assets/Logo.png'};
  if(profile.is_self){$('friendRequest').hidden=true;$('profileNote').textContent='This is your own profile. Your future rival is still out there.'}
- else{$('friendRequest').addEventListener('click',sendRequest)}
+ else{
+  const {data:social,error:socialError}=await supabase.rpc('get_social_snapshot');
+  const state=socialError?null:(social||{});
+  const alreadyFriend=(state?.friends||[]).some(friend=>friend.id===profile.user_id);
+  const pending=(state?.requests||[]).some(request=>request.id&&request.username?.toLowerCase()===profile.username.toLowerCase());
+  if(alreadyFriend){$('friendRequest').hidden=true;$('profileNote').textContent='You are already friends. Go challenge them to a game.'}
+  else if(pending){$('friendRequest').hidden=true;$('profileNote').textContent='A friend request is already pending.'}
+  else $('friendRequest').addEventListener('click',sendRequest)
+ }
  show('profileCard')
 }
 async function sendRequest(){
