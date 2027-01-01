@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f3edb8">
   <title>TheRook — Chess, but with questionable decisions</title>
   <link rel="stylesheet" href="style.css?v=22">
-  <link rel="stylesheet" href="settings.css?v=6">
+  <link rel="stylesheet" href="settings.css?v=7">
   <link rel="stylesheet" href="donation.css?v=1">
   <script src="script.js?v=10" defer></script>
   <script type="module" src="user-count.js?v=2"></script>
@@ -59,6 +59,10 @@
         <option value="classic">Classic Green</option><option value="emerald">Tournament Emerald</option><option value="ocean">Ocean Blue</option><option value="purple">Royal Purple</option><option value="sunset">Sunset</option><option value="midnight">Midnight</option>
       </select>
       <div class="settings-preview" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <label class="settings-theme-label" for="settingSiteTheme">WEBSITE THEME</label>
+      <select class="settings-theme-select" id="settingSiteTheme">
+        <option value="classic">Classic Cream</option><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="purple">Royal Purple</option><option value="sunset">Sunset</option>
+      </select>
       <fieldset class="settings-options">
         <label class="settings-option"><input id="settingCoordinates" type="checkbox"> Show board coordinates</label>
         <label class="settings-option"><input id="settingLegalHints" type="checkbox"> Show legal-move hints</label>
@@ -69,6 +73,6 @@
       <p class="settings-help">Settings are saved on this device and shared between TheRook pages.</p>
     </section>
   </div>
-  <script src="settings.js?v=2" defer></script>
+  <script src="settings.js?v=3" defer></script>
 </body>
 </html>

@@ -1,4 +1,27 @@
 /* Shared settings dialog and board/piece themes */
+body[data-rook-site-theme="midnight"]{--yellow:#111827;--paper:#1f2937;--ink:#f8fafc;--pink:#f472b6;--blue:#67e8f9;--green:#a3e635;--purple:#c4b5fd;--site-surface:#293548;--site-line:#536174}
+body[data-rook-site-theme="ocean"]{--yellow:#d9edf4;--paper:#eff8fb;--ink:#123047;--pink:#f48fb1;--blue:#4ec7df;--green:#8fce9a;--purple:#9b8bd8;--site-surface:#d7edf4;--site-line:#8bb8c5}
+body[data-rook-site-theme="purple"]{--yellow:#e8e0f5;--paper:#f6f1fc;--ink:#2c2140;--pink:#e985b7;--blue:#8ad9ec;--green:#a7d89a;--purple:#9d83d1;--site-surface:#e7def3;--site-line:#b5a3d2}
+body[data-rook-site-theme="sunset"]{--yellow:#f8e0cc;--paper:#fff4e8;--ink:#472d2b;--pink:#f27886;--blue:#70c9d8;--green:#a5c77b;--purple:#b394d4;--site-surface:#f6e3d5;--site-line:#cba998}
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .panel,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .settings-dialog,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .auth-card,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .board-column,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .messages-list,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .conversation-list,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .inbox,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .conversation-panel,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .thread-panel,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .donation-card,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .donation-india,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .donation-international{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--site-line)}
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .settings-option,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .messages,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .message-list,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) .bio-section{background:var(--site-surface)!important;color:var(--ink)!important;border-color:var(--site-line)}
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) input,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) textarea,
+body[data-rook-site-theme]:not([data-rook-site-theme="classic"]) select{background:var(--paper);color:var(--ink);border-color:var(--site-line)}
 .settings-trigger{border:2px solid var(--ink);border-radius:8px;padding:8px 12px;background:var(--purple);color:var(--ink);font: .82rem 'Luckiest Guy',Impact,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
 .settings-trigger:hover{filter:brightness(1.05);transform:translateY(-2px)}
 .settings-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(15,13,24,.72)}

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f3edb8">
   <title>Analyse My Crimes — TheRook</title>
   <link rel="stylesheet" href="./analysis.css?v=rook-analysis-20270101-1">
-  <link rel="stylesheet" href="./settings.css?v=6">
+  <link rel="stylesheet" href="./settings.css?v=7">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js" defer></script>
   <script src="./analysis.js?v=20261230-13" defer></script>
@@ -122,6 +122,10 @@
         <option value="classic">Classic Green</option><option value="emerald">Tournament Emerald</option><option value="ocean">Ocean Blue</option><option value="purple">Royal Purple</option><option value="sunset">Sunset</option><option value="midnight">Midnight</option>
       </select>
       <div class="settings-preview" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <label class="settings-theme-label" for="settingSiteTheme">WEBSITE THEME</label>
+      <select class="settings-theme-select" id="settingSiteTheme">
+        <option value="classic">Classic Cream</option><option value="midnight">Midnight</option><option value="ocean">Ocean</option><option value="purple">Royal Purple</option><option value="sunset">Sunset</option>
+      </select>
       <fieldset class="settings-options">
         <label class="settings-option"><input id="settingCoordinates" type="checkbox"> Show board coordinates</label>
         <label class="settings-option"><input id="settingLegalHints" type="checkbox"> Show legal-move hints</label>
@@ -132,6 +136,6 @@
       <p class="settings-help">Settings are saved on this device and shared between TheRook pages.</p>
     </section>
   </div>
-  <script src="./settings.js?v=2" defer></script>
+  <script src="./settings.js?v=3" defer></script>
 </body>
 </html>
