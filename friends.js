@@ -94,19 +94,20 @@ async function openMatch(id){
  const {data,error}=await supabase.from('friend_matches').select('*').eq('id',id).single();
  if(error){$('gameStatus').textContent='Could not open this match: '+error.message;return}
  activeMatch=data;game=new Chess(data.fen);selectedSquare=null;renderBoard();$('gameActions').hidden=Boolean(data.status&&data.status!=='active');
+ $('drawBtn').textContent=data.draw_offer_by===session.user.id?'CANCEL DRAW':data.draw_offer_by?'ACCEPT DRAW':'OFFER DRAW';
  const iAmWhite=data.white_id===session.user.id,opponent=iAmWhite?data.black_id:data.white_id;
  const friend=social.friends.find(f=>f.id===opponent);$('gameCaption').textContent='YOU ARE '+(iAmWhite?'WHITE':'BLACK')+' · VS '+(friend?.username||'YOUR FRIEND');
  const myTurn=data.turn_user_id===session.user.id;
- $('gameStatus').textContent=myTurn?'Your move. The engine of friendship awaits.':'Waiting for their move. Use this time to prepare a graceful loss.';
+ $('gameStatus').textContent=data.draw_offer_by?(data.draw_offer_by===session.user.id?'Draw offered. Waiting for your friend to accept.':'Your friend offered a draw. Accept it or keep playing.'):(myTurn?'Your move. The engine of friendship awaits.':'Waiting for their move. Use this time to prepare a graceful loss.');
 }
 async function finishMatch(action){
  if(!activeMatch||busy)return;
- if(!window.confirm(action==='resign'?'Resign this game?':'Agree to a draw?'))return;
+ if(action==='resign'&&!window.confirm('Resign this game?'))return;
  busy=true;$('gameStatus').textContent='Updating the match…';
  const {error}=await supabase.rpc(action==='resign'?'resign_friend_match':'draw_friend_match',{p_match_id:activeMatch.id});
  busy=false;
  if(error){$('gameStatus').textContent=error.message||'That match action could not be saved.';return}
- $('gameActions').hidden=true;await openMatch(activeMatch.id);await getSnapshot();
+ if(action==='resign')$('gameActions').hidden=true;await openMatch(activeMatch.id);await getSnapshot();
 }
 function renderBoard(){
  const board=$('friendBoard');board.replaceChildren();if(!activeMatch)return;
