@@ -386,6 +386,22 @@ img { max-width: 100%; }
   }
   .menu.visible { animation-duration: .01ms !important; animation-delay: 0ms !important; }
 }
+/* Give the small-screen intro a vertical stack with no image collisions. */
+@media(max-width:560px){
+ .intro::before{top:6%;width:90vw;white-space:normal;line-height:1.1}
+ .intro::after{bottom:2%;right:3%;font-size:clamp(1.1rem,6vw,1.8rem)}
+ .stage{height:100dvh;min-height:540px;max-height:780px}
+ .intro-caption{top:14%;max-width:84vw;padding:7px 10px}
+ .rook{top:24%;height:24vh;width:30vw}
+ .brilliant{top:23%;left:calc(50% + 8vw);width:46px;height:46px}
+ .magnus{bottom:34%;width:min(56vw,220px);max-height:20vh}
+ .intro-logo{bottom:23%;width:44px!important;height:44px!important}
+ .continue{bottom:12%;max-width:82vw;white-space:normal;text-align:center}
+ .intro-user-count{bottom:6%;font-size:.65rem}
+ .intro-roast{bottom:1%;max-width:82vw;font-size:.62rem}
+ body>#settingsOpen.settings-floating{position:static!important;margin:8px 12px 0 auto!important}
+ .menu{padding-top:10px}
+}
 @media(max-width:560px){
  .intro-copy h1{font-size:clamp(2.15rem,10vw,3.2rem);line-height:1.02;text-shadow:2px 2px 0 var(--pink),3px 3px 0 var(--ink);overflow-wrap:anywhere}
  .intro-copy h1 em{-webkit-text-stroke:.5px var(--ink)}
