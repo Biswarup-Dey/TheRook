@@ -2,7 +2,7 @@
   const KEY = "therook-settings-v1";
   const defaults = { theme: "classic", siteTheme: "classic", coordinates: true, legalHints: true, lastMove: true, animations: true };
   const sharedSitePalette = {
-    "--ink": "#171323", "--paper": "#fff8d7", "--yellow": "#f3edb8",
+    "--ink": "#171323", "--paper": "#fff8d7", "--yellow": "#f3edb8", "--header-bg": "#171323", "--header-text": "#fff8d7",
     "--pink": "#ff6da8", "--blue": "#70e8ff", "--green": "#a8ff72", "--purple": "#b99aff",
     "--surface": "#fffdf0", "--surface-soft": "#fff0b9", "--surface-muted": "#f1e8c7", "--surface-cool": "#e9f8ff",
     "--line": "#c9c394", "--line-muted": "#d2ca97", "--muted": "#5f695d", "--muted-strong": "#514b3b",
@@ -25,25 +25,44 @@
     classic: { ...sharedSitePalette },
     midnight: {
       ...sharedSitePalette,
-      "--ink": "#f8fafc", "--paper": "#1b2433", "--yellow": "#111827", "--pink": "#fb75b5", "--blue": "#67e8f9", "--green": "#a3e635", "--purple": "#c4b5fd",
-      "--surface": "#202c3d", "--surface-soft": "#29384b", "--surface-muted": "#263448", "--surface-cool": "#17364a",
-      "--line": "#64748b", "--line-muted": "#43536a", "--muted": "#bfccda", "--muted-strong": "#e0e8f0",
-      "--success": "#a3e635", "--success-soft": "#263b31", "--danger": "#fb7185", "--danger-soft": "#422634", "--warning": "#fbbf24", "--warning-soft": "#44351f",
-      "--info": "#67e8f9", "--info-soft": "#16374a", "--neutral": "#c4b5fd", "--neutral-soft": "#312b45", "--focus": "#67e8f9",
-      "--shadow-weak": "#00000022", "--shadow-soft": "#00000033", "--shadow-medium": "#00000077", "--shadow-strong": "#000000aa",
-      "--paper-overlay": "rgba(248,250,252,.53)",
-      "--pattern-dot": "rgba(248,250,252,.14)", "--pattern-dot-strong": "rgba(248,250,252,.22)", "--overlay": "rgba(0,0,0,.78)",
-      "--board-eval-dark": "#111827", "--board-eval-light": "#e5e7eb"
+      "--ink": "#b9c1ca", "--paper": "#202833", "--yellow": "#171d27", "--header-bg": "#111720", "--header-text": "#aeb8c3",
+      "--pink": "#bd7897", "--blue": "#7eafb9", "--green": "#9baa80", "--purple": "#a49abb",
+      "--surface": "#252f3a", "--surface-soft": "#2b3540", "--surface-muted": "#27313c", "--surface-cool": "#25353c",
+      "--line": "#515d69", "--line-muted": "#3d4853", "--muted": "#929eaa", "--muted-strong": "#aeb8c3",
+      "--success": "#9baa80", "--success-soft": "#30392f", "--danger": "#c17b83", "--danger-soft": "#3a2b32", "--warning": "#c4a16b", "--warning-soft": "#39332b",
+      "--info": "#7eafb9", "--info-soft": "#26363d", "--neutral": "#a49abb", "--neutral-soft": "#322f3b", "--focus": "#7eafb9",
+      "--review-book": "#9f8b76", "--review-blunder": "#c47c82", "--review-miss": "#bd9a68", "--review-mistake": "#b7a36c",
+      "--review-neutral": "#89929a", "--review-good": "#8ca77e", "--review-great": "#7d9eae", "--review-brilliant": "#78aaa4",
+      "--review-best": "#849f76", "--review-excellent": "#91a876", "--review-inaccuracy": "#bd9969",
+      "--review-book-wash": "#9f8b7644", "--review-blunder-wash": "#c47c8244", "--review-miss-wash": "#bd9a6844",
+      "--review-mistake-wash": "#b7a36c44", "--review-neutral-wash": "#89929a33", "--review-good-wash": "#8ca77e44",
+      "--review-great-wash": "#7d9eae44", "--review-brilliant-wash": "#78aaa444", "--review-best-wash": "#849f7644",
+      "--review-excellent-wash": "#91a87644", "--review-inaccuracy-wash": "#bd996944",
+      "--shadow-weak": "#00000018", "--shadow-soft": "#00000022", "--shadow-medium": "#00000055", "--shadow-strong": "#00000088",
+      "--paper-overlay": "rgba(185,193,202,.18)",
+      "--pattern-dot": "rgba(185,193,202,.10)", "--pattern-dot-strong": "rgba(185,193,202,.16)", "--overlay": "rgba(4,8,13,.78)",
+      "--success-overlay": "#71875c99", "--danger-overlay": "#a7606a99", "--warning-overlay": "#a6875599", "--info-overlay": "#5c899399",
+      "--board-eval-dark": "#171d27", "--board-eval-light": "#b9c1ca"
     },
     ocean: {
       ...sharedSitePalette,
-      "--ink": "#123047", "--paper": "#eff8fb", "--yellow": "#d9edf4", "--pink": "#e77fa5", "--blue": "#4ec7df", "--green": "#79b88c", "--purple": "#8d7dc6",
-      "--surface": "#f8fcff", "--surface-soft": "#d7edf4", "--surface-muted": "#d8e8f2", "--surface-cool": "#dff6ff",
-      "--line": "#8bb8c5", "--line-muted": "#a9cbd4", "--muted": "#506b79", "--muted-strong": "#355666",
-      "--success": "#287443", "--success-soft": "#d8f0d7", "--danger": "#b02d57", "--danger-soft": "#ffdfeb", "--warning": "#a86518", "--warning-soft": "#ffe4c7",
-      "--info": "#126b9a", "--info-soft": "#d7f5ff", "--neutral": "#66558e", "--neutral-soft": "#e7def3", "--focus": "#126b9a",
-      "--pattern-dot": "rgba(18,48,71,.22)", "--pattern-dot-strong": "rgba(18,48,71,.38)", "--overlay": "rgba(18,48,71,.72)",
-      "--board-eval-dark": "#123047", "--board-eval-light": "#eff8fb"
+      "--ink": "#c2d9d6", "--paper": "#153d48", "--yellow": "#0b2c36", "--header-bg": "#07232c", "--header-text": "#b3d0cf",
+      "--pink": "#e58e78", "--blue": "#77c3c6", "--green": "#94c69c", "--purple": "#a4a2c8",
+      "--surface": "#19444e", "--surface-soft": "#20505a", "--surface-muted": "#1b4852", "--surface-cool": "#1c5158",
+      "--line": "#52777b", "--line-muted": "#3d6269", "--muted": "#91b1b1", "--muted-strong": "#aec9c6",
+      "--success": "#94c69c", "--success-soft": "#244b43", "--danger": "#e58e78", "--danger-soft": "#51353d", "--warning": "#d2ae75", "--warning-soft": "#4c4436",
+      "--info": "#77c3c6", "--info-soft": "#204b55", "--neutral": "#aaa4c8", "--neutral-soft": "#343d54", "--focus": "#77c3c6",
+      "--review-book": "#ae9b78", "--review-blunder": "#df827c", "--review-miss": "#d5a66d", "--review-mistake": "#cdbb72",
+      "--review-neutral": "#8da6a6", "--review-good": "#8ebd91", "--review-great": "#80b2ba", "--review-brilliant": "#72c1b6",
+      "--review-best": "#83b88b", "--review-excellent": "#91bd83", "--review-inaccuracy": "#d1a66d",
+      "--review-book-wash": "#ae9b7844", "--review-blunder-wash": "#df827c44", "--review-miss-wash": "#d5a66d44",
+      "--review-mistake-wash": "#cdbb7244", "--review-neutral-wash": "#8da6a633", "--review-good-wash": "#8ebd9144",
+      "--review-great-wash": "#80b2ba44", "--review-brilliant-wash": "#72c1b644", "--review-best-wash": "#83b88b44",
+      "--review-excellent-wash": "#91bd8344", "--review-inaccuracy-wash": "#d1a66d44",
+      "--shadow-weak": "#031b2018", "--shadow-soft": "#031b2022", "--shadow-medium": "#031b2055", "--shadow-strong": "#031b2088",
+      "--paper-overlay": "rgba(194,217,214,.16)", "--pattern-dot": "rgba(194,217,214,.12)", "--pattern-dot-strong": "rgba(194,217,214,.2)", "--overlay": "rgba(3,20,27,.8)",
+      "--success-overlay": "#62987599", "--danger-overlay": "#c56e6c99", "--warning-overlay": "#ac8a5a99", "--info-overlay": "#4b9ba199",
+      "--board-eval-dark": "#0b2c36", "--board-eval-light": "#c2d9d6"
     },
     purple: {
       ...sharedSitePalette,
@@ -57,22 +76,32 @@
     },
     sunset: {
       ...sharedSitePalette,
-      "--ink": "#472d2b", "--paper": "#fff4e8", "--yellow": "#f8e0cc", "--pink": "#e96f82", "--blue": "#52b8c9", "--green": "#8ab96f", "--purple": "#a886ca",
-      "--surface": "#fff8ed", "--surface-soft": "#f6e3d5", "--surface-muted": "#f1dfcf", "--surface-cool": "#e9f8ff",
-      "--line": "#cba998", "--line-muted": "#d9bdad", "--muted": "#725854", "--muted-strong": "#593c39",
-      "--success": "#3b7041", "--success-soft": "#d8f0d7", "--danger": "#b02d57", "--danger-soft": "#ffd9df", "--warning": "#986016", "--warning-soft": "#ffe4bd",
-      "--info": "#126b9a", "--info-soft": "#d8e8f2", "--neutral": "#6549a1", "--neutral-soft": "#e7def3", "--focus": "#9c294a",
-      "--pattern-dot": "rgba(71,45,43,.22)", "--pattern-dot-strong": "rgba(71,45,43,.4)", "--overlay": "rgba(71,45,43,.72)",
-      "--board-eval-dark": "#472d2b", "--board-eval-light": "#fff4e8"
+      "--ink": "#e4cfc5", "--paper": "#422d45", "--yellow": "#2c2136", "--header-bg": "#201629", "--header-text": "#dec6c2",
+      "--pink": "#df817c", "--blue": "#86b4c1", "--green": "#a5ae7e", "--purple": "#c08eae",
+      "--surface": "#4b354c", "--surface-soft": "#594052", "--surface-muted": "#50394d", "--surface-cool": "#3a354b",
+      "--line": "#806174", "--line-muted": "#674d64", "--muted": "#b09aa8", "--muted-strong": "#cbb4ba",
+      "--success": "#a5ae7e", "--success-soft": "#3e4539", "--danger": "#df817c", "--danger-soft": "#543744", "--warning": "#d2a078", "--warning-soft": "#4d3b40",
+      "--info": "#86b4c1", "--info-soft": "#35404e", "--neutral": "#c08eae", "--neutral-soft": "#49394e", "--focus": "#c08eae",
+      "--review-book": "#b29a7c", "--review-blunder": "#d7797d", "--review-miss": "#d6a06d", "--review-mistake": "#cbb875",
+      "--review-neutral": "#a0929e", "--review-good": "#9fa981", "--review-great": "#84a8b3", "--review-brilliant": "#8cb2a4",
+      "--review-best": "#9aa97d", "--review-excellent": "#9fac78", "--review-inaccuracy": "#d0a06c",
+      "--review-book-wash": "#b29a7c44", "--review-blunder-wash": "#d7797d44", "--review-miss-wash": "#d6a06d44",
+      "--review-mistake-wash": "#cbb87544", "--review-neutral-wash": "#a0929e33", "--review-good-wash": "#9fa98144",
+      "--review-great-wash": "#84a8b344", "--review-brilliant-wash": "#8cb2a444", "--review-best-wash": "#9aa97d44",
+      "--review-excellent-wash": "#9fac7844", "--review-inaccuracy-wash": "#d0a06c44",
+      "--shadow-weak": "#1a102018", "--shadow-soft": "#1a102022", "--shadow-medium": "#1a102055", "--shadow-strong": "#1a102088",
+      "--paper-overlay": "rgba(228,207,197,.16)", "--pattern-dot": "rgba(228,207,197,.12)", "--pattern-dot-strong": "rgba(228,207,197,.2)", "--overlay": "rgba(14,8,19,.8)",
+      "--success-overlay": "#77835e99", "--danger-overlay": "#bd686d99", "--warning-overlay": "#b58b6299", "--info-overlay": "#648c9a99",
+      "--board-eval-dark": "#2c2136", "--board-eval-light": "#e4cfc5"
     }
   };
   const BOARD_PALETTES = {
     classic: { light: "#f7edcf", dark: "#527d68", white: "#fffdf2", black: "#24202c", edge: "#171323", selected: "#f7df59", legal: "#17132355", capture: "#17132366", last: "#f5e65b77" },
     emerald: { light: "#eef0d2", dark: "#769656", white: "#ffffff", black: "#263321", edge: "#1b2a18", selected: "#f7df59", legal: "#1b2a1855", capture: "#1b2a1866", last: "#f5e65b77" },
-    ocean: { light: "#dcecf5", dark: "#4b7895", white: "#f8fcff", black: "#182c3a", edge: "#102536", selected: "#8de5ff", legal: "#10253655", capture: "#10253666", last: "#8de5ff77" },
+    ocean: { light: "#b2d5d0", dark: "#357d7a", white: "#d7e8dc", black: "#183c43", edge: "#0d2e36", selected: "#e7bd70", legal: "#0d2e3655", capture: "#0d2e3666", last: "#e7bd7077" },
     purple: { light: "#eee5ff", dark: "#8064a8", white: "#fffaff", black: "#281b3b", edge: "#21152f", selected: "#c8a6ed", legal: "#21152f55", capture: "#21152f66", last: "#c8a6ed77" },
-    sunset: { light: "#ffe4c7", dark: "#c56d58", white: "#fff8ed", black: "#43241f", edge: "#321b18", selected: "#ffdfb8", legal: "#321b1855", capture: "#321b1866", last: "#ffdfb877" },
-    midnight: { light: "#aeb9c9", dark: "#39465e", white: "#f5f8ff", black: "#101725", edge: "#0b101a", selected: "#f4d35e", legal: "#0b101a66", capture: "#0b101a88", last: "#f4d35e77" }
+    sunset: { light: "#dec2a2", dark: "#865c70", white: "#f1d9c2", black: "#372337", edge: "#241629", selected: "#d79a75", legal: "#24162955", capture: "#24162966", last: "#d79a7577" },
+    midnight: { light: "#858f9b", dark: "#3d4652", white: "#c6ced7", black: "#161c24", edge: "#10151c", selected: "#b7a875", legal: "#10151c66", capture: "#10151c88", last: "#b7a87577" }
   };
   const themes = Object.keys(BOARD_PALETTES);
   const siteThemes = Object.keys(WEBSITE_PALETTES);
@@ -84,7 +113,7 @@
   const apply = () => {
     document.body.dataset.rookTheme = settings.theme;
     document.body.dataset.rookSiteTheme = settings.siteTheme;
-    document.documentElement.style.colorScheme = settings.siteTheme === "midnight" ? "dark" : "light";
+    document.documentElement.style.colorScheme = ["midnight", "ocean", "sunset"].includes(settings.siteTheme) ? "dark" : "light";
     Object.entries(WEBSITE_PALETTES[settings.siteTheme]).forEach(([property, color]) => {
       document.documentElement.style.setProperty(property, color);
     });
