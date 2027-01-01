@@ -6,3 +6,4 @@
 /* Keep all eight chess ranks visible, including empty ones. */
 .friend-board{grid-template-rows:repeat(8,minmax(0,1fr));min-height:0}
 .game-actions{display:flex;gap:8px;margin-top:10px}.small-button.danger{background:#ff9b9b}
+.friend-score{display:block;font-size:12px;color:#667067;margin-top:3px}.search-result-actions{display:flex;gap:7px;flex-wrap:wrap}

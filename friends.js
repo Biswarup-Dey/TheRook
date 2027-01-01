@@ -23,14 +23,18 @@ async function getAvatar(id){
 async function renderSocial(){
  const friends=$('friendList'),requests=$('requestList'),matches=$('matchList');
  friends.replaceChildren();requests.replaceChildren();matches.replaceChildren();
+ const scores=new Map();
+ const {data:history}=await supabase.from('friend_matches').select('white_id,black_id,winner_id,status').or('white_id.eq.'+session.user.id+',black_id.eq.'+session.user.id);
+ for(const match of history||[]){if(match.status==='active')continue;const other=match.white_id===session.user.id?match.black_id:match.white_id;const score=scores.get(other)||{won:0,loss:0,draw:0};if(match.status==='draw')score.draw++;else if(match.winner_id===session.user.id)score.won++;else if(match.winner_id)score.loss++;scores.set(other,score)}
  if(!social.friends?.length){const p=document.createElement('p');p.className='empty';p.textContent='Your friend list is quieter than your opening prep.';friends.append(p)}
  for(const friend of social.friends||[]){
   const row=document.createElement('div');row.className='friend-row';
   const identity=document.createElement('div');identity.className='friend-identity';
   const avatar=document.createElement('img');avatar.className='friend-avatar';avatar.alt=friend.username+' profile photo';avatar.src=await getAvatar(friend.id);avatar.onerror=()=>{if(avatar.dataset.fallbackApplied==='true'){avatar.onerror=null;avatar.src='./Assets/Logo.png'}else{avatar.dataset.fallbackApplied='true';avatar.src='./Assets/Default.jpg'}};
-  const name=document.createElement('strong');name.textContent='♟ '+friend.username;identity.append(avatar,name);
+  const name=document.createElement('strong');name.textContent='♟ '+friend.username;const score=scores.get(friend.id)||{won:0,loss:0,draw:0};const scoreLine=document.createElement('span');scoreLine.className='friend-score';scoreLine.textContent='W '+score.won+' · L '+score.loss+' · D '+score.draw;const nameBlock=document.createElement('div');nameBlock.append(name,scoreLine);identity.append(avatar,nameBlock);
   const actions=document.createElement('div');actions.className='row-actions';
-  actions.append(makeButton('CHAT',()=>openChat(friend),true),makeButton('CHALLENGE',()=>challenge(friend)));
+  const profile=document.createElement('a');profile.className='small-button alt';profile.href='./player.html?id='+encodeURIComponent(friend.id);profile.textContent='PROFILE';
+  actions.append(profile,makeButton('CHAT',()=>openChat(friend),true),makeButton('CHALLENGE',()=>challenge(friend)));
   row.append(identity,actions);friends.append(row)
  }
  const pending=social.requests||[];
@@ -53,8 +57,10 @@ function renderPlayerSuggestions(rows){
  for(const player of rows){
   const row=document.createElement('div');row.className='search-result';
   const name=document.createElement('strong');name.textContent='♟ '+player.username;
-  const link=document.createElement('a');link.className='small-button';link.href='./player.html?id='+encodeURIComponent(player.user_id);link.textContent='VIEW PROFILE';
-  row.append(name,link);box.append(row)
+  const actions=document.createElement('div');actions.className='search-result-actions';
+  const link=document.createElement('a');link.className='small-button alt';link.href='./player.html?id='+encodeURIComponent(player.user_id);link.textContent='VIEW PROFILE';
+  const add=makeButton('ADD FRIEND',async()=>{add.disabled=true;const {error}=await supabase.rpc('send_friend_request',{p_username:player.username});if(error){add.disabled=false;note(error.message,true);return}add.textContent='REQUEST SENT';note('Request sent to '+player.username+'.')});
+  actions.append(link,add);row.append(name,actions);box.append(row)
  }
 }
 async function searchPlayers(){
