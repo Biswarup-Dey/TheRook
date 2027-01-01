@@ -27,6 +27,19 @@ if (!session) {
   location.replace('./login.html?next=' + returnTo);
 } else {
   $('profile').hidden = false;
+  $('profileSignOut').addEventListener('click', async () => {
+    const button = $('profileSignOut');
+    button.disabled = true;
+    button.textContent = 'SIGNING OUT…';
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      $('status').textContent = 'Could not sign out: ' + error.message;
+      button.disabled = false;
+      button.textContent = 'LOG OUT';
+      return;
+    }
+    location.replace('./index.html');
+  });
   const userId = session.user.id;
   const { data: profile } = await supabase.from('player_profiles')
     .select('bio,avatar_path').eq('user_id', userId).maybeSingle();
