@@ -6,7 +6,17 @@ const account=document.querySelector('#account'), userEmail=document.querySelect
 let mode='signup';
 function accountEmail(){return username.value.trim().toLowerCase()+'@accounts.therook.app';}
 function setMode(next){mode=next;submit.textContent=mode==='signin'?'Sign in':'Create account';toggle.textContent=mode==='signin'?'New here? Create an account':'Already have an account? Sign in';password.autocomplete=mode==='signin'?'current-password':'new-password';status.textContent='';}
-function showUser(user){if(!user)return;account.hidden=false;form.hidden=true;toggle.hidden=true;userEmail.textContent=user.user_metadata?.username||user.email?.split('@')[0]||'your account';status.textContent='You’re signed in. Your session will be restored on this device.';}
+function showUser(user){
+ if(!user)return;
+ const next=new URLSearchParams(location.search).get('next');
+ if(next){
+  const destination=new URL(next,location.href);
+  if(destination.origin===location.origin){location.replace(destination.href);return;}
+ }
+ account.hidden=false;form.hidden=true;toggle.hidden=true;
+ userEmail.textContent=user.user_metadata?.username||user.email?.split('@')[0]||'your account';
+ status.textContent='You’re signed in. Your session will be restored on this device.';
+}
 setMode(mode);
 toggle.addEventListener('click',()=>setMode(mode==='signin'?'signup':'signin'));
 form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;status.textContent=mode==='signin'?'Signing in…':'Creating your account…';try{const result=mode==='signin'?await supabase.auth.signInWithPassword({email:accountEmail(),password:password.value}):await supabase.auth.signUp({email:accountEmail(),password:password.value,options:{data:{username:username.value.trim()}}});if(result.error)throw result.error;if(result.data.session)showUser(result.data.user);else if(mode==='signup')status.textContent='Account created. Sign in with your username and password.';else status.textContent='Signed in.';}catch(error){status.textContent=error.message||'Authentication failed. Please try again.';}finally{submit.disabled=false;}});
