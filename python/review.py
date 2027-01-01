@@ -117,6 +117,29 @@ def _comment(kind, ply):
     return options[(ply - 1) % len(options)]
 
 
+def _has_tactical_material_compensation(board, offer_square, own_color):
+    """Check whether accepting a hanging sacrifice allows an immediate rook/queen win."""
+    enemy_color = not own_color
+    for capture in list(board.legal_moves):
+        if capture.to_square != offer_square:
+            continue
+        captured_offer = board.piece_at(capture.to_square)
+        if captured_offer is None or captured_offer.color != own_color:
+            continue
+        branch = board.copy()
+        branch.push(capture)
+        if branch.is_checkmate():
+            return True
+        # The sacrificer now moves. Look for a legal immediate capture of a rook
+        # or queen; this catches simple poisoned-piece tactics without guessing
+        # at deeper variations that this review data cannot verify.
+        for reply in list(branch.legal_moves):
+            victim = branch.piece_at(reply.to_square)
+            if victim and victim.color == enemy_color and victim.piece_type in (chess.ROOK, chess.QUEEN):
+                return True
+    return False
+
+
 def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ratings_json="{}"):
     moves = json.loads(moves_json)
     evals = json.loads(evals_json)
@@ -171,14 +194,18 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         own = not enemy
         is_book = i < 12 and _is_book(played_prefix)
 
-        # A brilliant move must be engine-best, objectively sound, and a real
-        # non-capturing piece offer. Equal trades and merely attacked pieces
-        # are deliberately excluded.
+        # A brilliant sacrifice may also win a pawn (or another smaller piece)
+        # on the way. Judge the offer by its tactical consequence, not by whether
+        # the move itself was a capture. A poisoned offer is recognised when
+        # taking the offered piece permits an immediate rook/queen win.
         enemy_can_take = any(candidate.to_square == target for candidate in board.legal_moves)
-        own_defends_offer = board.is_attacked_by(own, target)
         sacrifice_offered = (
-            moving_piece_value >= 3 and captured_value == 0 and captured_piece is None
-            and board.is_attacked_by(enemy, target) and enemy_can_take and not own_defends_offer
+            moving_piece_value >= 3 and captured_value < moving_piece_value
+            and board.is_attacked_by(enemy, target) and enemy_can_take
+        )
+        poisoned_offer = (
+            sacrifice_offered
+            and _has_tactical_material_compensation(board, target, own)
         )
         opponent_best = bestmoves[i + 1] if i + 1 < len(bestmoves) else None
         opponent_takes_offer = False
@@ -189,7 +216,8 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
                 pass
         is_brilliant = (
             sacrifice_offered and best == played_uci and ep_loss <= 0.01
-            and after_ep >= 0.48 and not opponent_takes_offer
+            and after_ep >= 0.48
+            and (not opponent_takes_offer or poisoned_offer)
         )
 
         kind = "checkmate" if is_checkmate else _base_classification(ep_loss)
