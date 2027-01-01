@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="donation.css?v=1">
   <script src="script.js?v=10" defer></script>
   <script type="module" src="user-count.js?v=2"></script>
+  <script type="module" src="account-nav.js?v=1"></script>
 </head>
 <body>
   <button class="settings-trigger settings-floating" id="settingsOpen" type="button" style="position:fixed!important;top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:99999!important;margin:0!important;transform:none!important;">⚙ SETTINGS</button>
@@ -31,7 +32,7 @@
   <main class="menu" id="menu">
     <header class="top">
       <img class="brand-logo" src="Assets/TheRookLogo.png" alt="TheRook"><small class="studio-credit">BY LOKOU STUDIOS</small>
-      <a class="puzzle-nav" href="./profile.html?edit=1">♜ PROFILE</a><a class="puzzle-nav" href="./friends.html">♜ FRIENDS & FEUDS</a><a class="puzzle-nav" href="./messages.html">✉ CHAT</a><div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
+      <a class="puzzle-nav" id="accountNav" href="./login.html">♟ SIGN IN</a><a class="puzzle-nav" href="./friends.html">♜ FRIENDS & FEUDS</a><a class="puzzle-nav" href="./messages.html">✉ CHAT</a><div class="tag">100% CHESS. 0% SELF-RESPECT. ♟</div>
     </header>
     <section class="hero">
       <div class="eyebrow">🚨 ATTENTION: A CHESS PLAYER HAS ENTERED THE BUILDING 🚨</div>
