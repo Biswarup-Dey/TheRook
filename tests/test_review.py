@@ -19,8 +19,9 @@ class BrilliantSacrificeTests(unittest.TestCase):
     def test_defended_bishop_equal_trade_is_not_a_sacrifice(self):
         # White's bishop on c4 can take Black's bishop on e6, but the f7 pawn
         # can legally recapture. This is an equal bishop exchange, not a sac.
-        board = chess.Board("7k/5p2/4b3/8/2B5/8/8/7K w - - 0 1")
+        board = chess.Board("rn1q1rk1/ppp1bppp/3pbn2/4p3/2B1P3/2PN1PNP/PPP2PP1/R1BQ1RK1 w - - 1 8")
         offer_square = chess.E6
+        self.assertIn(board.parse_san("Bxe6"), list(board.legal_moves))
 
         self.assertTrue(
             _has_equal_or_better_recapture(
