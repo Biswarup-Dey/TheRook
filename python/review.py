@@ -117,8 +117,54 @@ def _comment(kind, ply):
     return options[(ply - 1) % len(options)]
 
 
+PIECE_VALUES = {
+    chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3,
+    chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100,
+}
+
+
+def _has_equal_or_better_recapture(board, offer_square, own_color, offered_piece_value):
+    """Return True if an equal-or-higher-value attacker can take and be recaptured.
+
+    The board is the position immediately after the alleged sacrifice, with the
+    opponent to move. If the opponent can capture the offered piece and the
+    original mover can legally recapture that attacker, the line is an exchange
+    rather than a genuine piece sacrifice. Legal-move simulation respects pins
+    and king-safety restrictions.
+    """
+    for capture in list(board.legal_moves):
+        if capture.to_square != offer_square:
+            continue
+        attacker = board.piece_at(capture.from_square)
+        offered = board.piece_at(offer_square)
+        if attacker is None or offered is None or offered.color != own_color:
+            continue
+        attacker_value = PIECE_VALUES.get(attacker.piece_type, 0)
+        if attacker_value < offered_piece_value:
+            continue
+
+        branch = board.copy()
+        branch.push(capture)
+        if branch.turn != own_color:
+            continue
+        if any(reply.to_square == offer_square for reply in branch.legal_moves):
+            return True
+    return False
+
+
+def _is_genuine_sacrifice_offer(board, offer_square, own_color, moving_piece_value, captured_value):
+    """Identify a real piece offer, excluding defended equal-value exchanges."""
+    if moving_piece_value < 3 or captured_value >= moving_piece_value:
+        return False
+    if not any(move.to_square == offer_square for move in board.legal_moves):
+        return False
+    if _has_equal_or_better_recapture(board, offer_square, own_color, moving_piece_value):
+        return False
+    return True
+
+
 def _has_tactical_material_compensation(board, offer_square, own_color):
-    """Check whether accepting a hanging sacrifice allows an immediate rook/queen win."""
+    """Check whether accepting a genuine hanging sacrifice allows an immediate rook/queen win."""
     enemy_color = not own_color
     for capture in list(board.legal_moves):
         if capture.to_square != offer_square:
@@ -194,14 +240,12 @@ def review_game(moves_json, evals_json, bestmoves_json="[]", mates_json="[]", ra
         own = not enemy
         is_book = i < 12 and _is_book(played_prefix)
 
-        # A brilliant sacrifice may also win a pawn (or another smaller piece)
-        # on the way. Judge the offer by its tactical consequence, not by whether
-        # the move itself was a capture. A poisoned offer is recognised when
-        # taking the offered piece permits an immediate rook/queen win.
-        enemy_can_take = any(candidate.to_square == target for candidate in board.legal_moves)
-        sacrifice_offered = (
-            moving_piece_value >= 3 and captured_value < moving_piece_value
-            and board.is_attacked_by(enemy, target) and enemy_can_take
+        # A defended equal-value exchange is not a piece sacrifice. Verify
+        # the opponent's capture and the original mover's legal recapture.
+        # This rejects moves such as ...Be6 when Bxe6 can be met by ...fxe6,
+        # while retaining genuinely hanging or poisoned offers.
+        sacrifice_offered = _is_genuine_sacrifice_offer(
+            board, target, own, moving_piece_value, captured_value
         )
         poisoned_offer = (
             sacrifice_offered
