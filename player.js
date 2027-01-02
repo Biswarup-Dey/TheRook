@@ -29,6 +29,10 @@ async function renderThemeOverview(profile,detailsAvailable){
  $('profileSiteSwatches').hidden=!hasSiteTheme;
  if(website&&hasSiteTheme){
   const swatches=$('profileSiteSwatches');
+  for(const [property,color] of Object.entries(website))document.documentElement.style.setProperty(property,color);
+  document.documentElement.dataset.profileWebsiteTheme=siteKey;
+  const themeColor=document.querySelector('meta[name="theme-color"]');
+  if(themeColor)themeColor.content=website['--yellow'];
   swatches.style.setProperty('--theme-swatch-bg',website['--yellow']);
   swatches.style.setProperty('--theme-swatch-surface',website['--surface']);
   swatches.style.setProperty('--theme-swatch-accent',website['--pink']);
@@ -64,7 +68,8 @@ function renderFriends(friends,detailsAvailable){
  for(const friend of entries){
   const link=document.createElement('a');link.className='profile-friend';link.href='./player.html?id='+encodeURIComponent(friend.user_id);
   const name=document.createElement('span');name.textContent='♟ '+friend.username;link.append(name);
-  if(friend.is_mutual){const badge=document.createElement('small');badge.className='mutual-badge';badge.textContent='MUTUAL';link.append(badge)}
+  if(friend.is_viewer){const badge=document.createElement('small');badge.className='mutual-badge';badge.textContent='YOU';link.append(badge)}
+  else if(friend.is_mutual){const badge=document.createElement('small');badge.className='mutual-badge';badge.textContent='MUTUAL';link.append(badge)}
   list.append(link);
  }
 }

@@ -5,6 +5,58 @@ const $ = id => document.getElementById(id);
 const DEFAULT_AVATAR = 'Assets/Default.jpg';
 const avatar = $('avatarPreview');
 let avatarPath = null;
+const MAX_AVATAR_BYTES = 1024 * 1024;
+
+function canvasBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The image could not be compressed.')), type, quality);
+  });
+}
+
+async function compressAvatar(file) {
+  if (file.size < MAX_AVATAR_BYTES) return file;
+
+  $('status').textContent = 'Compressing your photo to fit the 1 MB limit…';
+  let image;
+  let closeImage = () => {};
+  let objectUrl = null;
+  try {
+    if ('createImageBitmap' in window) {
+      image = await createImageBitmap(file);
+      closeImage = () => image.close();
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+    }
+
+    const longestSide = Math.max(image.width, image.height);
+    let scale = Math.min(1, 2048 / longestSide);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d', { alpha: true });
+    if (!context) throw new Error('Your browser could not prepare this photo for upload.');
+
+    while (scale >= 0.16) {
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of [0.9, 0.82, 0.74, 0.66, 0.58, 0.5, 0.42, 0.34]) {
+        const blob = await canvasBlob(canvas, 'image/webp', quality);
+        if (blob.size < MAX_AVATAR_BYTES) {
+          return new File([blob], 'profile-photo.webp', { type: 'image/webp', lastModified: Date.now() });
+        }
+      }
+      scale *= 0.78;
+    }
+    throw new Error('This image could not be reduced below 1 MB. Try a smaller photo.');
+  } finally {
+    closeImage();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
 
 function showDefaultAvatar() {
   avatar.dataset.fallbackApplied = 'true';
@@ -94,14 +146,15 @@ if (!session) {
       const file = $('avatarFile').files[0];
       let nextPath = avatarPath;
       if (file) {
-        if (file.size > 1048576) {
-          $('status').textContent = 'Photo is over the 1 MB limit.';
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+          $('status').textContent = 'Choose a PNG, JPG, or WebP photo.';
           return;
         }
-        const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+        const uploadFile = await compressAvatar(file);
+        const ext = uploadFile.type === 'image/png' ? 'png' : uploadFile.type === 'image/webp' ? 'webp' : 'jpg';
         nextPath = userId + '/avatar.' + ext;
         const { error } = await supabase.storage.from('profile-photos')
-          .upload(nextPath, file, { upsert: true, contentType: file.type });
+          .upload(nextPath, uploadFile, { upsert: true, contentType: uploadFile.type });
         if (error) {
           $('status').textContent = 'Photo upload failed: ' + error.message;
           return;
