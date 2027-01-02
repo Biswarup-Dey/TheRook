@@ -3,12 +3,12 @@
 <head>
   <link rel="icon" type="image/png" href="Assets/TheRookLogo.png">
   <link rel="apple-touch-icon" href="Assets/TheRookLogo.png">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3edb8">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#f3edb8">
 <title>Player Profile — TheRook</title>
-<link rel="stylesheet" href="./player.css">
-<link rel="stylesheet" href="./settings.css?v=10">
-<script type="module" src="./player.js"></script>
-<script defer src="./settings.js?v=6"></script>
+<link rel="stylesheet" href="./player.css?v=7">
+<link rel="stylesheet" href="./settings.css?v=11">
+<script type="module" src="./player.js?v=3"></script>
+<script defer src="./settings.js?v=7"></script>
 </head>
 <body>
 <header class="topbar"><a href="./index.html">♜ THE ROOK</a><span>FRIENDSHIP REQUIRES A LITTLE RECONNAISSANCE.</span><a href="./friends.html">BACK TO FRIENDS</a></header>
@@ -20,6 +20,17 @@
 <article id="profileCard" class="panel profile-card" hidden>
 <div class="profile-head"><img id="profileAvatar" class="avatar" src="./Assets/Default.jpg" alt="Default profile picture"><div><span class="label">PLAYER DOSSIER</span><h1 id="profileName"></h1><p class="subtitle">Known to the board. Possibly known to the blunders.</p></div></div>
 <section class="bio-section"><h2>ABOUT THIS BLUNDERER</h2><p id="profileBio" class="bio"></p></section>
+<div class="profile-overview">
+<section class="profile-detail-card theme-card"><div class="profile-section-head"><div><span class="label">STYLE REPORT</span><h2>THEIR THEMES</h2></div></div>
+<div class="theme-choice"><span>WEBSITE</span><strong id="profileWebsiteTheme">Loading…</strong></div>
+<div id="profileSiteSwatches" class="profile-site-swatches" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="theme-choice board-theme-choice"><span>BOARD</span><strong id="profileBoardTheme">Loading…</strong></div>
+<div id="profileBoardPreview" class="profile-board-preview" role="img" aria-label="Preview of this player's board theme"></div>
+<p id="profileThemeNote" class="theme-note" hidden></p>
+</section>
+<section class="profile-detail-card friends-card"><div class="profile-section-head"><div><span class="label">THEIR ROSTER</span><h2>FRIENDS</h2></div><span id="profileFriendsCount" class="friend-count">0 FRIENDS</span></div><div id="profileFriends" class="profile-friends"><p class="empty">Checking the friend roster…</p></div></section>
+</div>
+<section class="profile-detail-card record-card"><div class="profile-section-head"><div><span class="label">HEAD TO HEAD</span><h2>FRIEND MATCH RECORD</h2></div></div><div class="profile-record"><div><strong id="profileWins">0</strong><span>WON</span></div><div><strong id="profileLosses">0</strong><span>LOST</span></div><div><strong id="profileDraws">0</strong><span>DRAWN</span></div></div></section>
 <div class="profile-actions"><p id="profileNote" class="status" role="status" aria-live="polite"></p><button id="friendRequest" class="button" type="button">SEND FRIEND REQUEST</button><a class="button secondary" href="./friends.html">BACK TO FRIENDS</a></div>
 </article>
 </main>

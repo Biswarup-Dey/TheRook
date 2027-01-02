@@ -98,6 +98,10 @@
     sunset: { light: "#dec2a2", dark: "#865c70", white: "#f1d9c2", black: "#372337", edge: "#241629", coordinate: "#f1d9c2", selected: "#d79a75", legal: "#24162955", capture: "#24162966", last: "#d79a7577", evalDark: "#372337", evalLight: "#dec2a2", seam: "#24162922", shadow: "#24162955" },
     midnight: { light: "#858f9b", dark: "#3d4652", white: "#c6ced7", black: "#161c24", edge: "#10151c", coordinate: "#c6ced7", selected: "#b7a875", legal: "#10151c66", capture: "#10151c88", last: "#b7a87577", evalDark: "#161c24", evalLight: "#858f9b", seam: "#10151c33", shadow: "#10151c66" }
   };
+  const WEBSITE_THEME_LABELS = { classic: "Classic Cream", midnight: "Midnight", ocean: "Ocean", purple: "Royal Purple", sunset: "Sunset" };
+  const BOARD_THEME_LABELS = { classic: "Classic Green", emerald: "Tournament Emerald", ocean: "Ocean Blue", purple: "Royal Purple", sunset: "Sunset", midnight: "Midnight" };
+  window.TheRookThemeCatalog = { website: WEBSITE_PALETTES, board: BOARD_PALETTES, websiteLabels: WEBSITE_THEME_LABELS, boardLabels: BOARD_THEME_LABELS };
+  window.dispatchEvent(new Event("therook-theme-catalog-ready"));
   const themes = Object.keys(BOARD_PALETTES);
   const siteThemes = Object.keys(WEBSITE_PALETTES);
   let settings = { ...defaults };
@@ -108,7 +112,7 @@
   const apply = () => {
     document.body.dataset.rookTheme = settings.theme;
     document.body.dataset.rookSiteTheme = settings.siteTheme;
-    document.documentElement.style.colorScheme = ["midnight", "ocean", "sunset"].includes(settings.siteTheme) ? "dark" : "light";
+    document.documentElement.style.colorScheme = "only light";
     Object.entries(WEBSITE_PALETTES[settings.siteTheme]).forEach(([property, color]) => {
       document.documentElement.style.setProperty(property, color);
     });
@@ -125,6 +129,32 @@
     try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
   };
   apply();
+  let themeSyncClientPromise;
+  let themeSyncRevision = 0;
+  async function syncThemePreferences() {
+    const revision = ++themeSyncRevision;
+    try {
+      if (!localStorage.getItem("sb-gztecqttasakdareljqa-auth-token")) return;
+      const client = await (themeSyncClientPromise ||= import("https://esm.sh/@supabase/supabase-js@2").then(({ createClient }) =>
+        createClient("https://gztecqttasakdareljqa.supabase.co", "sb_publishable_RHF-JXy9EkEwsutVJVhfIw_fZNUHDSN")));
+      const { data: { session } } = await client.auth.getSession();
+      if (!session?.user?.id || revision !== themeSyncRevision) return;
+      const { data: saved, error: readError } = await client.from("player_profiles")
+        .select("board_theme,site_theme").eq("user_id", session.user.id).maybeSingle();
+      if (readError || revision !== themeSyncRevision) return;
+      if (saved?.board_theme === settings.theme && saved?.site_theme === settings.siteTheme) return;
+      const { error } = await client.from("player_profiles").upsert({
+        user_id: session.user.id,
+        board_theme: settings.theme,
+        site_theme: settings.siteTheme
+      });
+      if (error) console.warn("Theme preference sync failed:", error.message);
+      if (revision !== themeSyncRevision) syncThemePreferences();
+    } catch (error) {
+      console.warn("Theme preference sync unavailable:", error?.message || error);
+    }
+  }
+  syncThemePreferences();
 
   let modal = document.getElementById("settingsModal");
   let openButton = document.getElementById("settingsOpen");
@@ -175,13 +205,13 @@
       });
       dialog.append(label, select);
     };
-    addSelect("settingTheme", "BOARD & PIECE THEME", [["classic","Classic Green"],["emerald","Tournament Emerald"],["ocean","Ocean Blue"],["purple","Royal Purple"],["sunset","Sunset"],["midnight","Midnight"]]);
+    addSelect("settingTheme", "BOARD & PIECE THEME", Object.entries(BOARD_THEME_LABELS));
     const preview = document.createElement("div");
     preview.className = "settings-preview";
     preview.setAttribute("aria-hidden", "true");
     for (let i = 0; i < 4; i++) preview.append(document.createElement("span"));
     dialog.append(preview);
-    addSelect("settingSiteTheme", "WEBSITE THEME", [["classic","Classic Cream"],["midnight","Midnight"],["ocean","Ocean"],["purple","Royal Purple"],["sunset","Sunset"]]);
+    addSelect("settingSiteTheme", "WEBSITE THEME", Object.entries(WEBSITE_THEME_LABELS));
     const options = document.createElement("fieldset");
     options.className = "settings-options";
     [["settingCoordinates","Show board coordinates"],["settingLegalHints","Show legal-move hints"],["settingLastMove","Highlight the last move"],["settingAnimations","Enable animations"]].forEach(([id, text]) => {
@@ -246,13 +276,13 @@
   closeButton.addEventListener("click", close);
   modal.addEventListener("click", event => { if (event.target === modal) close(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.hidden) close(); });
-  theme.addEventListener("change", () => { settings.theme = themes.includes(theme.value) ? theme.value : defaults.theme; apply(); });
-  if (siteTheme) siteTheme.addEventListener("change", () => { settings.siteTheme = siteThemes.includes(siteTheme.value) ? siteTheme.value : defaults.siteTheme; apply(); });
+  theme.addEventListener("change", () => { settings.theme = themes.includes(theme.value) ? theme.value : defaults.theme; apply(); syncThemePreferences(); });
+  if (siteTheme) siteTheme.addEventListener("change", () => { settings.siteTheme = siteThemes.includes(siteTheme.value) ? siteTheme.value : defaults.siteTheme; apply(); syncThemePreferences(); });
   Object.entries(fields).forEach(([key, input]) => {
     if (!input) return;
     input.addEventListener("change", () => { settings[key] = input.checked; apply(); });
   });
   const reset = document.getElementById("settingsReset");
-  if (reset) reset.addEventListener("click", () => { settings = { ...defaults }; sync(); apply(); });
+  if (reset) reset.addEventListener("click", () => { settings = { ...defaults }; sync(); apply(); syncThemePreferences(); });
   sync();
 })();
