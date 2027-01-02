@@ -74,6 +74,7 @@ function renderFriends(friends,detailsAvailable){
  }
 }
 function renderRecord(profile,detailsAvailable){
+ $('profileRecordLabel').textContent=profile.is_self?'YOUR FRIEND MATCH RECORD':'YOUR HEAD TO HEAD';
  $('profileWins').textContent=detailsAvailable?String(Number(profile.wins)||0):'—';
  $('profileLosses').textContent=detailsAvailable?String(Number(profile.losses)||0):'—';
  $('profileDraws').textContent=detailsAvailable?String(Number(profile.draws)||0):'—';

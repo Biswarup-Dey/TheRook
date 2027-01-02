@@ -92,7 +92,12 @@ as $function$
       select count(*)
       from public.friend_matches m
       where u.id in (m.white_id, m.black_id)
-        and m.winner_id = u.id
+        and (
+          u.id = (select auth.uid())
+          or (m.white_id = u.id and m.black_id = (select auth.uid()))
+          or (m.black_id = u.id and m.white_id = (select auth.uid()))
+        )
+        and m.winner_id = case when u.id = (select auth.uid()) then u.id else (select auth.uid()) end
         and m.status is not null
         and m.status <> 'active'
     ), 0)::bigint,
@@ -100,8 +105,13 @@ as $function$
       select count(*)
       from public.friend_matches m
       where u.id in (m.white_id, m.black_id)
+        and (
+          u.id = (select auth.uid())
+          or (m.white_id = u.id and m.black_id = (select auth.uid()))
+          or (m.black_id = u.id and m.white_id = (select auth.uid()))
+        )
         and m.winner_id is not null
-        and m.winner_id <> u.id
+        and m.winner_id <> case when u.id = (select auth.uid()) then u.id else (select auth.uid()) end
         and m.status is not null
         and m.status <> 'active'
     ), 0)::bigint,
@@ -109,6 +119,11 @@ as $function$
       select count(*)
       from public.friend_matches m
       where u.id in (m.white_id, m.black_id)
+        and (
+          u.id = (select auth.uid())
+          or (m.white_id = u.id and m.black_id = (select auth.uid()))
+          or (m.black_id = u.id and m.white_id = (select auth.uid()))
+        )
         and m.status is not null
         and m.status <> 'active'
         and (m.status = 'draw' or m.winner_id is null)
